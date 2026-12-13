@@ -1,0 +1,8 @@
+{
+  "appId": "com.albertopoty.cornville",
+  "appName": "Cornville",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#7cc8ee"
+  }
+}
