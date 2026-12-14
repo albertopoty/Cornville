@@ -636,12 +636,13 @@ function profHTML(){const d=Profile.d,days=Math.max(1,Math.ceil((Date.now()-d.cr
  <h3 class="sec">Cuenta</h3>${Cloud.html()}`}
 // ---------- online account (Supabase + Google) ----------
 const SB_URL='https://jzcdjkifjcfjagqnyqsd.supabase.co',SB_KEY='sb_publishable_hF8OrvUJ7Xn5OHhhuGT9CQ_0UXqVtiA',SB_CB='com.albertopoty.cornville://login-callback';
+const FRAMED=(()=>{try{return window.top!==window}catch(e){return true}})(),WEB_CB=location.origin+location.pathname;
 const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const Cloud={sb:null,user:null,busy:false,lastUp:0,lastT:0,err:'',
- init(){if(!window.supabase||!window.supabase.createClient)return;try{this.sb=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}})}catch(e){return}
-  this.sb.auth.onAuthStateChange((ev,ses)=>{const u=ses&&ses.user;const was=this.user&&this.user.id;this.user=u||null;if(u&&u.id!==was)setTimeout(()=>this.sync(),0);if(sheet==='prof')rSheet()});
+ init(){if(!window.supabase||!window.supabase.createClient)return;try{this.sb=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',detectSessionInUrl:!NATIVE&&!FRAMED,persistSession:true,autoRefreshToken:true}})}catch(e){return}
+  this.sb.auth.onAuthStateChange((ev,ses)=>{if(!NATIVE&&/[?&](code|error)=/.test(location.search))try{history.replaceState(null,'',WEB_CB)}catch(_){}const u=ses&&ses.user;const was=this.user&&this.user.id;this.user=u||null;if(u&&u.id!==was)setTimeout(()=>this.sync(),0);if(sheet==='prof')rSheet()});
   if(NATIVE&&Capacitor.addListener){Capacitor.addListener('App','appUrlOpen',d=>this.onUrl(d&&d.url));Capacitor.nativePromise('App','getLaunchUrl',{}).then(r=>r&&r.url&&this.onUrl(r.url)).catch(()=>{})}},
- async login(){if(!this.sb||this.busy)return;if(!NATIVE){toast('Inicia sesión desde la app de Android');return}this.busy=true;this.err='';rSheet();
+ async login(){if(!this.sb||this.busy)return;if(!NATIVE){if(FRAMED){toast('Abre el juego en su página web para iniciar sesión');return}this.busy=true;rSheet();const{error}=await this.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:WEB_CB}});if(error){this.err='No se pudo abrir Google: '+error.message;this.busy=false;rSheet()}return}this.busy=true;this.err='';rSheet();
   try{const{data,error}=await this.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SB_CB,skipBrowserRedirect:true}});if(error)throw error;await Capacitor.nativePromise('Browser','open',{url:data.url})}catch(e){this.err='No se pudo abrir Google: '+(e.message||e);this.busy=false;rSheet()}},
  async onUrl(url){if(!url||!url.startsWith(SB_CB))return;try{Capacitor.nativePromise('Browser','close',{}).catch(()=>{})}catch(_){}
   const q=new URL(url.replace(SB_CB,'https://x/cb'));const code=q.searchParams.get('code'),er=q.searchParams.get('error_description');
@@ -664,8 +665,8 @@ const Cloud={sb:null,user:null,busy:false,lastUp:0,lastT:0,err:'',
  async upload(force){if(!this.user||window.__noSave)return;if(!force&&S.t===this.lastT)return;this.lastT=S.t;try{await this.sb.from('saves').upsert({user_id:this.user.id,data:S,updated_at:new Date().toISOString()});if(force||Date.now()-this.lastUp>3e5){this.lastUp=Date.now();await this.pushProfile()}}catch(e){}},
  html(){if(!this.sb)return '<p class="note">No se pudo cargar el sistema de cuentas.</p>';
   if(this.user){const m=this.user.email||'';return `<div class="row"><b>Conectado con Google<small>${esc(m)} · tu partida se guarda en la nube</small></b><button class="sell" data-acc="out">Cerrar sesión</button></div>`}
-  if(!NATIVE)return '<p class="note">El inicio de sesión con Google está disponible en la app de Android.</p>';
-  return `<div class="row"><b>Inicia sesión con Google<small>Guarda tu partida en la nube y prepárate para el mercado entre jugadores.</small></b><button class="sell buy" data-acc="in"${this.busy?' disabled':''}>${this.busy?'Abriendo…':'Entrar con Google'}</button></div>${this.err?`<p class="note" style="color:#c0392b">${esc(this.err)}</p>`:''}`}};
+  if(!NATIVE&&FRAMED)return '<p class="note">Para iniciar sesión con Google, abre el juego en su página web o en la app de Android.</p>';
+  return `<div class="row"><b>Inicia sesión con Google<small>Guarda tu partida en la nube y comercia con otros granjeros.</small></b><button class="sell buy" data-acc="in"${this.busy?' disabled':''}>${this.busy?'Abriendo…':'Entrar con Google'}</button></div>${this.err?`<p class="note" style="color:#c0392b">${esc(this.err)}</p>`:''}`}};
 function setPhoto(file){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=160,cv2=document.createElement('canvas');cv2.width=cv2.height=z;const m=Math.min(im.width,im.height);cv2.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);
   Profile.d.photo=cv2.toDataURL('image/jpeg',.82);Profile.save();Cloud.pushProfile().catch(()=>{});hudAv();rSheet();toast('¡Foto actualizada!')};im.onerror=()=>toast('No se pudo leer la imagen');im.src=r.result};r.readAsDataURL(file)}
 // ---------- player-to-player market (Supabase: offers table + RPCs create_offer / buy_offer / cancel_offer / claim_sales) ----------
@@ -712,7 +713,7 @@ const P2P={list:[],mine:[],loaded:0,busy:false,act:false,err:'',sel:null,q:1,p:0
   if(d.pub){this.publish(b);return true}
   return false},
  html(){if(!Cloud.sb)return '<p class="note">El mercado de jugadores no está disponible ahora mismo.</p>';
-  if(!Cloud.user)return `<p class="note">Aquí compras y vendes cosechas a otros granjeros. Para usarlo, inicia sesión con Google en tu perfil${NATIVE?'':' desde la app de Android'}.</p>`+(NATIVE?'<div class="p2pact"><button class="sell buy" data-go="prof">Ir a mi perfil</button></div>':'');
+  if(!Cloud.user)return `<p class="note">Aquí compras y vendes cosechas a otros granjeros. Para usarlo, inicia sesión con Google en tu perfil${NATIVE||!FRAMED?'':' desde la página web del juego o la app de Android'}.</p>`+(NATIVE||!FRAMED?'<div class="p2pact"><button class="sell buy" data-go="prof">Ir a mi perfil</button></div>':'');
   if(!this.loaded&&!this.err){if(!this.busy)setTimeout(()=>this.refresh(),0);return '<p class="note">Cargando ofertas…</p>'}
   const nd=this.needs(),L=[...this.list].sort((a,b)=>(nd[b.crop]||0)-(nd[a.crop]||0));
   let h=this.err?`<p class="note" style="color:#c0392b">${this.err}</p>`:'';
