@@ -249,8 +249,9 @@ const SND_ON='<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4
 const FS='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 
 const SEAS=['Primavera','Verano','Otoño','Invierno'];
-// times: the 2nd crop of each pair takes x1.15, so the slowest is 5 min / 20 min / 1 h / 4 h
-const RAR=[null,{t:261,seed:3,sell:12,xp:3,lim:30,lv:1},{t:1043,seed:12,sell:45,xp:10,lim:15,lv:5},{t:3130,seed:40,sell:160,xp:30,lim:8,lv:10},{t:12522,seed:120,sell:600,xp:100,lim:4,lv:15}];
+// each rarity spreads its 8 crops from lo to hi seconds (geometric steps); every season gets one fast and one slow crop.
+// pay and XP grow slower than time, so fast crops earn more per minute and slow ones more per harvest.
+const RAR=[null,{lo:60,hi:300,sell:5,xp:2,lim:30,lv:1},{lo:300,hi:1200,sell:20,xp:8,lim:15,lv:5},{lo:1200,hi:3600,sell:70,xp:25,lim:8,lv:10},{lo:3600,hi:14400,sell:220,xp:80,lim:4,lv:15}];
 // id, name, season, rarity, kind, main colour, second colour
 const CD=[
  ['lechuga','Lechuga',0,1,'head','#8cc152','#b8e07a'],['rabano','Rábano',0,1,'root','#e2486a','#ffffff'],
@@ -269,7 +270,7 @@ const CD=[
  ['coliflor','Coliflor',3,2,'head','#f7f3e6','#5aa335'],['brocoli','Brócoli',3,2,'head','#3f7a2b','#2f5a20'],
  ['kale','Kale',3,3,'head','#3f6a4a','#5a8a6a'],['chirivia','Chirivía',3,3,'root','#efe2b8','#c8b890'],
  ['trufa','Trufa',3,4,'truffle','#3b2615','#6b4a30'],['ginseng','Ginseng',3,4,'root','#e8c88a','#c0392b']];
-const C=CD.map(([id,n,se,r,k,a,b2],i)=>{const R=RAR[r],j=i%2;return{id,n,se,r,k,a,b:b2,seed:Math.round(R.seed*(j?1.15:1))+j,t:Math.round(R.t*(j?1.15:1)),sell:Math.round(R.sell*(j?1.12:1)),xp:R.xp,lv:R.lv,lim:R.lim}});
+const C=CD.map(([id,n,se,r,k,a,b2],i)=>{const R=RAR[r],j=i%2,rank=se+4*(se%2?1-j:j),f=Math.pow(R.hi/R.lo,rank/7),t=Math.round(R.lo*f/10)*10,sell=Math.round(R.sell*Math.pow(f,.75));return{id,n,se,r,k,a,b:b2,t,sell,seed:Math.max(1,Math.round(sell*.25)),xp:Math.round(R.xp*Math.pow(f,.8)),lv:R.lv,lim:R.lim}});
 const CM={};C.forEach(c=>CM[c.id]=c);
 const stars=r=>'★'.repeat(r);
 const buyP=c=>Math.ceil(c.sell*1.5);
