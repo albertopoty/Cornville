@@ -62,6 +62,10 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 .bdg{min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font:900 12px/20px Nunito,sans-serif;text-align:center;padding:0 5px}
 .bdg.ok{background:#3a9a2c}
 .bdg:empty{display:none}
+
+.tutb{flex-shrink:0;background:#f5c842;color:var(--ink);font-weight:900;border-radius:12px;padding:8px 12px;box-shadow:0 3px 0 #c9961d;text-align:center}
+#hint.tut{background:#f5c842;font-size:clamp(13px,1.8vw,17px);padding:7px 16px;box-shadow:0 3px 0 #c9961d;animation:tutp 1.6s ease-in-out infinite}
+@keyframes tutp{50%{transform:translateX(-50%) scale(1.04)}}
 #hint{position:absolute;top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fffbecdd;color:var(--ink);padding:5px 14px;border-radius:99px;font-weight:800;font-size:clamp(12px,1.6vw,15px);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 2px 0 #0002;transition:opacity .3s}
 #hint:empty{opacity:0}
 #zoom{pointer-events:none;position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(var(--sb,64px) + 8px);display:flex;flex-direction:column;gap:6px}
@@ -339,19 +343,19 @@ function avatar(v){let hair='',hat='';
  return `<svg class="av" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="${v.bg}"/><path d="M6 48q2-12 18-12t18 12z" fill="${v.sh}"/><circle cx="24" cy="23" r="11" fill="${v.sk}"/>${hair}<circle cx="20" cy="23" r="1.6" fill="#2a1a10"/><circle cx="28" cy="23" r="1.6" fill="#2a1a10"/><circle cx="17" cy="27" r="2" fill="#f08a7a" opacity=".5"/><circle cx="31" cy="27" r="2" fill="#f08a7a" opacity=".5"/>${v.beard?`<path d="M15 26q9 14 18 0q-2 6-9 6t-9-6z" fill="${v.hc}"/>`:''}<path d="M20.5 28q3.5 2.6 7 0" stroke="#2a1a10" stroke-width="1.6" fill="none" stroke-linecap="round"/>${hat}</svg>`}
 
 // ---------- game state (same save as v1) ----------
-const N=15,START=6,KEY='cornville-v1';
+const N=15,START=5,KEY='cornville-v1';
 const need=l=>Math.round(30*l*(1+(l-1)*.2));
 const ORDER=[0,1,2,5,6,7,3,8,4,9,10,11,12,13,14];
 const nOpen=()=>S.plots.filter(P=>P.u).length;
-const plotCost=()=>50+(nOpen()-START)*35;
+const plotCost=()=>nOpen()<6?15:50+(nOpen()-6)*35;
 const MAXSLOT=5,slotCost=n=>[0,0,0,120,250,450][n];
 const FP=[[1,6],[5,25],[12,54]];
-const fresh=()=>({coins:40,xp:0,lv:1,inv:{},plots:Array.from({length:N},(_,i)=>({u:ORDER.indexOf(i)<START,c:null,p:0,w:false})),orders:[null,null],wait:[0,2500].map(d=>Date.now()+d),slots:2,sel:'trigo',done:0,snd:true,t:Date.now(),tut:0,fert:3,own:[],no:[],offer:null,sp:{o:null,at:0}});
+const fresh=()=>({coins:40,xp:0,lv:1,inv:{},plots:Array.from({length:N},(_,i)=>({u:ORDER.indexOf(i)<START,c:null,p:0,w:false})),orders:[null,null],wait:[0,2500].map(d=>Date.now()+d),slots:2,sel:'trigo',done:0,snd:true,t:Date.now(),tut:0,fert:3,own:[],no:[],offer:null,sp:{o:null,at:0},tut2:1});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.plots)||S.plots.length!==N)S=fresh();
 if(typeof S.fert!=='number')S.fert=3;
-if(!Array.isArray(S.own)){S.own=S.own2&&typeof S.own2==='object'?Object.values(S.own2).filter(id=>CM[id]).sort((a,b)=>CM[a].r-CM[b].r):[];S.no=[];S.offer=null}delete S.own2;if(!S.sp||typeof S.sp!=='object')S.sp={o:null,at:0};S.orders=S.orders.map(o=>o&&o.items&&o.items.some(([id])=>CM[id]&&CM[id].se===season())?o:null);if(!Array.isArray(S.no))S.no=[];
+if(!Array.isArray(S.own)){S.own=S.own2&&typeof S.own2==='object'?Object.values(S.own2).filter(id=>CM[id]).sort((a,b)=>CM[a].r-CM[b].r):[];S.no=[];S.offer=null}delete S.own2;if(typeof S.tut2!=='number')S.tut2=99;if(!S.sp||typeof S.sp!=='object')S.sp={o:null,at:0};S.orders=S.orders.map(o=>o&&o.items&&o.items.some(([id])=>CM[id]&&CM[id].se===season())?o:null);if(!Array.isArray(S.no))S.no=[];
 if(typeof S.slots!=='number'){const k=S.orders.map((o,i)=>i).sort((a,b)=>(S.orders[b]?1:0)-(S.orders[a]?1:0)).slice(0,2);S.orders=k.map(i=>S.orders[i]);S.wait=k.map(i=>S.wait[i]||Date.now());S.slots=2}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function grow(dt){S.plots.forEach(P=>{if(P.c){const c=CM[P.c];P.p=Math.min(c.t,P.p+dt*(P.w?2:1))}})}
@@ -373,6 +377,7 @@ function askPick(){if(!$('#modal').hidden&&lockM)return;const r=pendingTier();if
  modal(`<h2>${first?'Elige tu primer cultivo':'¡Nuevo cultivo '+stars(r)+'!'}</h2><p class="small">${first?'Cada granja de Cornville es distinta. Elige uno de estos dos: solo podrás sembrar lo que elijas, y lo demás tendrás que comprarlo en el mercado.':'Elige uno de los dos. El otro ya no saldrá en tus elecciones: tendrás que conseguirlo en el mercado.'} Los cultivos ★ se siembran todo el año; los demás, solo en su estación.</p><div class="picks">${off.map(card).join('')}</div>`);lockM=true}
 function choose(id){if(!S.offer||!S.offer.includes(id))return;S.own.push(id);S.offer.forEach(o=>{if(o!==id&&!S.no.includes(o))S.no.push(o)});S.offer=null;lockM=false;
  if(!S.sel||!canPlant(S.sel)){const pl=plantable();S.sel=canPlant(id)?id:(pl[0]?pl[0].id:null)}closeModal();jingle();toast(`¡${CM[id].n} es tuyo!`,true);rSeeds();rSheet();rPanel();save();
+ if(S.tut2===1&&S.own.length===1){S.tut=1;tutStart(id);hint()}
  if(pendingTier())setTimeout(askPick,500);else if(!S.tut){S.tut=1;save();setTimeout(help,400)}}
 
 // ---------- 3D world ----------
@@ -546,12 +551,12 @@ function uPlot(i){const P=S.plots[i],nl=nextLock(),pm=PM[i];let st,g=0,cls='pm';
 const uPlots=()=>{for(let i=0;i<N;i++)uPlot(i)};
 
 function plant(i){const c=CM[S.sel];if(!c||!canPlant(c.id)){toast('Elige una semilla abajo');return false}if(S.coins<c.seed){toast(`No tienes monedas para ${c.n.toLowerCase()} (${c.seed})`);return false}
- S.coins-=c.seed;Object.assign(S.plots[i],{c:c.id,p:0,w:false});uPlot(i);const[x,y]=plotScr(i);float(x,y,`-${c.seed}${COIN}`,'bad');snd(330,.06);hud();return true}
-function water(i){if(S.fert<1){toast('No te queda abono. Cómpralo en la tienda del mercado');return false}S.fert--;S.plots[i].w=true;uPlot(i);const[x,y]=plotScr(i);float(x,y,FERT);snd(880,.05,'triangle');rSeeds();rSheet();return true}
-function harvest(i){const P=S.plots[i],c=CM[P.c];S.inv[c.id]=(S.inv[c.id]||0)+1;P.c=null;P.p=0;P.w=false;uPlot(i);const[x,y]=plotScr(i);float(x,y,`+1 ${ICON[c.id]}`);snd(600,.07,'triangle');gain(c.xp);rPanel();return true}
+ S.coins-=c.seed;Object.assign(S.plots[i],{c:c.id,p:0,w:false});uPlot(i);const[x,y]=plotScr(i);float(x,y,`-${c.seed}${COIN}`,'bad');snd(330,.06);hud();tutEv('plant');return true}
+function water(i){if(S.fert<1){toast('No te queda abono. Cómpralo en la tienda del mercado');return false}S.fert--;S.plots[i].w=true;uPlot(i);const[x,y]=plotScr(i);float(x,y,FERT);snd(880,.05,'triangle');rSeeds();rSheet();tutEv('fert');return true}
+function harvest(i){const P=S.plots[i],c=CM[P.c];S.inv[c.id]=(S.inv[c.id]||0)+1;P.c=null;P.p=0;P.w=false;uPlot(i);const[x,y]=plotScr(i);float(x,y,`+1 ${ICON[c.id]}`);snd(600,.07,'triangle');gain(c.xp);rPanel();tutEv('harvest');return true}
 function gain(x){S.xp+=x;let up=false;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;up=true}
  if(up){jingle();if(pendingTier())setTimeout(askPick,600);else toast(`¡Nivel ${S.lv}!`,true);rSeeds()}hud()}
-function buyPlot(){const i=nextLock();if(i<0)return;const cost=plotCost();if(S.coins<cost)return;S.coins-=cost;S.plots[i].u=true;uPlots();hud();jingle();toast('¡Nueva parcela en el campo!');rSheet();save()}
+function buyPlot(){const i=nextLock();if(i<0)return;const cost=plotCost();if(S.coins<cost)return;S.coins-=cost;S.plots[i].u=true;uPlots();hud();jingle();toast('¡Nueva parcela en el campo!');rSheet();save();tutEv('plot')}
 function buySlot(){const n=S.slots+1;if(n>MAXSLOT||S.coins<slotCost(n))return;S.coins-=slotCost(n);S.slots=n;S.orders.push(null);S.wait.push(Date.now()+3000);hud();jingle();toast('¡El mercado atiende a un cliente más!');rPanel();save()}
 
 // ---------- input: tap/drag plots, tap buildings, pan, pinch, wheel ----------
@@ -579,7 +584,7 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
  if(mode==='pan'){const dx=e.clientX-downAt[0],dy=e.clientY-downAt[1];if(tapTag){if(Math.hypot(dx,dy)<18)return;tapTag=null}pan.x=panStart.x-dx/W*2*base.hw/zm;pan.y=panStart.y+dy/H*2*base.hh/zm;applyCam();return}
  if(mode==='h'||mode==='w'||mode==='p'){const u=pick(e.clientX,e.clientY);if(!u||u.plot===undefined||touched.has(u.plot))return;touched.add(u.plot);if(!act(u.plot)&&((mode==='p'&&S.coins<(CM[S.sel]||{}).seed)||(mode==='w'&&S.fert<1)))mode=null}});
 let ghostUntil=0;document.addEventListener('click',e=>{if(ghostUntil&&performance.now()<ghostUntil&&e.target!==cv){e.stopPropagation();e.preventDefault()}ghostUntil=0},true);
-function up(e){ptrs.delete(e.pointerId);if(mode==='pan'&&tapTag){ghostUntil=performance.now()+700;openSheet(tapTag)}if(mode&&mode!=='pan'&&mode!=='pinch')save();if(ptrs.size===0||mode==='pinch')mode=null;tapTag=null}
+function up(e){ptrs.delete(e.pointerId);if(mode==='pan'&&tapTag){ghostUntil=performance.now()+400;openSheet(tapTag)}if(mode&&mode!=='pan'&&mode!=='pinch')save();if(ptrs.size===0||mode==='pinch')mode=null;tapTag=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zm*(e.deltaY<0?1.12:1/1.12))},{passive:false});
 $('#zIn').onclick=()=>setZoom(zm*1.25);$('#zOut').onclick=()=>setZoom(zm/1.25);
@@ -622,19 +627,30 @@ function setPhoto(file){if(!file)return;const r=new FileReader();r.onload=()=>{c
 function hudAv(){$('#hs').innerHTML=avImg();$('#lvp').title=Profile.d.name+' · Perfil'}
 // orders pay what the crops cost in the market, from -5% to +10%
 const payOf=val=>Math.max(1,Math.min(Math.floor(val*1.1),Math.max(Math.ceil(val*.95),Math.round(val*(.95+Math.random()*.15)))));
+// ---------- quick tutorial (new players): plant -> fertilize -> harvest -> deliver -> buy 6th plot ----------
+const TUT=['','plant','fert','harvest','deliver','plot'],tutOn=()=>S.tut2>=1&&S.tut2<=5&&S.own.length>0;
+function tutStart(id){if(S.tut2!==1)return;S.sel=id;const c=CM[id];S.orders[0]={v:0,items:[[id,1]],coins:Math.max(6,payOf(buyP(c))),xp:c.xp+4,tut:1};S.wait[1]=Date.now()+OW;rPanel();save()}
+function tutEv(ev){if(!tutOn())return;const k=TUT.indexOf(ev);if(k<S.tut2)return;S.tut2=k+1;if(S.tut2===2&&S.fert<1)S.tut2=3;
+ if(S.tut2>5){S.tut2=99;setTimeout(()=>{jingle();toast('¡Tutorial completado! Ya sabes lo básico',true)},500)}save();hint();rSheet()}
+function tutText(){const c=CM[S.own[0]],n=c?c.n.toLowerCase():'';switch(S.tut2){
+ case 1:return `1/5 · Toca una parcela del campo para plantar ${n}`;
+ case 2:return '2/5 · Toca la planta para echarle abono: crecerá el doble de rápido';
+ case 3:{const ready=S.plots.some(P=>P.c&&P.p>=CM[P.c].t);return ready?'3/5 · ¡Ya está lista! Tócala para cosecharla':'3/5 · Espera a que crezca y tócala para cosecharla'}
+ case 4:return sheet==='mkt'&&sTab==='ord'?'4/5 · Pulsa «Entregar» en el pedido':sheet==='mkt'?'4/5 · Abre la pestaña Pedidos':'4/5 · Toca el mercado para entregar tu cosecha';
+ case 5:return sheet==='mkt'&&sTab==='shop'?'5/5 · Pulsa «Comprar» en Parcela nueva':sheet==='mkt'?'5/5 · Abre la pestaña Tienda':'5/5 · Toca el mercado y compra tu sexta parcela en la Tienda'}return ''}
 const canDo=o=>o&&o.items.every(([id,q])=>(S.inv[id]||0)>=q);
-const OW=5*60e3,SPW=15*60e3,SPC=25,nReady=()=>S.orders.filter(canDo).length+(canDo(S.sp.o)?1:0);
+const OW=5*60e3,SPW=10*60e3,SPC=25,nReady=()=>S.orders.filter(canDo).length+(canDo(S.sp.o)?1:0);
 function genSpecial(){const pl=plantable().sort(()=>Math.random()-.5);if(!pl.length)return null;const k=Math.min(pl.length,1+Math.floor(Math.random()*2));
  const items=pl.slice(0,k).map(c=>[c.id,2+Math.floor(Math.random()*Math.max(1,(4+S.lv)*30/(c.t+5)))]);let val=0,xp=0;items.forEach(([id,q])=>{val+=buyP(CM[id])*q;xp+=CM[id].xp*q});
  return{v:Math.floor(Math.random()*V.length),items,coins:payOf(val),xp:Math.round(xp*2)+6}}
-function spHTML(){const o=S.sp.o;if(!o)return `<div class="ord spo empty"><div>${STAR} Pedido especial con tus cultivos<b data-spw></b><button class="go buyfill" data-spr="1"${S.coins<SPC?' disabled':''}>Traerlo ya ${COIN}${SPC}</button></div></div>`;
+function spHTML(){if(tutOn())return '';const o=S.sp.o;if(!o)return `<div class="ord spo empty"><div>${STAR} Pedido especial con tus cultivos<b data-spw></b><button class="go buyfill" data-spr="1"${S.coins<SPC?' disabled':''}>Traerlo ya ${COIN}${SPC}</button></div></div>`;
  const ok=canDo(o),v=V[o.v];
  return `<div class="ord spo${ok?' ok':''}"><div class="who">${avatar(v)}<div><b>${STAR} Pedido especial</b><small>${v.n}: solo te pide cultivos que puedes sembrar.</small></div></div><div class="items">${o.items.map(([id,q])=>{const h=S.inv[id]||0;return `<span class="it${h>=q?' got':''}" title="${CM[id].n}">${ICS(id)}${Math.min(h,q)}/${q}</span>`}).join('')}</div><div class="rw"><span>${COIN}${o.coins}</span><span>${STAR}${o.xp}</span><button class="go" data-spd="1"${ok?'':' disabled'}>Entregar</button></div></div>`}
 function deliverSp(btn){const o=S.sp.o;if(!canDo(o))return;o.items.forEach(([id,q])=>S.inv[id]-=q);S.coins+=o.coins;const[x,y]=ctr(btn);float(x,y-10,`+${o.coins}${COIN}`);setTimeout(()=>float(x,y-10,`+${o.xp}${STAR}`),250);
- S.sp={o:null,at:Date.now()+SPW};S.done++;jingle();gain(o.xp);rSeeds();rPanel();save()}
+ S.sp={o:null,at:Date.now()+SPW};S.done++;jingle();gain(o.xp);rSeeds();rPanel();save();tutEv('deliver')}
 function ordersHTML(){return spHTML()+S.orders.map((o,k)=>{if(!o)return `<div class="ord empty"><div>Un vecino viene de camino<b data-w="${k}"></b></div></div>`;
  const ok=canDo(o),v=V[o.v];
- return `<div class="ord${ok?' ok':''}"><div class="who">${avatar(v)}<div><b>${v.n}</b><small>${v.say}</small></div><button class="x" data-x="${k}" aria-label="Cambiar pedido" title="Cambiar pedido">×</button></div><div class="items">${o.items.map(([id,q])=>{const h=S.inv[id]||0;return `<span class="it${h>=q?' got':''}" title="${CM[id].n}">${ICS(id)}${Math.min(h,q)}/${q}</span>`}).join('')}</div><div class="rw"><span>${COIN}${o.coins}</span><span>${STAR}${o.xp}</span>${ok?`<button class="go" data-d="${k}">Entregar</button>`:(()=>{const m=missCost(o);return m.buy?`<button class="go buyfill" data-fill="${k}"${S.coins<m.cost?' disabled':''}>Comprar lo que falta ${COIN}${m.cost}</button>`:`<button class="go" disabled>Entregar</button>`})()}</div></div>`}).join('')}
+ return `<div class="ord${ok?' ok':''}"><div class="who">${avatar(v)}<div><b>${v.n}</b><small>${v.say}</small></div>${o.tut?'':`<button class="x" data-x="${k}" aria-label="Cambiar pedido" title="Cambiar pedido">×</button>`}</div><div class="items">${o.items.map(([id,q])=>{const h=S.inv[id]||0;return `<span class="it${h>=q?' got':''}" title="${CM[id].n}">${ICS(id)}${Math.min(h,q)}/${q}</span>`}).join('')}</div><div class="rw"><span>${COIN}${o.coins}</span><span>${STAR}${o.xp}</span>${ok?`<button class="go" data-d="${k}">Entregar</button>`:(()=>{const m=missCost(o);return m.buy?`<button class="go buyfill" data-fill="${k}"${S.coins<m.cost?' disabled':''}>Comprar lo que falta ${COIN}${m.cost}</button>`:`<button class="go" disabled>Entregar</button>`})()}</div></div>`}).join('')}
 function missCost(o){let cost=0,buy=false,grow=false,stock=true;o.items.forEach(([id,q])=>{const h=S.inv[id]||0,c=CM[id];if(h<q){if(canPlant(id))grow=true;else{buy=true;cost+=(q-h)*buyP(c);if(!inSeason(id)||stockLeft(c)<q-h)stock=false}}});return{cost,buy:buy&&!grow&&stock}}
 const invList=()=>C.filter(c=>(S.inv[c.id]||0)>0);
 function sellHTML(){const se=season(),L=C.filter(c=>c.se===se);
@@ -660,13 +676,14 @@ function rSheet(){if(!sheet)return;
  if(sheet==='prof'){if(document.activeElement&&document.activeElement.id==='pName')return;$('#shT').textContent='Perfil';$('#shTabs').innerHTML='';$('#shB').innerHTML=profHTML()}
  else if(sheet==='barn'){$('#shT').textContent='Inventario';$('#shTabs').innerHTML='';$('#shB').innerHTML=barnHTML()}
  else{$('#shT').textContent='Mercado';$('#shTabs').innerHTML=`<button data-t="ord" class="${sTab==='ord'?'on':''}">Pedidos</button><button data-t="sell" class="${sTab==='sell'?'on':''}">Comprar</button><button data-t="shop" class="${sTab==='shop'?'on':''}">Tienda</button>`;$('#shB').innerHTML=sTab==='ord'?ordersHTML():sTab==='sell'?sellHTML():shopHTML()}
+ if(tutOn()&&sheet!=='prof')$('#shB').insertAdjacentHTML('afterbegin',`<div class="tutb">${tutText()}</div>`);
  tickWait()}
 function rPanel(){rSheet();rVillagers();badges()}
 function badges(){const ok=nReady();$('#bgM').textContent=ok||''}
 function tickWait(){const sw=document.querySelector('[data-spw]');if(sw)sw.textContent=fmt(Math.max(0,(S.sp.at-Date.now())/1000));document.querySelectorAll('[data-w]').forEach(b=>b.textContent=fmt(Math.max(0,(S.wait[b.dataset.w]-Date.now())/1000)))}
 const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 function deliver(k,btn){const o=S.orders[k];if(!canDo(o))return;o.items.forEach(([id,q])=>S.inv[id]-=q);S.coins+=o.coins;const[x,y]=ctr(btn);float(x,y-10,`+${o.coins}${COIN}`);setTimeout(()=>float(x,y-10,`+${o.xp}${STAR}`),250);
- S.orders[k]=null;S.wait[k]=Date.now()+OW;S.done++;jingle();gain(o.xp);rSeeds();rPanel();save()}
+ S.orders[k]=null;S.wait[k]=Date.now()+OW;S.done++;jingle();gain(o.xp);rSeeds();rPanel();save();tutEv('deliver')}
 function sell(id,n,btn){n=Math.min(n,S.inv[id]||0);if(n<1)return;S.inv[id]-=n;S.coins+=CM[id].sell*n;const[x,y]=ctr(btn);float(x,y,`+${CM[id].sell*n}${COIN}`);snd(700,.05,'triangle');hud();rSeeds();rPanel();save()}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performance.now()-sheetAt>500)closeSheet();return}const b=e.target.closest('button');if(!b)return;audioInit();
  if(b.id==='shX'){closeSheet();return}
@@ -691,12 +708,12 @@ $('#bFs').innerHTML=FS;
 const sndIc=()=>{$('#bSnd').innerHTML=SND_ON;$('#bSnd').classList.toggle('off',!S.snd)};
 $('#bSnd').onclick=()=>{S.snd=!S.snd;audioInit();sndIc();snd(600,.05);save()};
 $('#bFs').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>toast('La pantalla completa no está disponible aquí'))}}catch(_){toast('La pantalla completa no está disponible aquí')}};
-function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la tienda del mercado. Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario.</li><li>Toca el <b>mercado</b> para entregar los pedidos de los vecinos, comprar cultivos de temporada o comprar abono y mejoras.</li><li>Empiezas con 6 parcelas y 2 clientes. En la tienda del mercado puedes comprar más parcelas (hasta 15) y ampliar el puesto (hasta 5 clientes).</li><li>Cada semana real es una estación: primavera, verano, otoño e invierno. Cambia los lunes a las 06:00 UTC. El icono de cada cultivo te dice su estación.</li><li>Hay 32 cultivos de 1 a 4 estrellas. Empiezas eligiendo uno entre dos y en cada nivel par eliges otro: primero de ★ y después más raros, hasta tener 16. Los ★ se siembran todo el año; los demás, solo en su estación. Cuanto más raro, más tarda (hasta 4 horas) y más vale.</li><li>El mercado tiene cada semana una cantidad limitada de los cultivos de temporada. No compra cosechas: lo que recoges es para los pedidos.</li><li>El pedido especial solo pide cultivos que puedes sembrar y paga más. Tras entregarlo llega otro a los 15 minutos, o al momento por 25 monedas. Los vecinos normales tardan 5 minutos en llegar.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
+function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la tienda del mercado. Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario.</li><li>Toca el <b>mercado</b> para entregar los pedidos de los vecinos, comprar cultivos de temporada o comprar abono y mejoras.</li><li>Empiezas con 6 parcelas y 2 clientes. En la tienda del mercado puedes comprar más parcelas (hasta 15) y ampliar el puesto (hasta 5 clientes).</li><li>Cada semana real es una estación: primavera, verano, otoño e invierno. Cambia los lunes a las 06:00 UTC. El icono de cada cultivo te dice su estación.</li><li>Hay 32 cultivos de 1 a 4 estrellas. Empiezas eligiendo uno entre dos y en cada nivel par eliges otro: primero de ★ y después más raros, hasta tener 16. Los ★ se siembran todo el año; los demás, solo en su estación. Cuanto más raro, más tarda (hasta 4 horas) y más vale.</li><li>El mercado tiene cada semana una cantidad limitada de los cultivos de temporada. No compra cosechas: lo que recoges es para los pedidos.</li><li>El pedido especial solo pide cultivos que puedes sembrar y paga más. Tras entregarlo llega otro a los 10 minutos, o al momento por 25 monedas. Los vecinos normales tardan 5 minutos en llegar.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
  let armed=false;$('#mReset').onclick=e=>{if(!armed){armed=true;e.target.textContent='¿Seguro? Toca otra vez';return}S=fresh();S.tut=1;save();location.reload()}}
 $('#bHelp').onclick=help;
 $('#bInv').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>';$('#bInv').onclick=()=>{audioInit();openSheet('barn')};
 $('#modal').addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(pk){audioInit();choose(pk.dataset.pick);return}if(lockM)return;if(e.target.id==='modal'||e.target.closest('[data-close]')){closeModal();audioInit()}});
-function hint(){let h='';if(S.done<2&&!sheet){const ps=S.plots.filter(P=>P.u);
+function hint(){let h='';if(tutOn()){h=sheet?'':tutText();$('#hint').classList.add('tut')}else{$('#hint').classList.remove('tut')}if(!h&&S.done<2&&!sheet){const ps=S.plots.filter(P=>P.u);
  if(ps.some(P=>P.c&&P.p>=CM[P.c].t))h='¡Lista! Toca la planta para cosecharla';
  else if(nReady())h='Toca el mercado para entregar un pedido';
  else if(S.fert>0&&ps.some(P=>P.c&&!P.w&&P.p<CM[P.c].t))h='Toca una planta para echarle abono: crece el doble de rápido';
@@ -709,7 +726,7 @@ let lastSe=season();
 setInterval(()=>{const now=Date.now(),dt=Math.max(0,Math.min(5,(now-last)/1000));last=now;if(!document.hidden)grow(dt);uPlots();
  if(season()!==lastSe){lastSe=season();reseason();S.sp={o:null,at:0};S.orders=S.orders.map(()=>null);S.wait=S.wait.map((_,k)=>Date.now()+2000+k*1500);toast(`¡Llega ${['la primavera','el verano','el otoño','el invierno'][lastSe]}!`,true);jingle();rSeeds();rPanel()}
  if(saveT===0||Math.random()<.02)hud();
- let ch=false;if(!S.sp.o&&Date.now()>=S.sp.at){S.sp.o=genSpecial();if(S.sp.o)ch=true}S.orders.forEach((o,k)=>{if(!o&&Date.now()>=S.wait[k]){S.orders[k]=genOrder();ch=true}});if(ch){rPanel();snd(990,.06,'triangle')}else tickWait();
+ let ch=false;if(!S.sp.o&&Date.now()>=S.sp.at&&!tutOn()){S.sp.o=genSpecial();if(S.sp.o)ch=true}S.orders.forEach((o,k)=>{if(!o&&Date.now()>=S.wait[k]){S.orders[k]=genOrder();ch=true}});if(ch){rPanel();snd(990,.06,'triangle')}else tickWait();
  hint();saveT+=dt;if(saveT>3){saveT=0;save()}},250);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save()}else{if(hiddenAt)grow(Math.min((Date.now()-hiddenAt)/1000,86400));hiddenAt=0;last=Date.now();uPlots()}});
 window.addEventListener('pagehide',save);
