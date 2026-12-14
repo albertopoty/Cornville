@@ -153,6 +153,9 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 .sell.buy{background:#cfe9bf;box-shadow:0 3px 0 #8fbf74}
 .row{flex-wrap:wrap}
 .note{margin:2px 4px;color:#8a6a4a;font-size:13px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px}.chip{display:flex;align-items:center;gap:4px;background:#fffaf0;border-radius:10px;padding:4px 9px;box-shadow:0 2px 0 #d9c08e;font-weight:900;font-size:13px;min-height:38px}.chip.on{background:var(--corn);box-shadow:0 2px 0 #c9961d}
+.stpr{display:flex;align-items:center;gap:4px}.stpr button{width:34px;height:34px;border-radius:9px;background:#f0e2c4;font-weight:900;font-size:18px;box-shadow:0 2px 0 #d9c08e}.stpr span{min-width:46px;text-align:center;font-weight:900;display:flex;align-items:center;justify-content:center;gap:2px}.stpr label{font-size:11px;font-weight:800;color:#8a6a4a;margin-right:2px}
+.need{color:#2e7d32;font-weight:900}.row small>svg,.row small .need+svg{width:13px;height:13px;vertical-align:-2px}.stpr span svg{width:16px;height:16px}.p2pf{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;width:100%}.chip .ics svg{width:26px;height:26px}.p2pact{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 .stats div{background:#f1e5c8;border-radius:12px;padding:8px 10px;font-size:12px;color:#8a6a4a;font-weight:800}
 .stats b{display:block;font:400 22px/1.1 'Lilita One',sans-serif;color:var(--ink)}
@@ -655,7 +658,7 @@ const Cloud={sb:null,user:null,busy:false,lastUp:0,lastT:0,err:'',
    else if(fresh)this.useCloud(R);
    else{lockM=true;modal(`<h2>¿Qué partida usamos?</h2><p class="small">Tu cuenta ya tiene una partida guardada en la nube.</p><div class="picks"><button class="pick" data-cs="cloud"><b>La de la nube</b><span>Nivel ${R.lv} · ${R.done} pedidos · ${R.coins} monedas</span></button><button class="pick" data-cs="local"><b>La de este móvil</b><span>Nivel ${S.lv} · ${S.done} pedidos · ${S.coins} monedas</span></button></div>`);
     $('#mcard').onclick=e=>{const b=e.target.closest('[data-cs]');if(!b)return;$('#mcard').onclick=null;closeModal();if(b.dataset.cs==='cloud')this.useCloud(R);else this.upload(true)}}}
-  catch(e){this.err='Sin conexión con el servidor';if(sheet==='prof')rSheet()}},
+  catch(e){this.err='Sin conexión con el servidor';if(sheet==='prof')rSheet()}P2P.claim()},
  useCloud(R){window.__noSave=true;try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}toast('Cargando tu partida…');setTimeout(()=>location.reload(),400)},
  async pushProfile(){if(!this.user)return;const d=Profile.d;await this.sb.from('profiles').upsert({id:this.user.id,name:d.name.slice(0,18)||'Granjero',photo:d.photo||null,level:S.lv,xp:S.xp,updated_at:new Date().toISOString()})},
  async upload(force){if(!this.user||window.__noSave)return;if(!force&&S.t===this.lastT)return;this.lastT=S.t;try{await this.sb.from('saves').upsert({user_id:this.user.id,data:S,updated_at:new Date().toISOString()});if(force||Date.now()-this.lastUp>3e5){this.lastUp=Date.now();await this.pushProfile()}}catch(e){}},
@@ -665,6 +668,64 @@ const Cloud={sb:null,user:null,busy:false,lastUp:0,lastT:0,err:'',
   return `<div class="row"><b>Inicia sesión con Google<small>Guarda tu partida en la nube y prepárate para el mercado entre jugadores.</small></b><button class="sell buy" data-acc="in"${this.busy?' disabled':''}>${this.busy?'Abriendo…':'Entrar con Google'}</button></div>${this.err?`<p class="note" style="color:#c0392b">${esc(this.err)}</p>`:''}`}};
 function setPhoto(file){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=160,cv2=document.createElement('canvas');cv2.width=cv2.height=z;const m=Math.min(im.width,im.height);cv2.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);
   Profile.d.photo=cv2.toDataURL('image/jpeg',.82);Profile.save();Cloud.pushProfile().catch(()=>{});hudAv();rSheet();toast('¡Foto actualizada!')};im.onerror=()=>toast('No se pudo leer la imagen');im.src=r.result};r.readAsDataURL(file)}
+// ---------- player-to-player market (Supabase: offers table + RPCs create_offer / buy_offer / cancel_offer / claim_sales) ----------
+const MAXOFF=5,ago=t=>{const m=Math.max(0,(Date.now()-Date.parse(t))/6e4);return m<1?'ahora':m<60?`hace ${Math.floor(m)} min`:m<1440?`hace ${Math.floor(m/60)} h`:`hace ${Math.floor(m/1440)} d`};
+const P2P={list:[],mine:[],loaded:0,busy:false,act:false,err:'',sel:null,q:1,p:0,
+ on(){return !!(Cloud.sb&&Cloud.user)},
+ base(){const c=CM[this.sel];return c?buyP(c)*this.q:0},
+ step(){return Math.max(1,Math.round(this.base()*.05))},
+ needs(){const n={};[...S.orders,S.sp&&S.sp.o].forEach(o=>o&&o.items.forEach(([id,q])=>{if((S.inv[id]||0)<q)n[id]=1}));return n},
+ async refresh(){if(!this.on()||this.busy)return;this.busy=true;const uid=Cloud.user.id;
+  try{const[a,b]=await Promise.all([Cloud.sb.from('offers').select('id,seller_name,crop,qty,price,created_at').eq('status','open').neq('seller',uid).order('created_at',{ascending:false}).limit(60),
+    Cloud.sb.from('offers').select('id,crop,qty,price,created_at').eq('status','open').eq('seller',uid).order('created_at',{ascending:false})]);
+   if(a.error||b.error)throw a.error||b.error;this.list=(a.data||[]).filter(o=>CM[o.crop]);this.mine=b.data||[];this.err='';this.loaded=Date.now()}
+  catch(e){this.err='No se pudo cargar el mercado de jugadores. Revisa tu conexión.'}
+  this.busy=false;if(sheet==='mkt'&&sTab==='p2p')rSheet();this.claim()},
+ async claim(){if(!this.on()||this.claiming)return;this.claiming=true;
+  try{const{data,error}=await Cloud.sb.rpc('claim_sales');if(!error&&data&&data.length){let c=0;data.forEach(o=>c+=o.price);S.coins+=c;save();hud();Cloud.upload(true);jingle();
+   const o=data[0],cr=CM[o.crop];toast(data.length===1?`${o.buyer_name||'Alguien'} te compró ${o.qty} ${cr?cr.n.toLowerCase():''}: +${c} monedas`:`Vendiste ${data.length} ofertas: +${c} monedas`,true);
+   this.mine=this.mine.filter(m=>!data.some(d=>d.id===m.id));rPanel()}}catch(e){}this.claiming=false},
+ async publish(btn){const id=this.sel,q=this.q,p=this.p;if(this.act||!id||(S.inv[id]||0)<q||p<1||this.mine.length>=MAXOFF)return;this.act=true;
+  S.inv[id]-=q;save();rSeeds();rPanel();
+  try{const{data,error}=await Cloud.sb.rpc('create_offer',{p_crop:id,p_qty:q,p_price:p});if(error)throw error;
+   this.mine.unshift(data);this.sel=null;snd(700,.05,'triangle');toast('¡Oferta publicada!');Cloud.upload(true)}
+  catch(e){S.inv[id]=(S.inv[id]||0)+q;save();toast(String(e&&e.message).includes('max_offers')?`Máximo ${MAXOFF} ofertas a la vez`:'No se pudo publicar la oferta')}
+  this.act=false;rSeeds();rPanel()},
+ async buy(oid,btn){const o=this.list.find(x=>x.id===oid);if(this.act||!o||S.coins<o.price)return;this.act=true;
+  S.coins-=o.price;save();hud();rPanel();
+  try{const{data,error}=await Cloud.sb.rpc('buy_offer',{p_id:oid});if(error)throw error;
+   S.inv[o.crop]=(S.inv[o.crop]||0)+o.qty;this.list=this.list.filter(x=>x.id!==oid);save();Cloud.upload(true);
+   if(btn&&btn.isConnected){const[x,y]=ctr(btn);float(x,y,`+${o.qty} ${ICON[o.crop]}`)}snd(560,.05,'triangle');toast(`Compraste ${o.qty} ${CM[o.crop].n.toLowerCase()} a ${o.seller_name}`)}
+  catch(e){S.coins+=o.price;save();this.list=this.list.filter(x=>x.id!==oid);toast('¡Vaya! Otro granjero se te adelantó')}
+  this.act=false;hud();rSeeds();rPanel()},
+ async cancel(oid){const o=this.mine.find(x=>x.id===oid);if(this.act||!o)return;this.act=true;rSheet();
+  try{const{error}=await Cloud.sb.rpc('cancel_offer',{p_id:oid});if(error)throw error;S.inv[o.crop]=(S.inv[o.crop]||0)+o.qty;this.mine=this.mine.filter(x=>x.id!==oid);save();Cloud.upload(true);toast('Oferta retirada: vuelve a tu granero')}
+  catch(e){this.act=false;await this.claim();await this.refresh()}
+  this.act=false;rSeeds();rPanel()},
+ click(b){const d=b.dataset;
+  if(d.pb){this.buy(+d.pb,b);return true}
+  if(d.pc){this.cancel(+d.pc);return true}
+  if(d.pr){this.refresh();snd(500,.04);rSheet();return true}
+  if(d.ps){this.sel=this.sel===d.ps?null:d.ps;this.q=1;this.p=Math.max(1,Math.ceil(this.base()*.9));snd(520,.04);rSheet();return true}
+  if(d.pq){const c=S.inv[this.sel]||0,old=this.base();this.q=Math.max(1,Math.min(c,99,this.q+ +d.pq));if(this.base()!==old)this.p=Math.max(1,Math.ceil(this.base()*.9));snd(520,.03);rSheet();return true}
+  if(d.pp){this.p=Math.max(1,Math.min(this.base()*3,this.p+ +d.pp*this.step()));snd(520,.03);rSheet();return true}
+  if(d.pub){this.publish(b);return true}
+  return false},
+ html(){if(!Cloud.sb)return '<p class="note">El mercado de jugadores no está disponible ahora mismo.</p>';
+  if(!Cloud.user)return `<p class="note">Aquí compras y vendes cosechas a otros granjeros. Para usarlo, inicia sesión con Google en tu perfil${NATIVE?'':' desde la app de Android'}.</p>`+(NATIVE?'<div class="p2pact"><button class="sell buy" data-go="prof">Ir a mi perfil</button></div>':'');
+  if(!this.loaded&&!this.err){if(!this.busy)setTimeout(()=>this.refresh(),0);return '<p class="note">Cargando ofertas…</p>'}
+  const nd=this.needs(),L=[...this.list].sort((a,b)=>(nd[b.crop]||0)-(nd[a.crop]||0));
+  let h=this.err?`<p class="note" style="color:#c0392b">${this.err}</p>`:'';
+  h+=`<h3 class="sec">Ofertas de otros granjeros</h3>`+(L.length?L.map(o=>{const c=CM[o.crop];return `<div class="row r${c.r}">${ICS(c.id)}<b>${o.qty} × ${c.n} <i class="st">${stars(c.r)}</i><small>${nd[c.id]?'<span class="need">Lo piden tus pedidos</span> · ':''}de ${esc(o.seller_name)} · ${ago(o.created_at)} · mercado ${COIN}${buyP(c)*o.qty}</small></b><button class="sell buy" data-pb="${o.id}"${S.coins<o.price||this.act?' disabled':''}>Comprar ${COIN}${o.price}</button></div>`}).join(''):'<p class="note">Todavía no hay ofertas de otros granjeros. ¡Publica tú la primera!</p>')+
+   `<div class="p2pact"><button class="sell" data-pr="1"${this.busy?' disabled':''}>${this.busy?'Actualizando…':'Actualizar'}</button></div>`;
+  h+=`<h3 class="sec">Tus ofertas (${this.mine.length}/${MAXOFF})</h3>`+(this.mine.length?this.mine.map(o=>{const c=CM[o.crop];return c?`<div class="row r${c.r}">${ICS(c.id)}<b>${o.qty} × ${c.n}<small>A la venta por ${COIN}${o.price} · ${ago(o.created_at)}</small></b><button class="sell" data-pc="${o.id}"${this.act?' disabled':''}>Retirar</button></div>`:''}).join(''):'<p class="note">Cuando alguien compre una de tus ofertas, recibirás las monedas automáticamente.</p>');
+  if(this.mine.length<MAXOFF){const inv=invList();h+='<h3 class="sec">Vender una cosecha</h3>';
+   if(!inv.length)h+='<p class="note">Cosecha algo para poder ofertarlo.</p>';
+   else{if(this.sel&&!(S.inv[this.sel]>0))this.sel=null;if(this.sel)this.q=Math.min(this.q,S.inv[this.sel]);
+    h+='<div class="chips">'+inv.map(c=>`<button class="chip${this.sel===c.id?' on':''}" data-ps="${c.id}">${ICS(c.id)}×${S.inv[c.id]}</button>`).join('')+'</div>';
+    if(this.sel){const c=CM[this.sel];h+=`<div class="row r${c.r}">${ICS(c.id)}<b>${c.n}<small>${this.q} en el mercado valen ${COIN}${this.base()}</small></b><div class="p2pf"><div class="stpr"><label>Cantidad</label><button data-pq="-1" aria-label="Menos">−</button><span>${this.q}</span><button data-pq="1" aria-label="Más">+</button></div><div class="stpr"><label>Precio</label><button data-pp="-1" aria-label="Bajar precio">−</button><span>${COIN}${this.p}</span><button data-pp="1" aria-label="Subir precio">+</button></div></div></div><div class="p2pact"><button class="sell buy" data-pub="1"${this.act?' disabled':''}>Poner a la venta por ${COIN}${this.p}</button></div>`}
+    else h+='<p class="note">Elige qué cosecha quieres vender.</p>'}}
+  return h}};
 function hudAv(){$('#hs').innerHTML=avImg();$('#lvp').title=Profile.d.name+' · Perfil'}
 // orders pay what the crops cost in the market, from -5% to +10%
 const payOf=val=>Math.max(1,Math.min(Math.floor(val*1.1),Math.max(Math.ceil(val*.95),Math.round(val*(.95+Math.random()*.15)))));
@@ -696,7 +757,7 @@ function missCost(o){let cost=0,buy=false,grow=false,stock=true;o.items.forEach(
 const invList=()=>C.filter(c=>(S.inv[c.id]||0)>0);
 function sellHTML(){const se=season(),L=C.filter(c=>c.se===se);
  return `<p class="note">${SICON[se].replace('<svg','<svg class="si"')} <b>${SEAS[se]}</b>: esta semana el mercado tiene una cantidad limitada de cada cultivo de temporada (menos cuanto más raro). Cambia de estación en ${fmtD(weekLeft())}.</p>`+L.map(c=>{const q=S.inv[c.id]||0,lk=c.lv>S.lv,st=stockLeft(c);return `<div class="row r${c.r}${lk?' lkr':''}">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i><small>${lk?'Se desbloquea en el nivel '+c.lv:(own(c.id)?'Lo cultivas':'Solo en el mercado')+' · tienes '+q+' · quedan '+st}</small></b>${lk?'':st<1?'<em>Agotado</em>':`<button class="sell buy" data-b="${c.id}"${S.coins<buyP(c)?' disabled':''}>Comprar ${COIN}${buyP(c)}</button>`}</div>`}).join('')+
- `<p class="note">El mercado no compra cosechas. Lo que recoges sirve para los pedidos de los vecinos (y más adelante podrás ofertarlo a otros jugadores).</p>`}
+ `<p class="note">El mercado no compra cosechas. Lo que recoges sirve para los pedidos de los vecinos y para venderlo a otros granjeros en la pestaña Jugadores.</p>`}
 const fmtD=ms=>{const h=Math.max(0,Math.floor(ms/36e5)),d=Math.floor(h/24);return d?`${d}d ${h%24}h`:h?`${h}h`:`${Math.max(1,Math.ceil(ms/6e4))} min`};
 function shopHTML(){const no=nOpen(),pc=plotCost(),ns=S.slots+1;
  return `<h3 class="sec">Mejoras</h3><div class="row">${PLOTI}<b>Parcela nueva<small>Tienes ${no} de ${N}</small></b>${no<N?`<button class="sell" data-up="plot"${S.coins<pc?' disabled':''}>Comprar ${COIN}${pc}</button>`:'<em>Completo</em>'}</div>`+
@@ -716,7 +777,7 @@ function closeSheet(){sheet=null;$('#sheet').hidden=true}
 function rSheet(){if(!sheet)return;
  if(sheet==='prof'){if(document.activeElement&&document.activeElement.id==='pName')return;$('#shT').textContent='Perfil';$('#shTabs').innerHTML='';$('#shB').innerHTML=profHTML()}
  else if(sheet==='barn'){$('#shT').textContent='Inventario';$('#shTabs').innerHTML='';$('#shB').innerHTML=barnHTML()}
- else{$('#shT').textContent='Mercado';$('#shTabs').innerHTML=`<button data-t="ord" class="${sTab==='ord'?'on':''}">Pedidos</button><button data-t="sell" class="${sTab==='sell'?'on':''}">Comprar</button><button data-t="shop" class="${sTab==='shop'?'on':''}">Tienda</button>`;$('#shB').innerHTML=sTab==='ord'?ordersHTML():sTab==='sell'?sellHTML():shopHTML()}
+ else{$('#shT').textContent='Mercado';$('#shTabs').innerHTML=`<button data-t="ord" class="${sTab==='ord'?'on':''}">Pedidos</button><button data-t="sell" class="${sTab==='sell'?'on':''}">Comprar</button><button data-t="p2p" class="${sTab==='p2p'?'on':''}">Jugadores</button><button data-t="shop" class="${sTab==='shop'?'on':''}">Tienda</button>`;$('#shB').innerHTML=sTab==='ord'?ordersHTML():sTab==='sell'?sellHTML():sTab==='p2p'?P2P.html():shopHTML()}
  if(tutOn()&&sheet!=='prof')$('#shB').insertAdjacentHTML('afterbegin',`<div class="tutb">${tutText()}</div>`);
  tickWait()}
 function rPanel(){rSheet();rVillagers();badges()}
@@ -728,7 +789,8 @@ function deliver(k,btn){const o=S.orders[k];if(!canDo(o))return;o.items.forEach(
 function sell(id,n,btn){n=Math.min(n,S.inv[id]||0);if(n<1)return;S.inv[id]-=n;S.coins+=CM[id].sell*n;const[x,y]=ctr(btn);float(x,y,`+${CM[id].sell*n}${COIN}`);snd(700,.05,'triangle');hud();rSeeds();rPanel();save()}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performance.now()-sheetAt>500)closeSheet();return}const b=e.target.closest('button');if(!b)return;audioInit();
  if(b.id==='shX'){closeSheet();return}
- if(b.dataset.t){sTab=b.dataset.t;snd(500,.04);rSheet();return}
+ if(b.dataset.t){sTab=b.dataset.t;snd(500,.04);rSheet();if(sTab==='p2p')P2P.refresh();return}
+ if(P2P.click(b))return;
  if(b.dataset.go){if(b.dataset.go==='shop'){sTab='shop';openSheet('mkt',1)}else openSheet(b.dataset.go);return}
  if(b.dataset.d)deliver(+b.dataset.d,b);
  if(b.dataset.spd)deliverSp(b);
@@ -743,7 +805,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
 
 // ---------- hud, help ----------
 function hud(){const se=season();$('#sic').innerHTML=SICON[se];$('#sen').textContent=SEAS[se];$('#sel').textContent=fmtD(weekLeft());$('#sep').title=`${SEAS[se]}: cambia de estación en ${fmtD(weekLeft())}`;$('#coins').textContent=S.coins;$('#lv').textContent=S.lv;$('#xpf').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('#lvp').title=`Nivel ${S.lv}: ${S.xp}/${need(S.lv)} de experiencia`;document.querySelectorAll('#seeds .seed[data-id]').forEach(b=>b.classList.toggle('poor',S.coins<CM[b.dataset.id].seed))}
-$('#hc').innerHTML=COIN;Profile.load();hudAv();Cloud.init();setInterval(()=>Cloud.upload(false),60e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.upload(false)});$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
+$('#hc').innerHTML=COIN;Profile.load();hudAv();Cloud.init();setInterval(()=>{Cloud.upload(false);P2P.claim()},60e3);setInterval(()=>{if(sheet==='mkt'&&sTab==='p2p'&&!document.hidden)P2P.refresh()},20e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.upload(false)});$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
 $('#sheet').addEventListener('change',e=>{if(e.target.id==='pPhoto')setPhoto(e.target.files[0]);if(e.target.id==='pName'){const v=e.target.value.trim().slice(0,18);if(v){Profile.d.name=v;Profile.save();Cloud.pushProfile().catch(()=>{});hudAv();toast('Nombre guardado')}else e.target.value=Profile.d.name}});
 $('#sheet').addEventListener('keydown',e=>{if(e.target.id==='pName'&&e.key==='Enter')e.target.blur()});
 $('#bFs').innerHTML=FS;
