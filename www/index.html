@@ -67,6 +67,15 @@ header>*{pointer-events:auto}
 .seed.fert{background:#e3f1c8;max-width:130px}
 .seed.fert.none{background:#f1e5c8}
 .shop{display:flex;flex-direction:column;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.tile{background:#fffaf0;border-radius:12px;padding:8px 6px;box-shadow:0 2px 0 #d9c08e;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
+.tile svg{width:36px;height:36px}
+.tile b{font:400 20px/1.1 'Lilita One',sans-serif}
+.tile span{font-weight:900;font-size:13px}
+.tile small{font-size:11px;color:#8a6a4a;font-weight:700}
+.tile.zero{opacity:.6}
+.tile.lk{filter:grayscale(1);opacity:.45}
+.lnk.alt{background:var(--corn);color:var(--ink);box-shadow:0 3px 0 #c9961d}
 .sec{margin:6px 4px 0;font:400 18px/1 'Lilita One',sans-serif;color:var(--wood)}
 .shop .row small,.row b small{display:block;font-weight:700;color:#8a6a4a;font-size:12px}
 .sell:disabled{opacity:.5;cursor:default}
@@ -152,6 +161,7 @@ header>*{pointer-events:auto}
     <div class="sp"></div>
     <button class="ib" id="bSnd" aria-label="Sonido"></button>
     <button class="ib" id="bFs" aria-label="Pantalla completa"></button>
+    <button class="ib" id="bInv" aria-label="Inventario" title="Inventario"></button>
     <button class="ib" id="bHelp" aria-label="Cómo se juega">?</button>
   </header>
   <main id="stage">
@@ -320,7 +330,7 @@ for(let i=0;i<N;i++){const[x,z]=plotC(i);const g=new T.Group();g.position.set(x,
  scene.add(g);soilM.push(sm);ridgeM.push(rg);hitM.push(h);plotG.push(g);cropM.push(null)}
 // building hit boxes
 const hitB=[];const hb=(x,y,z,sx,sy,sz,tag)=>{const h=new T.Mesh(BOX,new T.MeshBasicMaterial({visible:false}));h.scale.set(sx,sy,sz);h.position.set(x,y,z);h.userData.tap=tag;scene.add(h);hitB.push(h)};
-hb(BARN[0]-.7,2.4,BARN[1]-.3,6.2,4.8,4.4,'barn');hb(MKT[0]+.9,1.5,MKT[1],4.4,3,3.8,'mkt');
+hb(BARN[0]-.5,2.6,BARN[1]-.2,7,5.4,5,'barn');hb(MKT[0]+.9,1.5,MKT[1],4.4,3,3.8,'mkt');
 
 
 // crops as voxels (local to plot, y from soil top)
@@ -424,7 +434,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();ptrs.set(e.
  mode='pan';panStart={x:pan.x,y:pan.y}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
  if(mode==='pinch'&&ptrs.size===2){const[a,c]=[...ptrs.values()];setZoom(zoom0*Math.hypot(a[0]-c[0],a[1]-c[1])/pinch0);return}
- if(mode==='pan'){const dx=e.clientX-downAt[0],dy=e.clientY-downAt[1];if(Math.hypot(dx,dy)>8)tapTag=null;pan.x=panStart.x-dx/W*2*base.hw/zm;pan.y=panStart.y+dy/H*2*base.hh/zm;applyCam();return}
+ if(mode==='pan'){const dx=e.clientX-downAt[0],dy=e.clientY-downAt[1];if(tapTag){if(Math.hypot(dx,dy)<18)return;tapTag=null}pan.x=panStart.x-dx/W*2*base.hw/zm;pan.y=panStart.y+dy/H*2*base.hh/zm;applyCam();return}
  if(mode==='h'||mode==='w'||mode==='p'){const u=pick(e.clientX,e.clientY);if(!u||u.plot===undefined||touched.has(u.plot))return;touched.add(u.plot);if(!act(u.plot)&&((mode==='p'&&S.coins<(CM[S.sel]||{}).seed)||(mode==='w'&&S.fert<1)))mode=null}});
 function up(e){ptrs.delete(e.pointerId);if(mode==='pan'&&tapTag)openSheet(tapTag);if(mode&&mode!=='pan'&&mode!=='pinch')save();if(ptrs.size===0||mode==='pinch')mode=null;tapTag=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -457,10 +467,13 @@ function shopHTML(){const no=nOpen(),pc=plotCost(),ns=S.slots+1;
  return `<h3 class="sec">Mejoras</h3><div class="row">${PLOTI}<b>Parcela nueva<small>Tienes ${no} de ${N}</small></b>${no<N?`<button class="sell" data-up="plot"${S.coins<pc?' disabled':''}>Comprar ${COIN}${pc}</button>`:'<em>Completo</em>'}</div>`+
  `<div class="row">${STALLI}<b>Puesto del mercado<small>Atiende a ${S.slots} de ${MAXSLOT} clientes</small></b>${S.slots<MAXSLOT?`<button class="sell" data-up="slot"${S.coins<slotCost(ns)?' disabled':''}>Ampliar ${COIN}${slotCost(ns)}</button>`:'<em>Completo</em>'}</div>`+
  `<h3 class="sec">Abono</h3><p class="note">Hace que un cultivo crezca el doble de rápido. Toca una planta que esté creciendo para echárselo. Tienes ${S.fert} ${S.fert===1?'saco':'sacos'}.</p><div class="shop">`+FP.map(([n,c])=>`<div class="row">${FERT.replace('<svg','<svg class="p"')}<b>${n} ${n>1?'sacos':'saco'}</b><button class="sell" data-buy="${n}"${S.coins<c?' disabled':''}>Comprar ${COIN}${c}</button></div>`).join('')+'</div>'}
-function barnHTML(){const h=invList();let tot=0;h.forEach(c=>tot+=S.inv[c.id]);const opened=S.plots.filter(p=>p.u).length;
- return (h.length?h.map(c=>`<div class="row">${ICON[c.id]}<b>${c.n}</b><em>×${S.inv[c.id]}</em></div>`).join(''):`<p class="note">El granero está vacío. Cosecha en el campo y aquí verás lo que guardas.</p>`)+
- `<div class="stats"><div><b>${S.fert}</b>sacos de abono</div><div><b>${tot}</b>productos guardados</div><div><b>${S.done}</b>pedidos entregados</div><div><b>${S.lv}</b>nivel (${S.xp}/${need(S.lv)} exp.)</div><div><b>${opened}/${N}</b>parcelas</div><div><b>${S.slots}/${MAXSLOT}</b>clientes en el mercado</div><div><b>${S.coins}</b>monedas</div></div>`+
- (h.length?`<button class="lnk" data-go="mkt">Ir al mercado</button>`:'')}
+function barnHTML(){let tot=0,val=0;C.forEach(c=>{const q=S.inv[c.id]||0;tot+=q;val+=q*c.sell});const opened=nOpen();
+ const tile=c=>{const q=S.inv[c.id]||0,lk=c.lv>S.lv;return `<div class="tile${q?'':' zero'}${lk?' lk':''}">${ICON[c.id]}<b>${lk?'Nivel '+c.lv:'×'+q}</b><span>${c.n}</span><small>${lk?'Bloqueado':q?`Vale ${q*c.sell}`:`${c.sell} c/u`}</small></div>`};
+ return `<h3 class="sec">Cosechas</h3><div class="tiles">${C.map(tile).join('')}</div>
+ <p class="note">${tot?`Tienes ${tot} ${tot===1?'producto':'productos'}, que valen ${val} monedas en el mercado. Los pedidos pagan más.`:'Aún no tienes cosechas. Siembra en el campo y aquí verás lo que guardas.'}</p>
+ <h3 class="sec">Objetos</h3><div class="tiles"><div class="tile${S.fert?'':' zero'}">${FERT.replace('<svg','<svg class="p"')}<b>×${S.fert}</b><span>Abono</span><small>Crece el doble</small></div><div class="tile">${COIN.replace('<svg','<svg class="p"')}<b>${S.coins}</b><span>Monedas</span><small>&nbsp;</small></div></div>
+ <h3 class="sec">Tu granja</h3><div class="stats"><div><b>${S.lv}</b>nivel (${S.xp}/${need(S.lv)} exp.)</div><div><b>${S.done}</b>pedidos entregados</div><div><b>${opened}/${N}</b>parcelas</div><div><b>${S.slots}/${MAXSLOT}</b>clientes en el mercado</div></div>
+ <div class="btns" style="justify-content:flex-start;margin-top:4px">${tot?'<button class="lnk" data-go="mkt">Ir al mercado</button>':''}<button class="lnk alt" data-go="shop">Ir a la tienda</button></div>`}
 let sheet=null,sTab='ord';
 function openSheet(w,keep){sheet=w;if(w==='mkt'&&!keep&&(S.orders.some(canDo)||!invList().length))sTab='ord';$('#sheet').hidden=false;snd(520,.05);rSheet()}
 function closeSheet(){sheet=null;$('#sheet').hidden=true}
@@ -478,7 +491,7 @@ function sell(id,n,btn){n=Math.min(n,S.inv[id]||0);if(n<1)return;S.inv[id]-=n;S.
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();return}const b=e.target.closest('button');if(!b)return;audioInit();
  if(b.id==='shX'){closeSheet();return}
  if(b.dataset.t){sTab=b.dataset.t;snd(500,.04);rSheet();return}
- if(b.dataset.go){openSheet(b.dataset.go);return}
+ if(b.dataset.go){if(b.dataset.go==='shop'){sTab='shop';openSheet('mkt',1)}else openSheet(b.dataset.go);return}
  if(b.dataset.d)deliver(+b.dataset.d,b);
  if(b.dataset.x){const k=+b.dataset.x;S.orders[k]=null;S.wait[k]=Date.now()+15000;snd(250,.05);rPanel();save()}
  if(b.dataset.up){b.dataset.up==='plot'?buyPlot():buySlot();return}
@@ -495,6 +508,7 @@ $('#bFs').onclick=()=>{try{const d=document.documentElement;if(document.fullscre
 function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la tienda del mercado. Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario.</li><li>Toca el <b>mercado</b> para entregar los pedidos de los vecinos, vender tu cosecha o comprar abono.</li><li>Empiezas con 6 parcelas y 2 clientes. En la tienda del mercado puedes comprar más parcelas (hasta 15) y ampliar el puesto (hasta 5 clientes).</li><li>Sube de nivel para conseguir semillas nuevas.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
  let armed=false;$('#mReset').onclick=e=>{if(!armed){armed=true;e.target.textContent='¿Seguro? Toca otra vez';return}S=fresh();S.tut=1;save();location.reload()}}
 $('#bHelp').onclick=help;
+$('#bInv').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>';$('#bInv').onclick=()=>{audioInit();openSheet('barn')};
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]')){closeModal();audioInit()}});
 function hint(){let h='';if(S.done<2&&!sheet){const ps=S.plots.filter(P=>P.u);
  if(ps.some(P=>P.c&&P.p>=CM[P.c].t))h='¡Lista! Toca la planta para cosecharla';
