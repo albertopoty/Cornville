@@ -37,6 +37,7 @@ header>*{pointer-events:auto}
 .ib{width:38px;height:38px;border-radius:12px;background:#3b2615c4;box-shadow:0 2px 0 #0002;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px}
 .ib svg{width:22px;height:22px}
 .ib.off{opacity:.45}
+.vol{display:flex;align-items:center;gap:10px;background:#fffaf0;border-radius:12px;padding:10px 12px;box-shadow:0 2px 0 #d9c08e}.vol>svg{width:30px;height:30px;flex:none}.vol b{width:74px;font-weight:900}.vol input{flex:1;accent-color:#e0a92a;height:30px;min-width:80px}.vol output{width:44px;text-align:right;font-weight:900;color:#8a6a4a}.vol button{width:38px;height:38px;border-radius:10px;background:#f0e2c4;display:grid;place-items:center;box-shadow:0 2px 0 #d9c08e}.vol button svg{width:22px;height:22px}
 #stage{position:absolute;inset:0;overflow:hidden;touch-action:none;background:linear-gradient(#7cc8ee,#bfe6f5 70%,#d8f0f7)}
 body[data-season="0"] #stage{background:linear-gradient(#8fd0f0,#d6f0fa 70%,#f6e6f0)}
 body[data-season="2"] #stage{background:linear-gradient(#e9b77a,#f6dcb0 70%,#f8ecd6)}
@@ -224,7 +225,7 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
     <div class="pill" id="sep" title="Estación"><span id="sic"></span><b id="sen"></b><small id="sel"></small></div>
     <div class="pill" id="lvp" title="Perfil" role="button"><span id="hs"></span><b id="lv">1</b><div class="xpbar"><i id="xpf"></i></div></div>
     <div class="sp"></div>
-    <button class="ib" id="bSnd" aria-label="Sonido"></button>
+    <button class="ib" id="bSnd" aria-label="Ajustes" title="Ajustes"></button>
     <button class="ib" id="bFs" aria-label="Pantalla completa"></button>
     <button class="ib" id="bInv" aria-label="Inventario" title="Inventario"></button>
     <button class="ib" id="bHelp" aria-label="Cómo se juega">?</button>
@@ -367,9 +368,31 @@ grow(Math.max(0,Math.min((Date.now()-(S.t||Date.now()))/1000,86400*3)));
 const fmt=s=>{s=Math.ceil(s);if(s>=3600){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+'h'+(m?' '+m+'m':'')}return s<60?s+'s':Math.floor(s/60)+'m'+(s%60&&s<600?' '+(s%60)+'s':'')};
 const nextLock=()=>{const i=ORDER.find(j=>!S.plots[j].u);return i===undefined?-1:i};
 
-let AC=null;
-function audioInit(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
-function snd(f,d=.08,type='sine'){if(!S.snd||!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.6,t+d);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d+.06);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.08)}catch(e){}}
+let AC=null,SFX=null,MUS=null;
+// device settings (not part of the save): effects and music volume 0..1
+const SET={sfx:.8,mus:.5,load(){try{Object.assign(this,JSON.parse(localStorage.getItem('cornville-settings')||'{}'))}catch(e){}},save(){try{localStorage.setItem('cornville-settings',JSON.stringify({sfx:this.sfx,mus:this.mus}))}catch(e){}}};SET.load();
+function audioInit(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)();SFX=AC.createGain();SFX.connect(AC.destination);MUS=AC.createGain();MUS.connect(AC.destination);applyVol();Music.setup()}catch(e){}if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});Music.sync()}
+function applyVol(){if(!AC)return;const t=AC.currentTime;SFX.gain.setTargetAtTime(S.snd===false?0:SET.sfx*1.4,t,.03);MUS.gain.setTargetAtTime(SET.mus*SET.mus*.9,t,.08)}
+// ---------- ambient music: generated live, a gentle loop that changes with the season ----------
+const Music={on:false,next:0,step:0,timer:null,dl:null,
+ // per season: chord roots (semitones from A4=440 base), tempo, melody scale
+ SONG:[{key:0,bpm:76,prog:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],sc:[0,2,4,7,9]},
+  {key:2,bpm:84,prog:[[0,4,7],[5,9,12],[7,11,14],[5,9,12]],sc:[0,2,4,7,9]},
+  {key:-3,bpm:70,prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],sc:[0,3,5,7,10]},
+  {key:-5,bpm:62,prog:[[0,4,7,11],[5,9,12,16],[-3,0,4,7],[2,5,9,12]],sc:[0,2,4,7,9]}],
+ hz(n){return 261.63*Math.pow(2,n/12)},
+ setup(){try{this.dl=AC.createDelay(1);const fb=AC.createGain(),lp=AC.createBiquadFilter();fb.gain.value=.32;lp.type='lowpass';lp.frequency.value=2200;this.dl.delayTime.value=.42;this.dl.connect(lp);lp.connect(fb);fb.connect(this.dl);lp.connect(MUS)}catch(e){}},
+ sync(){const want=!!AC&&SET.mus>0&&!document.hidden;if(want&&!this.on){this.on=true;this.next=AC.currentTime+.15;this.timer=setInterval(()=>this.tick(),120)}else if(!want&&this.on){this.on=false;clearInterval(this.timer)}},
+ tone(f,t,d,v,type,dest,att=.01){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05);return g},
+ tick(){if(!this.on||!AC||AC.state!=='running')return;const se=season(),Z=this.SONG[se],e=60/Z.bpm/2;
+  while(this.next<AC.currentTime+.6){const t=this.next,k=this.step%64,bar=Math.floor(k/8)%8,ch=Z.prog[Math.floor(bar/2)%4],b8=k%8;
+   if(b8===0&&bar%2===0){ch.forEach(n=>this.tone(this.hz(Z.key+n-12),t,e*16,.028,'triangle',MUS,.6));this.tone(this.hz(Z.key+ch[0]-24),t,e*14,.07,'sine',MUS,.05)}
+   if(b8===4)this.tone(this.hz(Z.key+ch[0]-24+(bar%2?7:0)),t,e*6,.05,'sine',MUS,.03);
+   if(b8%2===0||Math.random()<.35){if(Math.random()<(b8===0?.9:.5)){const deg=Z.sc[Math.floor(Math.random()*Z.sc.length)],oct=Math.random()<.25?24:12,n=Z.key+deg+oct,g=this.tone(this.hz(n),t,e*3.2,.045,se===3?'sine':'triangle',MUS,.008);try{g.connect(this.dl)}catch(_){}
+     if(se===3&&Math.random()<.3)this.tone(this.hz(n+24),t+e*.5,e*4,.012,'sine',this.dl||MUS,.005)}}
+   this.next+=e;this.step++}}};
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){Music.sync();AC.suspend().catch(()=>{})}else AC.resume().then(()=>Music.sync()).catch(()=>{})});
+function snd(f,d=.08,type='sine'){if(!AC||S.snd===false||!SET.sfx)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.6,t+d);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d+.06);o.connect(g);g.connect(SFX);o.start(t);o.stop(t+d+.08)}catch(e){}}
 const jingle=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.1,'triangle'),i*90));
 function float(x,y,html,cls){const e=document.createElement('div');e.className='fl'+(cls?' '+cls:'');e.innerHTML=html;e.style.left=x+'px';e.style.top=y+'px';$('#fx').appendChild(e);setTimeout(()=>e.remove(),1000)}
 let tT;function toast(m,big){const t=$('#toast');t.textContent=m;t.className='on'+(big?' big':'');clearTimeout(tT);tT=setTimeout(()=>t.className=big?'big':'',big?2600:1600)}
@@ -786,11 +809,20 @@ let sheet=null,sTab='ord',sheetAt=0;
 function openSheet(w,keep){sheet=w;sheetAt=performance.now();if(w==='mkt'&&!keep&&(nReady()||!invList().length))sTab='ord';$('#sheet').hidden=false;snd(520,.05);rSheet()}
 function closeSheet(){sheet=null;$('#sheet').hidden=true}
 function rSheet(){if(!sheet)return;
- if(sheet==='prof'){if(document.activeElement&&document.activeElement.id==='pName')return;$('#shT').textContent='Perfil';$('#shTabs').innerHTML='';$('#shB').innerHTML=profHTML()}
+ if(sheet==='set'){if(document.activeElement&&document.activeElement.type==='range')return;$('#shT').textContent='Ajustes';$('#shTabs').innerHTML='';$('#shB').innerHTML=setHTML()}
+ else if(sheet==='prof'){if(document.activeElement&&document.activeElement.id==='pName')return;$('#shT').textContent='Perfil';$('#shTabs').innerHTML='';$('#shB').innerHTML=profHTML()}
  else if(sheet==='barn'){$('#shT').textContent='Inventario';$('#shTabs').innerHTML='';$('#shB').innerHTML=barnHTML()}
  else{$('#shT').textContent='Mercado';$('#shTabs').innerHTML=`<button data-t="ord" class="${sTab==='ord'?'on':''}">Pedidos</button><button data-t="sell" class="${sTab==='sell'?'on':''}">Comprar</button><button data-t="p2p" class="${sTab==='p2p'?'on':''}">Jugadores</button><button data-t="shop" class="${sTab==='shop'?'on':''}">Tienda</button>`;$('#shB').innerHTML=sTab==='ord'?ordersHTML():sTab==='sell'?sellHTML():sTab==='p2p'?P2P.html():shopHTML()}
  if(tutOn()&&sheet!=='prof')$('#shB').insertAdjacentHTML('afterbegin',`<div class="tutb">${tutText()}</div>`);
  tickWait()}
+const NOTE='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#6b4423" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#e2483a"/><circle cx="17.5" cy="16" r="3" fill="#e2483a"/></svg>',SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#6b4423"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="#e0a92a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',MUTE='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#6b4423"/><path d="M16 9l5 6M21 9l-5 6" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/></svg>';
+function setHTML(){const row=(id,ic,n,v)=>`<div class="vol">${ic}<b>${n}</b><input type="range" id="${id}" min="0" max="100" step="5" value="${Math.round(v*100)}" aria-label="Volumen de ${n.toLowerCase()}"><output id="${id}o">${Math.round(v*100)}%</output><button data-mute="${id}" aria-label="${v?'Silenciar':'Activar'} ${n.toLowerCase()}">${v?SPK:MUTE}</button></div>`;
+ return `<h3 class="sec">Sonido</h3>`+row('vSfx',SPK,'Efectos',SET.sfx)+row('vMus',NOTE,'Música',SET.mus)+`<p class="note">La música ambiente cambia con cada estación. Estos ajustes se guardan en este dispositivo.</p>`}
+let lastVol={vSfx:.8,vMus:.5};
+function setVol(id,v,end){v=Math.max(0,Math.min(1,v));if(id==='vSfx')SET.sfx=v;else SET.mus=v;applyVol();Music.sync();const o=$('#'+id+'o');if(o)o.textContent=Math.round(v*100)+'%';if(end){SET.save();if(id==='vSfx')snd(660,.06,'triangle');if(document.activeElement&&document.activeElement.type!=='range')rSheet()}}
+$('#sheet').addEventListener('input',e=>{if(e.target.id==='vSfx'||e.target.id==='vMus'){audioInit();setVol(e.target.id,e.target.value/100)}});
+$('#sheet').addEventListener('change',e=>{if(e.target.id==='vSfx'||e.target.id==='vMus'){setVol(e.target.id,e.target.value/100,1);e.target.blur();rSheet()}});
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-mute]');if(!b)return;audioInit();const id=b.dataset.mute,cur=id==='vSfx'?SET.sfx:SET.mus;if(cur){lastVol[id]=cur;setVol(id,0,1)}else setVol(id,lastVol[id]||.6,1);rSheet()});
 function rPanel(){rSheet();rVillagers();badges()}
 function badges(){const ok=nReady();$('#bgM').textContent=ok||''}
 function tickWait(){const sw=document.querySelector('[data-spw]');if(sw)sw.textContent=fmt(Math.max(0,(S.sp.at-Date.now())/1000));document.querySelectorAll('[data-w]').forEach(b=>b.textContent=fmt(Math.max(0,(S.wait[b.dataset.w]-Date.now())/1000)))}
@@ -820,8 +852,9 @@ $('#hc').innerHTML=COIN;Profile.load();hudAv();Cloud.init();setInterval(()=>{Clo
 $('#sheet').addEventListener('change',e=>{if(e.target.id==='pPhoto')setPhoto(e.target.files[0]);if(e.target.id==='pName'){const v=e.target.value.trim().slice(0,18);if(v){Profile.d.name=v;Profile.save();Cloud.pushProfile().catch(()=>{});hudAv();toast('Nombre guardado')}else e.target.value=Profile.d.name}});
 $('#sheet').addEventListener('keydown',e=>{if(e.target.id==='pName'&&e.key==='Enter')e.target.blur()});
 $('#bFs').innerHTML=FS;
-const sndIc=()=>{$('#bSnd').innerHTML=SND_ON;$('#bSnd').classList.toggle('off',!S.snd)};
-$('#bSnd').onclick=()=>{S.snd=!S.snd;audioInit();sndIc();snd(600,.05);save()};
+const sndIc=()=>{$('#bSnd').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg>'};
+$('#bSnd').onclick=()=>{audioInit();openSheet('set')};
+if(S.snd===false){SET.sfx=0;SET.mus=0;S.snd=true;SET.save()}
 $('#bFs').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>toast('La pantalla completa no está disponible aquí'))}}catch(_){toast('La pantalla completa no está disponible aquí')}};
 function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la tienda del mercado. Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario.</li><li>Toca el <b>mercado</b> para entregar los pedidos de los vecinos, comprar cultivos de temporada o comprar abono y mejoras.</li><li>Empiezas con 6 parcelas y 2 clientes. En la tienda del mercado puedes comprar más parcelas (hasta 15) y ampliar el puesto (hasta 5 clientes).</li><li>Cada semana real es una estación: primavera, verano, otoño e invierno. Cambia los lunes a las 06:00 UTC. El icono de cada cultivo te dice su estación.</li><li>Hay 32 cultivos de 1 a 4 estrellas. Empiezas eligiendo uno entre dos y en cada nivel par eliges otro: primero de ★ y después más raros, hasta tener 16. Los ★ se siembran todo el año; los demás, solo en su estación. Cuanto más raro, más tarda (hasta 4 horas) y más vale.</li><li>El mercado tiene cada semana una cantidad limitada de los cultivos de temporada. No compra cosechas: lo que recoges es para los pedidos.</li><li>El pedido especial solo pide cultivos que puedes sembrar y paga más. Tras entregarlo llega otro a los 10 minutos, o al momento por 25 monedas. Los vecinos normales tardan 5 minutos en llegar.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
  let armed=false;$('#mReset').onclick=e=>{if(!armed){armed=true;e.target.textContent='¿Seguro? Toca otra vez';return}S=fresh();S.tut=1;save();location.reload()}}
