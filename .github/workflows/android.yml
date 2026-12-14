@@ -36,6 +36,18 @@ jobs:
       - name: Icono adaptativo a pantalla completa
         run: cp -r android-res/. android/app/src/main/res/
 
+      - name: Enlace de vuelta del inicio de sesión
+        run: |
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'
+          s=open(p).read()
+          f='<intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="com.albertopoty.cornville" android:host="login-callback"/></intent-filter>'
+          if 'login-callback' not in s:
+              s=s.replace('</activity>',f+'</activity>',1)
+          open(p,'w').write(s)
+          PY
+          grep -c login-callback android/app/src/main/AndroidManifest.xml
+
       - name: Forzar orientación horizontal
         run: |
           sed -i 's/<activity\b/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml

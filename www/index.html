@@ -240,6 +240,7 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 <div id="modal" hidden><div class="card" id="mcard"></div></div>
 <div id="rot"><div><svg viewBox="0 0 60 100"><rect x="5" y="5" width="50" height="90" rx="9" fill="none" stroke="#f6c64a" stroke-width="5"/><circle cx="30" cy="84" r="4" fill="#f6c64a"/></svg><p>Gira tu móvil</p>Cornville se juega en horizontal.</div></div>
 <script src="three.min.js"></script>
+<script src="supabase.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -357,7 +358,7 @@ if(!S||!Array.isArray(S.plots)||S.plots.length!==N)S=fresh();
 if(typeof S.fert!=='number')S.fert=3;
 if(!Array.isArray(S.own)){S.own=S.own2&&typeof S.own2==='object'?Object.values(S.own2).filter(id=>CM[id]).sort((a,b)=>CM[a].r-CM[b].r):[];S.no=[];S.offer=null}delete S.own2;if(typeof S.tut2!=='number')S.tut2=99;if(!S.sp||typeof S.sp!=='object')S.sp={o:null,at:0};S.orders=S.orders.map(o=>o&&o.items&&o.items.some(([id])=>CM[id]&&CM[id].se===season())?o:null);if(!Array.isArray(S.no))S.no=[];
 if(typeof S.slots!=='number'){const k=S.orders.map((o,i)=>i).sort((a,b)=>(S.orders[b]?1:0)-(S.orders[a]?1:0)).slice(0,2);S.orders=k.map(i=>S.orders[i]);S.wait=k.map(i=>S.wait[i]||Date.now());S.slots=2}
-function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(window.__noSave)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function grow(dt){S.plots.forEach(P=>{if(P.c){const c=CM[P.c];P.p=Math.min(c.t,P.p+dt*(P.w?2:1))}})}
 grow(Math.max(0,Math.min((Date.now()-(S.t||Date.now()))/1000,86400*3)));
 const fmt=s=>{s=Math.ceil(s);if(s>=3600){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+'h'+(m?' '+m+'m':'')}return s<60?s+'s':Math.floor(s/60)+'m'+(s%60&&s<600?' '+(s%60)+'s':'')};
@@ -629,9 +630,41 @@ function profHTML(){const d=Profile.d,days=Math.max(1,Math.ceil((Date.now()-d.cr
  return `<div class="prof">${avImg()}<div class="pf"><input type="text" id="pName" maxlength="18" value="${esc(d.name)}" aria-label="Nombre de usuario" autocomplete="off"><label class="ph">Cambiar foto<input type="file" id="pPhoto" accept="image/*" hidden></label><div class="lvb">${STAR} Nivel ${S.lv}<div class="xpbar"><i style="width:${Math.min(100,S.xp/need(S.lv)*100)}%"></i></div><small>${S.xp}/${need(S.lv)}</small></div></div></div>
  <div class="stats"><div><b>${S.done}</b>pedidos entregados</div><div><b>${S.own.length}/${MAXOWN}</b>cultivos propios</div><div><b>${nOpen()}/${N}</b>parcelas</div><div><b>${days}</b>${days===1?'día':'días'} jugando</div></div>
  <h3 class="sec">Tus cultivos</h3><div class="mycr">${S.own.length?S.own.map(id=>`<span title="${CM[id].n} ${stars(CM[id].r)}">${ICS(id)}</span>`).join(''):'<p class="note">Aún no has elegido cultivos.</p>'}</div>
- <p class="note">Tu perfil se guarda en este dispositivo. Más adelante podrás crear una cuenta para comerciar con otros jugadores.</p>`}
+ <h3 class="sec">Cuenta</h3>${Cloud.html()}`}
+// ---------- online account (Supabase + Google) ----------
+const SB_URL='https://jzcdjkifjcfjagqnyqsd.supabase.co',SB_KEY='sb_publishable_hF8OrvUJ7Xn5OHhhuGT9CQ_0UXqVtiA',SB_CB='com.albertopoty.cornville://login-callback';
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const Cloud={sb:null,user:null,busy:false,lastUp:0,lastT:0,err:'',
+ init(){if(!window.supabase||!window.supabase.createClient)return;try{this.sb=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}})}catch(e){return}
+  this.sb.auth.onAuthStateChange((ev,ses)=>{const u=ses&&ses.user;const was=this.user&&this.user.id;this.user=u||null;if(u&&u.id!==was)setTimeout(()=>this.sync(),0);if(sheet==='prof')rSheet()});
+  if(NATIVE&&Capacitor.addListener){Capacitor.addListener('App','appUrlOpen',d=>this.onUrl(d&&d.url));Capacitor.nativePromise('App','getLaunchUrl',{}).then(r=>r&&r.url&&this.onUrl(r.url)).catch(()=>{})}},
+ async login(){if(!this.sb||this.busy)return;if(!NATIVE){toast('Inicia sesión desde la app de Android');return}this.busy=true;this.err='';rSheet();
+  try{const{data,error}=await this.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:SB_CB,skipBrowserRedirect:true}});if(error)throw error;await Capacitor.nativePromise('Browser','open',{url:data.url})}catch(e){this.err='No se pudo abrir Google: '+(e.message||e);this.busy=false;rSheet()}},
+ async onUrl(url){if(!url||!url.startsWith(SB_CB))return;try{Capacitor.nativePromise('Browser','close',{}).catch(()=>{})}catch(_){}
+  const q=new URL(url.replace(SB_CB,'https://x/cb'));const code=q.searchParams.get('code'),er=q.searchParams.get('error_description');
+  if(er){this.err=er;this.busy=false;rSheet();return}if(code){const{error}=await this.sb.auth.exchangeCodeForSession(code);if(error)this.err=error.message;else toast('¡Sesión iniciada!',true)}this.busy=false;rSheet()},
+ async logout(){if(!this.sb)return;await this.upload(true);await this.sb.auth.signOut();this.user=null;toast('Sesión cerrada');rSheet()},
+ async sync(){const u=this.user;if(!u)return;
+  try{const{data:pr}=await this.sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
+   if(pr){if(Profile.d.name==='Granjero'&&pr.name)Profile.d.name=pr.name;if(!Profile.d.photo&&pr.photo)Profile.d.photo=pr.photo;Profile.save();hudAv()}
+   await this.pushProfile();
+   const{data:sv}=await this.sb.from('saves').select('data,updated_at').eq('user_id',u.id).maybeSingle();
+   const R=sv&&sv.data;const fresh=S.done===0&&S.lv===1;
+   if(!R||!R.plots){await this.upload(true)}
+   else if(R.lv===S.lv&&R.xp===S.xp&&R.done===S.done&&R.coins===S.coins){this.lastT=S.t}
+   else if(fresh)this.useCloud(R);
+   else{lockM=true;modal(`<h2>¿Qué partida usamos?</h2><p class="small">Tu cuenta ya tiene una partida guardada en la nube.</p><div class="picks"><button class="pick" data-cs="cloud"><b>La de la nube</b><span>Nivel ${R.lv} · ${R.done} pedidos · ${R.coins} monedas</span></button><button class="pick" data-cs="local"><b>La de este móvil</b><span>Nivel ${S.lv} · ${S.done} pedidos · ${S.coins} monedas</span></button></div>`);
+    $('#mcard').onclick=e=>{const b=e.target.closest('[data-cs]');if(!b)return;$('#mcard').onclick=null;closeModal();if(b.dataset.cs==='cloud')this.useCloud(R);else this.upload(true)}}}
+  catch(e){this.err='Sin conexión con el servidor';if(sheet==='prof')rSheet()}},
+ useCloud(R){window.__noSave=true;try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}toast('Cargando tu partida…');setTimeout(()=>location.reload(),400)},
+ async pushProfile(){if(!this.user)return;const d=Profile.d;await this.sb.from('profiles').upsert({id:this.user.id,name:d.name.slice(0,18)||'Granjero',photo:d.photo||null,level:S.lv,xp:S.xp,updated_at:new Date().toISOString()})},
+ async upload(force){if(!this.user||window.__noSave)return;if(!force&&S.t===this.lastT)return;this.lastT=S.t;try{await this.sb.from('saves').upsert({user_id:this.user.id,data:S,updated_at:new Date().toISOString()});if(force||Date.now()-this.lastUp>3e5){this.lastUp=Date.now();await this.pushProfile()}}catch(e){}},
+ html(){if(!this.sb)return '<p class="note">No se pudo cargar el sistema de cuentas.</p>';
+  if(this.user){const m=this.user.email||'';return `<div class="row"><b>Conectado con Google<small>${esc(m)} · tu partida se guarda en la nube</small></b><button class="sell" data-acc="out">Cerrar sesión</button></div>`}
+  if(!NATIVE)return '<p class="note">El inicio de sesión con Google está disponible en la app de Android.</p>';
+  return `<div class="row"><b>Inicia sesión con Google<small>Guarda tu partida en la nube y prepárate para el mercado entre jugadores.</small></b><button class="sell buy" data-acc="in"${this.busy?' disabled':''}>${this.busy?'Abriendo…':'Entrar con Google'}</button></div>${this.err?`<p class="note" style="color:#c0392b">${esc(this.err)}</p>`:''}`}};
 function setPhoto(file){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=160,cv2=document.createElement('canvas');cv2.width=cv2.height=z;const m=Math.min(im.width,im.height);cv2.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);
-  Profile.d.photo=cv2.toDataURL('image/jpeg',.82);Profile.save();hudAv();rSheet();toast('¡Foto actualizada!')};im.onerror=()=>toast('No se pudo leer la imagen');im.src=r.result};r.readAsDataURL(file)}
+  Profile.d.photo=cv2.toDataURL('image/jpeg',.82);Profile.save();Cloud.pushProfile().catch(()=>{});hudAv();rSheet();toast('¡Foto actualizada!')};im.onerror=()=>toast('No se pudo leer la imagen');im.src=r.result};r.readAsDataURL(file)}
 function hudAv(){$('#hs').innerHTML=avImg();$('#lvp').title=Profile.d.name+' · Perfil'}
 // orders pay what the crops cost in the market, from -5% to +10%
 const payOf=val=>Math.max(1,Math.min(Math.floor(val*1.1),Math.max(Math.ceil(val*.95),Math.round(val*(.95+Math.random()*.15)))));
@@ -699,6 +732,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
  if(b.dataset.go){if(b.dataset.go==='shop'){sTab='shop';openSheet('mkt',1)}else openSheet(b.dataset.go);return}
  if(b.dataset.d)deliver(+b.dataset.d,b);
  if(b.dataset.spd)deliverSp(b);
+ if(b.dataset.acc){if(b.dataset.acc==='in')Cloud.login();else Cloud.logout();return}
  if(b.dataset.spr){if(S.sp.o||S.coins<SPC)return;S.coins-=SPC;S.sp.o=genSpecial();if(!S.sp.o){S.coins+=SPC;return}const[x,y]=ctr(b);float(x,y,`-${SPC}${COIN}`,'bad');snd(500,.05);hud();rPanel();save();return}
  if(b.dataset.x){const k=+b.dataset.x;S.orders[k]=null;S.wait[k]=Date.now()+OW;snd(250,.05);rPanel();save()}
  if(b.dataset.up){b.dataset.up==='plot'?buyPlot():buySlot();return}
@@ -709,8 +743,8 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
 
 // ---------- hud, help ----------
 function hud(){const se=season();$('#sic').innerHTML=SICON[se];$('#sen').textContent=SEAS[se];$('#sel').textContent=fmtD(weekLeft());$('#sep').title=`${SEAS[se]}: cambia de estación en ${fmtD(weekLeft())}`;$('#coins').textContent=S.coins;$('#lv').textContent=S.lv;$('#xpf').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('#lvp').title=`Nivel ${S.lv}: ${S.xp}/${need(S.lv)} de experiencia`;document.querySelectorAll('#seeds .seed[data-id]').forEach(b=>b.classList.toggle('poor',S.coins<CM[b.dataset.id].seed))}
-$('#hc').innerHTML=COIN;Profile.load();hudAv();$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
-$('#sheet').addEventListener('change',e=>{if(e.target.id==='pPhoto')setPhoto(e.target.files[0]);if(e.target.id==='pName'){const v=e.target.value.trim().slice(0,18);if(v){Profile.d.name=v;Profile.save();hudAv();toast('Nombre guardado')}else e.target.value=Profile.d.name}});
+$('#hc').innerHTML=COIN;Profile.load();hudAv();Cloud.init();setInterval(()=>Cloud.upload(false),60e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.upload(false)});$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
+$('#sheet').addEventListener('change',e=>{if(e.target.id==='pPhoto')setPhoto(e.target.files[0]);if(e.target.id==='pName'){const v=e.target.value.trim().slice(0,18);if(v){Profile.d.name=v;Profile.save();Cloud.pushProfile().catch(()=>{});hudAv();toast('Nombre guardado')}else e.target.value=Profile.d.name}});
 $('#sheet').addEventListener('keydown',e=>{if(e.target.id==='pName'&&e.key==='Enter')e.target.blur()});
 $('#bFs').innerHTML=FS;
 const sndIc=()=>{$('#bSnd').innerHTML=SND_ON;$('#bSnd').classList.toggle('off',!S.snd)};
