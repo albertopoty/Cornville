@@ -21,7 +21,8 @@ header>*{pointer-events:auto}
 .pill{display:flex;align-items:center;gap:6px;background:#3b2615c4;box-shadow:0 2px 0 #0002;border-radius:99px;padding:3px 12px 3px 4px;font-weight:900;font-size:clamp(14px,2vw,18px)}
 .pill svg{width:24px;height:24px}
 #sep small{font-weight:800;font-size:12px;opacity:.8}
-@media (max-width:700px){#sen{display:none}}
+#sen{display:none}
+header{align-items:flex-start}header>.logo,header>.pill{margin-top:4px}.hr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}.hr>*{pointer-events:auto}.hbtns{display:flex;gap:8px}
 #lvp{cursor:pointer}#hs .pa{width:28px;height:28px;margin:-1px 0}
 .pa{border-radius:50%;object-fit:cover;background:#f3d9a0;border:2px solid #fff;display:block}
 .prof{display:flex;gap:14px;align-items:center;background:#fffaf0;border-radius:14px;padding:12px;box-shadow:0 2px 0 #d9c08e;flex-shrink:0}
@@ -224,12 +225,16 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
     <div class="logo">Cornville</div>
     <div class="pill" title="Monedas"><span id="hc"></span><b id="coins">0</b></div>
     <div class="pill" id="sep" title="Estación"><span id="sic"></span><b id="sen"></b><small id="sel"></small></div>
-    <div class="pill" id="lvp" title="Perfil" role="button"><span id="hs"></span><b id="lv">1</b><div class="xpbar"><i id="xpf"></i></div></div>
     <div class="sp"></div>
-    <button class="ib" id="bSnd" aria-label="Ajustes" title="Ajustes"></button>
-    <button class="ib" id="bFs" aria-label="Pantalla completa"></button>
-    <button class="ib" id="bInv" aria-label="Inventario" title="Inventario"></button>
-    <button class="ib" id="bHelp" aria-label="Cómo se juega">?</button>
+    <div class="hr">
+     <div class="pill" id="lvp" title="Perfil" role="button"><span id="hs"></span><b id="lv">1</b><div class="xpbar"><i id="xpf"></i></div></div>
+     <div class="hbtns">
+      <button class="ib" id="bSnd" aria-label="Ajustes" title="Ajustes"></button>
+      <button class="ib" id="bFs" aria-label="Pantalla completa"></button>
+      <button class="ib" id="bInv" aria-label="Inventario" title="Inventario"></button>
+      <button class="ib" id="bHelp" aria-label="Cómo se juega">?</button>
+     </div>
+    </div>
   </header>
   <main id="stage">
     <div id="load">Cargando la granja…</div>
@@ -451,7 +456,7 @@ for(let x=-15;x<15;x++)for(let z=-12;z<12;z++){const cx=x+.5,cz=z+.5;
  const e=lakeE(cx,cz);if(e<1){b(cx,-.6,cz,1,.3,1,'#4fa6d8');b(cx,-.32,cz,1,.08,1,e>.6?'#8fdcf5':'#6cc3ee');continue}
  if(e<1.8){b(cx,-.3,cz,1,.28,1,(x+z)&1?'#f0dca0':'#e8d294');continue}
  const g=pathT.has(x+','+z)?((x+z)&1?'#e6cf96':'#dcc285'):((x+z)&1?'#7fc24c':'#76b945');
- b(cx,-.3,cz,1,.3,1,g);if(edge&&rnd()<.4)b(cx,-.75,cz,1,.45,1,'#6aa83f')}
+ b(cx,-.3,cz,1,.3,1,g);if(edge&&rnd()<.4){const ox=x===-15?-.03:x===14?.03:0,oz=z===-12?-.03:z===11?.03:0;b(cx+ox,-.74,cz+oz,1+Math.abs(ox)*2,.44,1+Math.abs(oz)*2,'#6aa83f')}}
 {const SP=[0,1],SU=[1],WI=[3],bL=(x,y,z,...r)=>b(LK[0]+(x+10)*LK[2]/3.4,y,LK[1]+(z-6.5)*LK[3]/2.8,...r);
  bL(-11.6,-.24,7.4,.5,.06,.4,'#4e9a33',SP);bL(-9.1,-.24,5.3,.4,.06,.4,'#4e9a33',SP);bL(-9.1,-.19,5.3,.12,.08,.12,'#f7a3c0',SP);
  for(let k=0;k<4;k++)bL(-7.35+k*.5,-.14,5.3,.48,.1,.8,k&1?'#a8743f':'#b8844f');[[-7.6,4.95],[-7.6,5.65],[-6.1,4.95],[-6.1,5.65]].forEach(([x,z])=>bL(x,-.6,z,.12,.6,.12,'#6b4423'));
