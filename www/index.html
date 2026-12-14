@@ -348,9 +348,9 @@ function avatar(v){let hair='',hat='';
  return `<svg class="av" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="${v.bg}"/><path d="M6 48q2-12 18-12t18 12z" fill="${v.sh}"/><circle cx="24" cy="23" r="11" fill="${v.sk}"/>${hair}<circle cx="20" cy="23" r="1.6" fill="#2a1a10"/><circle cx="28" cy="23" r="1.6" fill="#2a1a10"/><circle cx="17" cy="27" r="2" fill="#f08a7a" opacity=".5"/><circle cx="31" cy="27" r="2" fill="#f08a7a" opacity=".5"/>${v.beard?`<path d="M15 26q9 14 18 0q-2 6-9 6t-9-6z" fill="${v.hc}"/>`:''}<path d="M20.5 28q3.5 2.6 7 0" stroke="#2a1a10" stroke-width="1.6" fill="none" stroke-linecap="round"/>${hat}</svg>`}
 
 // ---------- game state (same save as v1) ----------
-const N=15,START=5,KEY='cornville-v1';
+const N=12,COLS=4,START=5,KEY='cornville-v1';
 const need=l=>Math.round(30*l*(1+(l-1)*.2));
-const ORDER=[0,1,2,5,6,7,3,8,4,9,10,11,12,13,14];
+const ORDER=[0,1,2,4,5,6,3,7,8,9,10,11];
 const nOpen=()=>S.plots.filter(P=>P.u).length;
 const plotCost=()=>nOpen()<6?15:50+(nOpen()-6)*35;
 const MAXSLOT=5,slotCost=n=>[0,0,0,120,250,450][n];
@@ -358,6 +358,11 @@ const FP=[[1,6],[5,25],[12,54]];
 const fresh=()=>({coins:40,xp:0,lv:1,inv:{},plots:Array.from({length:N},(_,i)=>({u:ORDER.indexOf(i)<START,c:null,p:0,w:false})),orders:[null,null],wait:[0,2500].map(d=>Date.now()+d),slots:2,sel:'trigo',done:0,snd:true,t:Date.now(),tut:0,fert:3,own:[],no:[],offer:null,sp:{o:null,at:0},tut2:1});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+// v9: field went from 5x3 (15 plots) to 4x3 (12). Keep plots in columns 0-3; plots of the old 5th column move to a free spot, or are refunded
+if(S&&Array.isArray(S.plots)&&S.plots.length===15){const old=S.plots,np=Array.from({length:N},()=>({u:false,c:null,p:0,w:false})),extra=[];
+ old.forEach((P,i)=>{const r=Math.floor(i/5),c=i%5;if(c<4)np[r*4+c]=P;else if(P.u)extra.push(P)});
+ let refund=0;extra.forEach(P=>{const j=ORDER.find(k=>!np[k].u);if(j!==undefined)np[j]=P;else{refund+=100;if(P.c&&CM[P.c])S.inv[P.c]=(S.inv[P.c]||0)+1}});
+ S.plots=np;if(refund){S.coins+=refund;S.__refund=refund}}
 if(!S||!Array.isArray(S.plots)||S.plots.length!==N)S=fresh();
 if(typeof S.fert!=='number')S.fert=3;
 if(!Array.isArray(S.own)){S.own=S.own2&&typeof S.own2==='object'?Object.values(S.own2).filter(id=>CM[id]).sort((a,b)=>CM[a].r-CM[b].r):[];S.no=[];S.offer=null}delete S.own2;if(typeof S.tut2!=='number')S.tut2=99;if(!S.sp||typeof S.sp!=='object')S.sp={o:null,at:0};S.orders=S.orders.map(o=>o&&o.items&&o.items.some(([id])=>CM[id]&&CM[id].se===season())?o:null);if(!Array.isArray(S.no))S.no=[];
@@ -432,7 +437,7 @@ function inst(L,shadow=true){const m=new T.InstancedMesh(BOX,MAT,L.length);L.for
 
 // layout
 const PL=2,PG=.35,FX0=-4.2,FZ0=-.85;
-const plotC=i=>[FX0+PL/2+(i%5)*(PL+PG),FZ0+PL/2+Math.floor(i/5)*(PL+PG)];
+const plotC=i=>[FX0+PL/2+(i%COLS)*(PL+PG),FZ0+PL/2+Math.floor(i/COLS)*(PL+PG)];
 const BARN=[-6,-4.6],MKT=[6.2,-5],CLK=[11.5,-8];
 const L=[];const b=(x,y,z,sx,sy,sz,c,m)=>L.push(m?[x,y,z,sx,sy,sz,c,m]:[x,y,z,sx,sy,sz,c]);
 const pathT=new Set();for(let x=-6;x<=11;x++)pathT.add(x+',-3');pathT.add('0,-2');pathT.add('1,-2');for(let z=-6;z<=-4;z++)pathT.add('11,'+z);
@@ -456,9 +461,9 @@ for(let x=-15;x<15;x++)for(let z=-12;z<12;z++){const cx=x+.5,cz=z+.5;
  bL(-10.6,-.24,7.2,1.8,.02,.06,'#9cc6de',WI);bL(-9.6,-.24,6.1,.06,.02,1.4,'#9cc6de',WI);bL(-9.1,-.24,5.4,.5,.03,.5,'#2e6f99',WI);bL(-8.6,-.24,5.4,.4,.35,.4,'#8a5a30',WI);bL(-8.9,.1,5.4,.04,.04,.8,'#6b4423',WI);
  bL(-7,0,8.8,.9,.8,.9,'#f4f8fa',WI);bL(-7,.8,8.8,.65,.6,.65,'#f4f8fa',WI);bL(-7,1.4,8.8,.45,.45,.45,'#f4f8fa',WI);bL(-6.75,1.58,8.95,.3,.08,.08,'#f08a24',WI);bL(-7,1.85,8.8,.5,.06,.5,'#3b2615',WI);bL(-7,1.91,8.8,.32,.3,.32,'#3b2615',WI)}
 // fence around field
-const fx1=FX0-.5,fx2=FX0+5*PL+4*PG+.5,fz1=FZ0-.5,fz2=FZ0+3*PL+2*PG+.5;
+const fx1=FX0-.5,fx2=FX0+COLS*PL+(COLS-1)*PG+.5,fz1=FZ0-.5,fz2=FZ0+3*PL+2*PG+.5;
 const post=(x,z)=>b(x,0,z,.2,.75,.2,'#a8743f');
-const g1=-.1,g2=1.9;for(let x=fx1;x<=fx2+.01;x+=(fx2-fx1)/10){if(x<g1||x>g2)post(x,fz1);post(x,fz2)}post(g1,fz1);post(g2,fz1);
+const g1=-.1,g2=1.9;for(let x=fx1;x<=fx2+.01;x+=(fx2-fx1)/(COLS*2)){if(x<g1||x>g2)post(x,fz1);post(x,fz2)}post(g1,fz1);post(g2,fz1);
 for(let z=fz1;z<=fz2+.01;z+=(fz2-fz1)/6){post(fx1,z);post(fx2,z)}
 [.25,.55].forEach(y=>{b((fx1+g1)/2,y,fz1,g1-fx1,.1,.08,'#c08a52');b((g2+fx2)/2,y,fz1,fx2-g2,.1,.08,'#c08a52');b((fx1+fx2)/2,y,fz2,fx2-fx1,.1,.08,'#c08a52');b(fx1,y,(fz1+fz2)/2,.08,.1,fz2-fz1,'#c08a52');b(fx2,y,(fz1+fz2)/2,.08,.1,fz2-fz1,'#c08a52')});
 // barn
@@ -608,7 +613,7 @@ function buySlot(){const n=S.slots+1;if(n>MAXSLOT||S.coins<slotCost(n))return;S.
 const ray=new T.Raycaster(),NDC=new T.Vector2();
 const GP=new T.Plane(new T.Vector3(0,1,0),-.3),GV=new T.Vector3();
 function pick(cx,cy){const r=stage.getBoundingClientRect();NDC.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(NDC,cam);
- if(ray.ray.intersectPlane(GP,GV)){const c=Math.floor((GV.x-FX0+PG/2)/(PL+PG)),w=Math.floor((GV.z-FZ0+PG/2)/(PL+PG));if(c>=0&&c<5&&w>=0&&w<3)return{plot:w*5+c}}
+ if(ray.ray.intersectPlane(GP,GV)){const c=Math.floor((GV.x-FX0+PG/2)/(PL+PG)),w=Math.floor((GV.z-FZ0+PG/2)/(PL+PG));if(c>=0&&c<COLS&&w>=0&&w<3)return{plot:w*COLS+c}}
  const h=ray.intersectObjects(hitB,false)[0];return h?h.object.userData:null}
 let mode=null,touched=new Set(),ptrs=new Map(),pinch0=0,zoom0=1,panStart=null,tapTag=null,downAt=null;
 const cv=renderer.domElement;
@@ -885,6 +890,7 @@ function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();
  renderer.render(scene,cam)}
 const CAP=window.Capacitor;if(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()){$('#bFs').style.display='none';try{CAP.Plugins.StatusBar.hide().catch(()=>{})}catch(_){}}
 sndIc();rSeeds();uPlots();rPanel();hud();fit();frame();
+if(S.__refund){const r=S.__refund;delete S.__refund;save();setTimeout(()=>toast(`El campo ahora es de 4x3: te devolvemos ${r} monedas por las parcelas que no caben`,true),1200)}
 if(pendingTier())askPick();else if(!S.tut){S.tut=1;help();save()}
 }
 </script>
