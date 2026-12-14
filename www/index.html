@@ -112,6 +112,7 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 .tabs:empty{display:none}
 .tabs button{flex:1;padding:8px 4px;border-radius:12px 12px 0 0;background:#d9c08e;font-weight:900;font-size:14px;min-height:40px}
 .tabs button.on{background:var(--cream)}
+.tabs button.cloud{background:#f2a65a;color:#5a2e0c}.tabs button.cloud.on{background:#ffd9a8}
 .pane{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .x{width:34px;height:34px;border-radius:10px;background:#efe2c4;font-weight:900;color:#8a6a4a;font-size:20px;line-height:1;flex:none}
 .ord{flex-shrink:0;background:#fffaf0;border-radius:14px;padding:8px;box-shadow:0 2px 0 #d9c08e;border:2px solid transparent}
@@ -796,7 +797,7 @@ function missCost(o){let cost=0,buy=false,grow=false,stock=true;o.items.forEach(
 const invList=()=>C.filter(c=>(S.inv[c.id]||0)>0);
 function sellHTML(){const se=season(),L=C.filter(c=>c.se===se);
  return `<p class="note">${SICON[se].replace('<svg','<svg class="si"')} <b>${SEAS[se]}</b>: esta semana el mercado tiene una cantidad limitada de cada cultivo de temporada (menos cuanto más raro). Cambia de estación en ${fmtD(weekLeft())}.</p>`+L.map(c=>{const q=S.inv[c.id]||0,lk=c.lv>S.lv,st=stockLeft(c);return `<div class="row r${c.r}${lk?' lkr':''}">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i><small>${lk?'Se desbloquea en el nivel '+c.lv:(own(c.id)?'Lo cultivas':'Solo en el mercado')+' · tienes '+q+' · quedan '+st}</small></b>${lk?'':st<1?'<em>Agotado</em>':`<button class="sell buy" data-b="${c.id}"${S.coins<buyP(c)?' disabled':''}>Comprar ${COIN}${buyP(c)}</button>`}</div>`}).join('')+
- `<p class="note">El mercado no compra cosechas. Lo que recoges sirve para los pedidos de los vecinos y para venderlo a otros granjeros en la pestaña Jugadores.</p>`}
+ `<p class="note">El mercado no compra cosechas. Lo que recoges sirve para los pedidos de los vecinos y para venderlo a otros granjeros en la pestaña Mercado.</p>`}
 const fmtD=ms=>{const h=Math.max(0,Math.floor(ms/36e5)),d=Math.floor(h/24);return d?`${d}d ${h%24}h`:h?`${h}h`:`${Math.max(1,Math.ceil(ms/6e4))} min`};
 function shopHTML(){const no=nOpen(),pc=plotCost(),ns=S.slots+1;
  return `<h3 class="sec">Mejoras</h3><div class="row">${PLOTI}<b>Parcela nueva<small>Tienes ${no} de ${N}</small></b>${no<N?`<button class="sell" data-up="plot"${S.coins<pc?' disabled':''}>Comprar ${COIN}${pc}</button>`:'<em>Completo</em>'}</div>`+
@@ -809,7 +810,7 @@ function barnHTML(){let tot=0,val=0;C.forEach(c=>{const q=S.inv[c.id]||0;tot+=q;
  <p class="note">${tot?`Tienes ${tot} ${tot===1?'producto':'productos'}, valorados en ${val} monedas. Entrégalos en los pedidos del mercado.`:'Aún no tienes cosechas. Siembra en el campo y aquí verás lo que guardas.'}</p>
  <h3 class="sec">Objetos</h3><div class="tiles"><div class="tile${S.fert?'':' zero'}">${FERT.replace('<svg','<svg class="p"')}<b>×${S.fert}</b><span>Abono</span><small>Crece el doble</small></div><div class="tile">${COIN.replace('<svg','<svg class="p"')}<b>${S.coins}</b><span>Monedas</span><small>&nbsp;</small></div></div>
  <h3 class="sec">Tu granja</h3><div class="stats"><div><b>${S.lv}</b>nivel (${S.xp}/${need(S.lv)} exp.)</div><div><b>${S.done}</b>pedidos entregados</div><div><b>${opened}/${N}</b>parcelas</div><div><b>${S.slots}/${MAXSLOT}</b>clientes en el mercado</div></div>
- <div class="btns" style="justify-content:flex-start;margin-top:4px">${tot?'<button class="lnk" data-go="mkt">Ir al mercado</button>':''}<button class="lnk alt" data-go="shop">Ir a la tienda</button></div>`}
+ <div class="btns" style="justify-content:flex-start;margin-top:4px"><button class="lnk" data-go="p2p">Ir al mercado</button><button class="lnk alt" data-go="shop">Ir a la tienda</button></div>`}
 let sheet=null,sTab='ord',sheetAt=0;
 function openSheet(w,keep){sheet=w;sheetAt=performance.now();if(w==='mkt'&&!keep&&(nReady()||!invList().length))sTab='ord';$('#sheet').hidden=false;snd(520,.05);rSheet()}
 function closeSheet(){sheet=null;$('#sheet').hidden=true}
@@ -817,7 +818,7 @@ function rSheet(){if(!sheet)return;
  if(sheet==='set'){if(document.activeElement&&document.activeElement.type==='range')return;$('#shT').textContent='Ajustes';$('#shTabs').innerHTML='';$('#shB').innerHTML=setHTML()}
  else if(sheet==='prof'){if(document.activeElement&&document.activeElement.id==='pName')return;$('#shT').textContent='Perfil';$('#shTabs').innerHTML='';$('#shB').innerHTML=profHTML()}
  else if(sheet==='barn'){$('#shT').textContent='Inventario';$('#shTabs').innerHTML='';$('#shB').innerHTML=barnHTML()}
- else{$('#shT').textContent='Mercado';$('#shTabs').innerHTML=`<button data-t="ord" class="${sTab==='ord'?'on':''}">Pedidos</button><button data-t="sell" class="${sTab==='sell'?'on':''}">Comprar</button><button data-t="p2p" class="${sTab==='p2p'?'on':''}">Jugadores</button><button data-t="shop" class="${sTab==='shop'?'on':''}">Tienda</button>`;$('#shB').innerHTML=sTab==='ord'?ordersHTML():sTab==='sell'?sellHTML():sTab==='p2p'?P2P.html():shopHTML()}
+ else{$('#shT').textContent='Mercado';$('#shTabs').innerHTML=`<button data-t="ord" class="${sTab==='ord'?'on':''}">Pedidos</button><button data-t="sell" class="${sTab==='sell'?'on':''}">Comprar</button><button data-t="p2p" class="cloud${sTab==='p2p'?' on':''}">Mercado</button><button data-t="shop" class="${sTab==='shop'?'on':''}">Tienda</button>`;$('#shB').innerHTML=sTab==='ord'?ordersHTML():sTab==='sell'?sellHTML():sTab==='p2p'?P2P.html():shopHTML()}
  if(tutOn()&&sheet!=='prof')$('#shB').insertAdjacentHTML('afterbegin',`<div class="tutb">${tutText()}</div>`);
  tickWait()}
 const NOTE='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#6b4423" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#e2483a"/><circle cx="17.5" cy="16" r="3" fill="#e2483a"/></svg>',SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#6b4423"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="#e0a92a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',MUTE='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#6b4423"/><path d="M16 9l5 6M21 9l-5 6" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -839,7 +840,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
  if(b.id==='shX'){closeSheet();return}
  if(b.dataset.t){sTab=b.dataset.t;snd(500,.04);rSheet();if(sTab==='p2p')P2P.refresh();return}
  if(P2P.click(b))return;
- if(b.dataset.go){if(b.dataset.go==='shop'){sTab='shop';openSheet('mkt',1)}else openSheet(b.dataset.go);return}
+ if(b.dataset.go){if(b.dataset.go==='shop'||b.dataset.go==='p2p'){sTab=b.dataset.go;openSheet('mkt',1);if(sTab==='p2p')P2P.refresh()}else openSheet(b.dataset.go);return}
  if(b.dataset.d)deliver(+b.dataset.d,b);
  if(b.dataset.spd)deliverSp(b);
  if(b.dataset.acc){if(b.dataset.acc==='in')Cloud.login();else Cloud.logout();return}
