@@ -598,9 +598,9 @@ $('#seeds').addEventListener('click',e=>{const b=e.target.closest('.seed');if(!b
 // ---------- orders, market, barn ----------
 function genOrder(){const se=season(),mine=plantable().sort(()=>Math.random()-.5),sea=C.filter(c=>c.se===se&&c.lv<=S.lv).sort(()=>Math.random()-.5);const first=mine.find(c=>c.se===se)||sea[0];const av=[first,...(mine[0]&&mine[0]!==first?[mine[0]]:[]),...sea.filter(c=>c!==first)];const k=Math.min(av.length,1+Math.floor(Math.random()*Math.min(3,1+S.lv*.6)));
  const items=av.slice(0,k).map(c=>[c.id,1+Math.floor(Math.random()*Math.max(1,(3+S.lv)*25/(c.t+5)))]).sort((a,b)=>CM[a[0]].t-CM[b[0]].t);
- let val=0,xp=0;items.forEach(([id,q])=>{val+=CM[id].sell*q;xp+=CM[id].xp*q});
+ let val=0,xp=0;items.forEach(([id,q])=>{val+=buyP(CM[id])*q;xp+=CM[id].xp*q});
  const used=S.orders.filter(Boolean).map(o=>o.v);let v;do v=Math.floor(Math.random()*V.length);while(used.includes(v));
- return{v,items,coins:Math.round(val*1.6)+3,xp:Math.round(xp*1.6)+4}}
+ return{v,items,coins:payOf(val),xp:Math.round(xp*1.6)+4}}
 // ---------- profile ----------
 // Stored on this device for now. To move to online accounts (Supabase), keep this shape
 // {id,name,photo,created} and swap load/save for the `profiles` table (id = auth.uid()).
@@ -620,11 +620,13 @@ function profHTML(){const d=Profile.d,days=Math.max(1,Math.ceil((Date.now()-d.cr
 function setPhoto(file){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=160,cv2=document.createElement('canvas');cv2.width=cv2.height=z;const m=Math.min(im.width,im.height);cv2.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);
   Profile.d.photo=cv2.toDataURL('image/jpeg',.82);Profile.save();hudAv();rSheet();toast('¡Foto actualizada!')};im.onerror=()=>toast('No se pudo leer la imagen');im.src=r.result};r.readAsDataURL(file)}
 function hudAv(){$('#hs').innerHTML=avImg();$('#lvp').title=Profile.d.name+' · Perfil'}
+// orders pay what the crops cost in the market, from -5% to +10%
+const payOf=val=>Math.max(1,Math.min(Math.floor(val*1.1),Math.max(Math.ceil(val*.95),Math.round(val*(.95+Math.random()*.15)))));
 const canDo=o=>o&&o.items.every(([id,q])=>(S.inv[id]||0)>=q);
 const OW=5*60e3,SPW=15*60e3,SPC=25,nReady=()=>S.orders.filter(canDo).length+(canDo(S.sp.o)?1:0);
 function genSpecial(){const pl=plantable().sort(()=>Math.random()-.5);if(!pl.length)return null;const k=Math.min(pl.length,1+Math.floor(Math.random()*2));
- const items=pl.slice(0,k).map(c=>[c.id,2+Math.floor(Math.random()*Math.max(1,(4+S.lv)*30/(c.t+5)))]);let val=0,xp=0;items.forEach(([id,q])=>{val+=CM[id].sell*q;xp+=CM[id].xp*q});
- return{v:Math.floor(Math.random()*V.length),items,coins:Math.round(val*2.2)+6,xp:Math.round(xp*2)+6}}
+ const items=pl.slice(0,k).map(c=>[c.id,2+Math.floor(Math.random()*Math.max(1,(4+S.lv)*30/(c.t+5)))]);let val=0,xp=0;items.forEach(([id,q])=>{val+=buyP(CM[id])*q;xp+=CM[id].xp*q});
+ return{v:Math.floor(Math.random()*V.length),items,coins:payOf(val),xp:Math.round(xp*2)+6}}
 function spHTML(){const o=S.sp.o;if(!o)return `<div class="ord spo empty"><div>${STAR} Pedido especial con tus cultivos<b data-spw></b><button class="go buyfill" data-spr="1"${S.coins<SPC?' disabled':''}>Traerlo ya ${COIN}${SPC}</button></div></div>`;
  const ok=canDo(o),v=V[o.v];
  return `<div class="ord spo${ok?' ok':''}"><div class="who">${avatar(v)}<div><b>${STAR} Pedido especial</b><small>${v.n}: solo te pide cultivos que puedes sembrar.</small></div></div><div class="items">${o.items.map(([id,q])=>{const h=S.inv[id]||0;return `<span class="it${h>=q?' got':''}" title="${CM[id].n}">${ICS(id)}${Math.min(h,q)}/${q}</span>`}).join('')}</div><div class="rw"><span>${COIN}${o.coins}</span><span>${STAR}${o.xp}</span><button class="go" data-spd="1"${ok?'':' disabled'}>Entregar</button></div></div>`}
