@@ -889,7 +889,41 @@ setInterval(()=>{const now=Date.now(),dt=Math.max(0,Math.min(5,(now-last)/1000))
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save()}else{if(hiddenAt)grow(Math.min((Date.now()-hiddenAt)/1000,86400));hiddenAt=0;last=Date.now();uPlots()}});
 window.addEventListener('pagehide',save);
 const clock=new T.Clock();
-function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();
+
+// ---------- walkers: a couple of villagers strolling, a dog and a cat (decorative, not in hitB, so they never block taps) ----------
+const Walk=(()=>{const mats={},M=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
+ const box=(g,w,h,d,c,x,y,z,pivotTop)=>{const geo=new T.BoxGeometry(w,h,d);if(pivotTop)geo.translate(0,-h/2,0);const m=new T.Mesh(geo,M(c));m.position.set(x,pivotTop?y:y+h/2,z);m.castShadow=true;g.add(m);return m};
+ function person(o){const g=new T.Group(),L=[];
+  L.push(box(g,.15,.45,.15,o.pants,-.1,.45,0,1),box(g,.15,.45,.15,o.pants,.1,.45,0,1));
+  box(g,.44,.52,.28,o.shirt,0,.45,0);const A=[box(g,.11,.46,.12,o.shirt,-.28,.95,0,1),box(g,.11,.46,.12,o.shirt,.28,.95,0,1)];
+  box(g,.38,.38,.36,o.skin,0,.97,0);box(g,.41,.12,.39,o.hair,0,1.33,0);box(g,.41,.22,.1,o.hair,0,1.15,-.16);
+  [-.09,.09].forEach(x=>box(g,.05,.06,.02,'#2a1a10',x,1.14,.185));if(o.hat)box(g,.6,.05,.6,o.hat,0,1.42,0),box(g,.38,.16,.38,o.hat,0,1.45,0);
+  return{g,legs:L,arms:A,bob:.04}}
+ function dog(o){const g=new T.Group(),L=[];[[-.1,.18],[.1,.18],[-.1,-.18],[.1,-.18]].forEach(([x,z])=>L.push(box(g,.09,.2,.09,o.c,x,.2,z,1)));
+  box(g,.28,.22,.56,o.c,0,.18,0);box(g,.26,.24,.26,o.c,0,.3,.36);box(g,.14,.1,.12,o.m,0,.32,.53);box(g,.05,.05,.03,'#2a1a10',0,.38,.6);
+  [-.1,.1].forEach(x=>{box(g,.06,.06,.02,'#2a1a10',x,.45,.495);box(g,.07,.14,.1,o.e,x*1.4,.42,.32)});const tail=box(g,.06,.06,.24,o.c,0,.36,-.3,0);
+  return{g,legs:L,arms:[],tail,bob:.02}}
+ function cat(o){const g=new T.Group(),L=[];[[-.07,.13],[.07,.13],[-.07,-.13],[.07,-.13]].forEach(([x,z])=>L.push(box(g,.07,.15,.07,o.c,x,.15,z,1)));
+  box(g,.2,.17,.4,o.c,0,.13,0);box(g,.22,.2,.2,o.c,0,.24,.26);[-.07,.07].forEach(x=>{box(g,.06,.08,.04,o.c,x,.44,.24);box(g,.04,.04,.02,'#3a6a2a',x,.35,.365)});
+  const tail=box(g,.05,.36,.05,o.c,0,.22,-.2,0);box(g,.08,.06,.1,o.s,0,.16,.12);
+  return{g,legs:L,arms:[],tail,bob:.015}}
+ const W=[
+  {m:person({pants:'#3b4a6b',shirt:'#e2483a',skin:'#f1c27d',hair:'#5a3825',hat:'#e8c66a'}),path:[[-5.4,-2.4],[10.6,-2.4],[10.6,-5.6]],sp:.85,mode:'pp',wait:2.5},
+  {m:person({pants:'#5a4632',shirt:'#3aa0e0',skin:'#c68642',hair:'#2a1a10'}),path:[[-5.35,-2.2],[6.3,-2.2],[6.3,7.3],[-4.9,7.3]],sp:.75,mode:'loop'},
+  {m:dog({c:'#c98a4a',m:'#f3e3c8',e:'#8a5a30'}),follow:1,lag:1.3},
+  {m:cat({c:'#f08a3a',s:'#fff6e6'}),path:[[-8.2,1.6],[-6.3,2.6],[-7.6,3.2]],sp:.45,mode:'pp',wait:4}];
+ W.forEach(w=>{scene.add(w.m.g);w.d=0;w.pause=0;w.dir=1;
+  if(w.path){w.seg=[];let tot=0;const P=w.mode==='loop'?[...w.path,w.path[0]]:w.path;for(let i=0;i<P.length-1;i++){const[a,b]=[P[i],P[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);w.seg.push([a,b,tot,l]);tot+=l}w.len=tot}});
+ W[0].d=4;W[1].d=10;
+ const at=(w,d)=>{d=w.mode==='loop'?((d%w.len)+w.len)%w.len:Math.max(0,Math.min(w.len,d));for(const[a,b,s0,l]of w.seg)if(d<=s0+l+1e-6){const k=(d-s0)/l;return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,b[0]-a[0],b[1]-a[1]]}const s=w.seg[w.seg.length-1];return[s[1][0],s[1][1],s[1][0]-s[0][0],s[1][1]-s[0][1]]};
+ const pose=(w,x,z,dx,dz,t,moving)=>{const g=w.m.g;g.position.set(x,0,z);const ry=Math.atan2(dx,dz);let df=ry-g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));g.rotation.y+=df*.2;
+  const sw=moving?Math.sin(t*9)*.6:0;w.m.legs.forEach((l,i)=>l.rotation.x=(i%2?sw:-sw)*(i>1?-1:1));w.m.arms.forEach((a,i)=>a.rotation.x=i?-sw*.7:sw*.7);
+  g.position.y=moving?Math.abs(Math.sin(t*9))*w.m.bob:0;if(w.m.tail)w.m.tail.rotation.y=Math.sin(t*(moving?10:3))*.5};
+ return{tick(t,dt){dt=Math.min(dt,.1);W.forEach(w=>{if(w.follow!==undefined){const L=W[w.follow],p=at(L,L.mode==='loop'?L.d-w.lag:L.d-w.lag*L.dir);const q=at(L,L.mode==='loop'?L.d-w.lag-.05:L.d-(w.lag+.05)*L.dir);pose(w,p[0],p[1],p[0]-q[0]||p[2],p[1]-q[1]||p[3],t,L.pause<=0);return}
+   let moving=true;if(w.pause>0){w.pause-=dt;moving=false}else{w.d+=w.sp*dt*w.dir;if(w.mode==='pp'&&(w.d>=w.len||w.d<=0)){w.d=Math.max(0,Math.min(w.len,w.d));w.dir*=-1;w.pause=w.wait||1}}
+   const p=at(w,w.d);pose(w,p[0],p[1],p[2]*w.dir,p[3]*w.dir,t,moving)})}}})();
+let lastT0=0;
+function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();Walk.tick(t,t-lastT0);lastT0=t;
  cropM.forEach((m,i)=>{if(m&&m.userData.ready){const s=Math.max(0,Math.sin(t*4+i));m.position.y=s*.08;m.scale.set(1,1+s*.05,1)}});
  if(vilMesh)vilMesh.position.y=Math.abs(Math.sin(t*3))*.05;
  renderer.render(scene,cam)}
