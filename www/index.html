@@ -693,15 +693,14 @@ const Cloud={sb:null,user:null,busy:false,lastUp:0,lastT:0,err:'',
    await this.pushProfile();
    const{data:sv}=await this.sb.from('saves').select('data,updated_at').eq('user_id',u.id).maybeSingle();
    const R=sv&&sv.data;const fresh=S.done===0&&S.lv===1;
+   // signed in: the account's cloud save always wins, unless this device holds a newer copy of that same account's game
    if(!R||!R.plots){await this.upload(true)}
-   else if(R.lv===S.lv&&R.xp===S.xp&&R.done===S.done&&R.coins===S.coins){this.lastT=S.t}
-   else if(fresh)this.useCloud(R);
-   else{lockM=true;modal(`<h2>¿Qué partida usamos?</h2><p class="small">Tu cuenta ya tiene una partida guardada en la nube.</p><div class="picks"><button class="pick" data-cs="cloud"><b>La de la nube</b><span>Nivel ${R.lv} · ${R.done} pedidos · ${R.coins} monedas</span></button><button class="pick" data-cs="local"><b>La de este móvil</b><span>Nivel ${S.lv} · ${S.done} pedidos · ${S.coins} monedas</span></button></div>`);
-    $('#mcard').onclick=e=>{const b=e.target.closest('[data-cs]');if(!b)return;$('#mcard').onclick=null;closeModal();if(b.dataset.cs==='cloud')this.useCloud(R);else this.upload(true)}}}
+   else if(S.cu===u.id&&(S.t||0)>=(R.t||0)){if(S.t!==R.t)await this.upload(true);else this.lastT=S.t}
+   else this.useCloud(R)}
   catch(e){this.err='Sin conexión con el servidor';if(sheet==='prof')rSheet()}P2P.claim()},
- useCloud(R){window.__noSave=true;try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}toast('Cargando tu partida…');setTimeout(()=>location.reload(),400)},
+ useCloud(R){window.__noSave=true;R.cu=this.user&&this.user.id;try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}toast('Cargando tu partida…');setTimeout(()=>location.reload(),400)},
  async pushProfile(){if(!this.user)return;const d=Profile.d;await this.sb.from('profiles').upsert({id:this.user.id,name:d.name.slice(0,18)||'Granjero',photo:d.photo||null,level:S.lv,xp:S.xp,updated_at:new Date().toISOString()})},
- async upload(force){if(!this.user||window.__noSave)return;if(!force&&S.t===this.lastT)return;this.lastT=S.t;try{await this.sb.from('saves').upsert({user_id:this.user.id,data:S,updated_at:new Date().toISOString()});if(force||Date.now()-this.lastUp>3e5){this.lastUp=Date.now();await this.pushProfile()}}catch(e){}},
+ async upload(force){if(!this.user||window.__noSave)return;if(!force&&S.t===this.lastT)return;this.lastT=S.t;try{S.cu=this.user.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}await this.sb.from('saves').upsert({user_id:this.user.id,data:S,updated_at:new Date().toISOString()});if(force||Date.now()-this.lastUp>3e5){this.lastUp=Date.now();await this.pushProfile()}}catch(e){}},
  html(){if(!this.sb)return '<p class="note">No se pudo cargar el sistema de cuentas.</p>';
   if(this.user){const m=this.user.email||'';return `<div class="row"><b>Conectado con Google<small>${esc(m)} · tu partida se guarda en la nube</small></b><button class="sell" data-acc="out">Cerrar sesión</button></div>`}
   if(!NATIVE&&FRAMED)return '<p class="note">Para iniciar sesión con Google, abre el juego en su página web o en la app de Android.</p>';
