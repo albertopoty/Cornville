@@ -22,6 +22,15 @@ header>*{pointer-events:auto}
 .pill svg{width:24px;height:24px}
 #sep small{font-weight:800;font-size:12px;opacity:.8}
 @media (max-width:700px){#sen{display:none}}
+#lvp{cursor:pointer}#hs .pa{width:28px;height:28px;margin:-1px 0}
+.pa{border-radius:50%;object-fit:cover;background:#f3d9a0;border:2px solid #fff;display:block}
+.prof{display:flex;gap:14px;align-items:center;background:#fffaf0;border-radius:14px;padding:12px;box-shadow:0 2px 0 #d9c08e;flex-shrink:0}
+.prof .pa{width:88px;height:88px;flex:none;border-width:3px;box-shadow:0 3px 0 #d9c08e}
+.prof .pf{flex:1;display:flex;flex-direction:column;gap:6px}
+.prof input[type=text]{font:800 18px Nunito,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid #e9d6ad;background:#fff;width:100%;color:var(--ink)}
+.prof .ph{align-self:flex-start;display:inline-block;background:#f3d9a0;border-radius:10px;padding:7px 12px;font-weight:900;font-size:13px;box-shadow:0 3px 0 #c9961d;cursor:pointer}
+.prof .lvb{display:flex;align-items:center;gap:8px;font-weight:900}.prof .lvb>svg{width:20px;height:20px;flex:none}.prof .lvb small{font-size:12px;color:#8a6a4a}.prof .lvb .xpbar{flex:1;background:#e9d6ad}
+.mycr{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}.mycr span{background:#fffaf0;border-radius:10px;padding:4px;box-shadow:0 2px 0 #d9c08e}.mycr svg{width:30px;height:30px}
 .xpbar{width:clamp(50px,9vw,110px);height:8px;background:#0005;border-radius:9px;overflow:hidden}
 .xpbar i{display:block;height:100%;width:0;background:var(--corn);transition:width .3s}
 .sp{flex:1}
@@ -206,7 +215,7 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
     <div class="logo">Cornville</div>
     <div class="pill" title="Monedas"><span id="hc"></span><b id="coins">0</b></div>
     <div class="pill" id="sep" title="Estación"><span id="sic"></span><b id="sen"></b><small id="sel"></small></div>
-    <div class="pill" id="lvp" title="Nivel"><span id="hs"></span><b id="lv">1</b><div class="xpbar"><i id="xpf"></i></div></div>
+    <div class="pill" id="lvp" title="Perfil" role="button"><span id="hs"></span><b id="lv">1</b><div class="xpbar"><i id="xpf"></i></div></div>
     <div class="sp"></div>
     <button class="ib" id="bSnd" aria-label="Sonido"></button>
     <button class="ib" id="bFs" aria-label="Pantalla completa"></button>
@@ -240,7 +249,8 @@ const SND_ON='<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4
 const FS='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 
 const SEAS=['Primavera','Verano','Otoño','Invierno'];
-const RAR=[null,{t:25,seed:2,sell:6,xp:1,lim:30,lv:1},{t:300,seed:10,sell:40,xp:6,lim:15,lv:5},{t:2400,seed:40,sell:200,xp:30,lim:8,lv:10},{t:12500,seed:120,sell:900,xp:120,lim:4,lv:15}];
+// times: the 2nd crop of each pair takes x1.15, so the slowest is 5 min / 20 min / 1 h / 4 h
+const RAR=[null,{t:261,seed:3,sell:12,xp:3,lim:30,lv:1},{t:1043,seed:12,sell:45,xp:10,lim:15,lv:5},{t:3130,seed:40,sell:160,xp:30,lim:8,lv:10},{t:12522,seed:120,sell:600,xp:100,lim:4,lv:15}];
 // id, name, season, rarity, kind, main colour, second colour
 const CD=[
  ['lechuga','Lechuga',0,1,'head','#8cc152','#b8e07a'],['rabano','Rábano',0,1,'root','#e2486a','#ffffff'],
@@ -590,8 +600,27 @@ function genOrder(){const se=season(),mine=plantable().sort(()=>Math.random()-.5
  let val=0,xp=0;items.forEach(([id,q])=>{val+=CM[id].sell*q;xp+=CM[id].xp*q});
  const used=S.orders.filter(Boolean).map(o=>o.v);let v;do v=Math.floor(Math.random()*V.length);while(used.includes(v));
  return{v,items,coins:Math.round(val*1.6)+3,xp:Math.round(xp*1.6)+4}}
+// ---------- profile ----------
+// Stored on this device for now. To move to online accounts (Supabase), keep this shape
+// {id,name,photo,created} and swap load/save for the `profiles` table (id = auth.uid()).
+const Profile={key:'cornville-profile',d:null,
+ load(){try{this.d=JSON.parse(localStorage.getItem(this.key))}catch(e){}if(!this.d||typeof this.d!=='object')this.d={};const d=this.d;
+  if(!d.id)d.id=(crypto.randomUUID?crypto.randomUUID():'p'+Date.now().toString(36)+Math.random().toString(36).slice(2));
+  if(typeof d.name!=='string'||!d.name.trim())d.name='Granjero';if(!d.created)d.created=Date.now();if(typeof d.photo!=='string')d.photo='';this.save();return d},
+ save(){this.d.updated=Date.now();try{localStorage.setItem(this.key,JSON.stringify(this.d))}catch(e){toast('No se pudo guardar el perfil')}}};
+const AVDEF='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#f3d9a0"/><circle cx="32" cy="30" r="13" fill="#f0c9a0"/><path d="M12 64q2-18 20-18t20 18z" fill="#58b947"/><path d="M14 24q18-10 36 0l-3 4H17z" fill="#c9961d"/><rect x="20" y="12" width="24" height="12" rx="4" fill="#e8b84a"/><circle cx="27" cy="31" r="1.8" fill="#3b2615"/><circle cx="37" cy="31" r="1.8" fill="#3b2615"/><path d="M27 37q5 4 10 0" stroke="#3b2615" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const avImg=cls=>`<img class="pa${cls?' '+cls:''}" alt="" src="${Profile.d.photo||AVDEF}">`;
+function profHTML(){const d=Profile.d,days=Math.max(1,Math.ceil((Date.now()-d.created)/864e5));
+ return `<div class="prof">${avImg()}<div class="pf"><input type="text" id="pName" maxlength="18" value="${esc(d.name)}" aria-label="Nombre de usuario" autocomplete="off"><label class="ph">Cambiar foto<input type="file" id="pPhoto" accept="image/*" hidden></label><div class="lvb">${STAR} Nivel ${S.lv}<div class="xpbar"><i style="width:${Math.min(100,S.xp/need(S.lv)*100)}%"></i></div><small>${S.xp}/${need(S.lv)}</small></div></div></div>
+ <div class="stats"><div><b>${S.done}</b>pedidos entregados</div><div><b>${S.own.length}/${MAXOWN}</b>cultivos propios</div><div><b>${nOpen()}/${N}</b>parcelas</div><div><b>${days}</b>${days===1?'día':'días'} jugando</div></div>
+ <h3 class="sec">Tus cultivos</h3><div class="mycr">${S.own.length?S.own.map(id=>`<span title="${CM[id].n} ${stars(CM[id].r)}">${ICS(id)}</span>`).join(''):'<p class="note">Aún no has elegido cultivos.</p>'}</div>
+ <p class="note">Tu perfil se guarda en este dispositivo. Más adelante podrás crear una cuenta para comerciar con otros jugadores.</p>`}
+function setPhoto(file){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=160,cv2=document.createElement('canvas');cv2.width=cv2.height=z;const m=Math.min(im.width,im.height);cv2.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);
+  Profile.d.photo=cv2.toDataURL('image/jpeg',.82);Profile.save();hudAv();rSheet();toast('¡Foto actualizada!')};im.onerror=()=>toast('No se pudo leer la imagen');im.src=r.result};r.readAsDataURL(file)}
+function hudAv(){$('#hs').innerHTML=avImg();$('#lvp').title=Profile.d.name+' · Perfil'}
 const canDo=o=>o&&o.items.every(([id,q])=>(S.inv[id]||0)>=q);
-const SPW=5*60e3,SPC=25,nReady=()=>S.orders.filter(canDo).length+(canDo(S.sp.o)?1:0);
+const OW=5*60e3,SPW=15*60e3,SPC=25,nReady=()=>S.orders.filter(canDo).length+(canDo(S.sp.o)?1:0);
 function genSpecial(){const pl=plantable().sort(()=>Math.random()-.5);if(!pl.length)return null;const k=Math.min(pl.length,1+Math.floor(Math.random()*2));
  const items=pl.slice(0,k).map(c=>[c.id,2+Math.floor(Math.random()*Math.max(1,(4+S.lv)*30/(c.t+5)))]);let val=0,xp=0;items.forEach(([id,q])=>{val+=CM[id].sell*q;xp+=CM[id].xp*q});
  return{v:Math.floor(Math.random()*V.length),items,coins:Math.round(val*2.2)+6,xp:Math.round(xp*2)+6}}
@@ -625,7 +654,8 @@ let sheet=null,sTab='ord',sheetAt=0;
 function openSheet(w,keep){sheet=w;sheetAt=performance.now();if(w==='mkt'&&!keep&&(nReady()||!invList().length))sTab='ord';$('#sheet').hidden=false;snd(520,.05);rSheet()}
 function closeSheet(){sheet=null;$('#sheet').hidden=true}
 function rSheet(){if(!sheet)return;
- if(sheet==='barn'){$('#shT').textContent='Inventario';$('#shTabs').innerHTML='';$('#shB').innerHTML=barnHTML()}
+ if(sheet==='prof'){if(document.activeElement&&document.activeElement.id==='pName')return;$('#shT').textContent='Perfil';$('#shTabs').innerHTML='';$('#shB').innerHTML=profHTML()}
+ else if(sheet==='barn'){$('#shT').textContent='Inventario';$('#shTabs').innerHTML='';$('#shB').innerHTML=barnHTML()}
  else{$('#shT').textContent='Mercado';$('#shTabs').innerHTML=`<button data-t="ord" class="${sTab==='ord'?'on':''}">Pedidos</button><button data-t="sell" class="${sTab==='sell'?'on':''}">Comprar</button><button data-t="shop" class="${sTab==='shop'?'on':''}">Tienda</button>`;$('#shB').innerHTML=sTab==='ord'?ordersHTML():sTab==='sell'?sellHTML():shopHTML()}
  tickWait()}
 function rPanel(){rSheet();rVillagers();badges()}
@@ -633,7 +663,7 @@ function badges(){const ok=nReady();$('#bgM').textContent=ok||''}
 function tickWait(){const sw=document.querySelector('[data-spw]');if(sw)sw.textContent=fmt(Math.max(0,(S.sp.at-Date.now())/1000));document.querySelectorAll('[data-w]').forEach(b=>b.textContent=fmt(Math.max(0,(S.wait[b.dataset.w]-Date.now())/1000)))}
 const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 function deliver(k,btn){const o=S.orders[k];if(!canDo(o))return;o.items.forEach(([id,q])=>S.inv[id]-=q);S.coins+=o.coins;const[x,y]=ctr(btn);float(x,y-10,`+${o.coins}${COIN}`);setTimeout(()=>float(x,y-10,`+${o.xp}${STAR}`),250);
- S.orders[k]=null;S.wait[k]=Date.now()+8000;S.done++;jingle();gain(o.xp);rSeeds();rPanel();save()}
+ S.orders[k]=null;S.wait[k]=Date.now()+OW;S.done++;jingle();gain(o.xp);rSeeds();rPanel();save()}
 function sell(id,n,btn){n=Math.min(n,S.inv[id]||0);if(n<1)return;S.inv[id]-=n;S.coins+=CM[id].sell*n;const[x,y]=ctr(btn);float(x,y,`+${CM[id].sell*n}${COIN}`);snd(700,.05,'triangle');hud();rSeeds();rPanel();save()}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performance.now()-sheetAt>500)closeSheet();return}const b=e.target.closest('button');if(!b)return;audioInit();
  if(b.id==='shX'){closeSheet();return}
@@ -642,7 +672,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
  if(b.dataset.d)deliver(+b.dataset.d,b);
  if(b.dataset.spd)deliverSp(b);
  if(b.dataset.spr){if(S.sp.o||S.coins<SPC)return;S.coins-=SPC;S.sp.o=genSpecial();if(!S.sp.o){S.coins+=SPC;return}const[x,y]=ctr(b);float(x,y,`-${SPC}${COIN}`,'bad');snd(500,.05);hud();rPanel();save();return}
- if(b.dataset.x){const k=+b.dataset.x;S.orders[k]=null;S.wait[k]=Date.now()+15000;snd(250,.05);rPanel();save()}
+ if(b.dataset.x){const k=+b.dataset.x;S.orders[k]=null;S.wait[k]=Date.now()+OW;snd(250,.05);rPanel();save()}
  if(b.dataset.up){b.dataset.up==='plot'?buyPlot():buySlot();return}
  if(b.dataset.buy){const pk=FP.find(f=>f[0]===+b.dataset.buy);if(!pk||S.coins<pk[1])return;S.coins-=pk[1];S.fert+=pk[0];const[x,y]=ctr(b);float(x,y,`+${pk[0]}${FERT}`);snd(700,.05,'triangle');hud();rSeeds();rSheet();save();return}
  if(b.dataset.fill){const o=S.orders[+b.dataset.fill],m=missCost(o);if(!m.buy||S.coins<m.cost)return;o.items.forEach(([id,q])=>{const h=S.inv[id]||0;if(h<q){S.mk.b[id]=(S.mk.b[id]||0)+(q-h);S.inv[id]=q}});S.coins-=m.cost;const[x,y]=ctr(b);float(x,y,`-${m.cost}${COIN}`,'bad');snd(500,.05);hud();rSeeds();rPanel();save();return}
@@ -651,11 +681,14 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
 
 // ---------- hud, help ----------
 function hud(){const se=season();$('#sic').innerHTML=SICON[se];$('#sen').textContent=SEAS[se];$('#sel').textContent=fmtD(weekLeft());$('#sep').title=`${SEAS[se]}: cambia de estación en ${fmtD(weekLeft())}`;$('#coins').textContent=S.coins;$('#lv').textContent=S.lv;$('#xpf').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('#lvp').title=`Nivel ${S.lv}: ${S.xp}/${need(S.lv)} de experiencia`;document.querySelectorAll('#seeds .seed[data-id]').forEach(b=>b.classList.toggle('poor',S.coins<CM[b.dataset.id].seed))}
-$('#hc').innerHTML=COIN;$('#hs').innerHTML=STAR;$('#bFs').innerHTML=FS;
+$('#hc').innerHTML=COIN;Profile.load();hudAv();$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
+$('#sheet').addEventListener('change',e=>{if(e.target.id==='pPhoto')setPhoto(e.target.files[0]);if(e.target.id==='pName'){const v=e.target.value.trim().slice(0,18);if(v){Profile.d.name=v;Profile.save();hudAv();toast('Nombre guardado')}else e.target.value=Profile.d.name}});
+$('#sheet').addEventListener('keydown',e=>{if(e.target.id==='pName'&&e.key==='Enter')e.target.blur()});
+$('#bFs').innerHTML=FS;
 const sndIc=()=>{$('#bSnd').innerHTML=SND_ON;$('#bSnd').classList.toggle('off',!S.snd)};
 $('#bSnd').onclick=()=>{S.snd=!S.snd;audioInit();sndIc();snd(600,.05);save()};
 $('#bFs').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>toast('La pantalla completa no está disponible aquí'))}}catch(_){toast('La pantalla completa no está disponible aquí')}};
-function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la tienda del mercado. Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario.</li><li>Toca el <b>mercado</b> para entregar los pedidos de los vecinos, comprar cultivos de temporada o comprar abono y mejoras.</li><li>Empiezas con 6 parcelas y 2 clientes. En la tienda del mercado puedes comprar más parcelas (hasta 15) y ampliar el puesto (hasta 5 clientes).</li><li>Cada semana real es una estación: primavera, verano, otoño e invierno. Cambia los lunes a las 06:00 UTC. El icono de cada cultivo te dice su estación.</li><li>Hay 32 cultivos de 1 a 4 estrellas. Empiezas eligiendo uno entre dos y en cada nivel par eliges otro: primero de ★ y después más raros, hasta tener 16. Los ★ se siembran todo el año; los demás, solo en su estación. Cuanto más raro, más tarda (hasta 4 horas) y más vale.</li><li>El mercado tiene cada semana una cantidad limitada de los cultivos de temporada. No compra cosechas: lo que recoges es para los pedidos.</li><li>El pedido especial solo pide cultivos que puedes sembrar y paga más. Tras entregarlo llega otro a los 5 minutos, o al momento por 25 monedas.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
+function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la tienda del mercado. Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario.</li><li>Toca el <b>mercado</b> para entregar los pedidos de los vecinos, comprar cultivos de temporada o comprar abono y mejoras.</li><li>Empiezas con 6 parcelas y 2 clientes. En la tienda del mercado puedes comprar más parcelas (hasta 15) y ampliar el puesto (hasta 5 clientes).</li><li>Cada semana real es una estación: primavera, verano, otoño e invierno. Cambia los lunes a las 06:00 UTC. El icono de cada cultivo te dice su estación.</li><li>Hay 32 cultivos de 1 a 4 estrellas. Empiezas eligiendo uno entre dos y en cada nivel par eliges otro: primero de ★ y después más raros, hasta tener 16. Los ★ se siembran todo el año; los demás, solo en su estación. Cuanto más raro, más tarda (hasta 4 horas) y más vale.</li><li>El mercado tiene cada semana una cantidad limitada de los cultivos de temporada. No compra cosechas: lo que recoges es para los pedidos.</li><li>El pedido especial solo pide cultivos que puedes sembrar y paga más. Tras entregarlo llega otro a los 15 minutos, o al momento por 25 monedas. Los vecinos normales tardan 5 minutos en llegar.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
  let armed=false;$('#mReset').onclick=e=>{if(!armed){armed=true;e.target.textContent='¿Seguro? Toca otra vez';return}S=fresh();S.tut=1;save();location.reload()}}
 $('#bHelp').onclick=help;
 $('#bInv').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>';$('#bInv').onclick=()=>{audioInit();openSheet('barn')};
