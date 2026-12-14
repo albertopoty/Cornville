@@ -1,6 +1,6 @@
 # Cornville
 
-Juego de granja en 3D con vista isométrica y estilo voxel. Siembras trigo, maíz, tomates, zanahorias, fresas y calabazas, les echas abono para que crezcan más rápido, cosechas y entregas los pedidos de los vecinos en el mercado.
+Juego de granja en 3D con vista isométrica y estilo voxel. Al empezar eliges tu cultivo (trigo o maíz) y en cada nivel par eliges otro entre dos, así cada granja es distinta y lo que no cultivas lo compras en el mercado. Siembras, les echas abono para que crezcan más rápido, cosechas y entregas los pedidos de los vecinos en el mercado.
 
 Se juega en horizontal, en el móvil o en el PC, con el dedo o con el ratón.
 
@@ -9,7 +9,7 @@ Se juega en horizontal, en el móvil o en el PC, con el dedo o con el ratón.
 - **Campo:** elige una semilla abajo y toca las parcelas. Desliza para sembrar o cosechar varias seguidas.
 - **Abono:** cómpralo en la tienda del mercado y toca una planta que esté creciendo: crece el doble de rápido.
 - **Granja:** muestra tu inventario y tus estadísticas.
-- **Mercado:** entrega pedidos, vende tu cosecha o compra abono.
+- **Mercado:** entrega pedidos, compra lo que no cultivas, vende lo que te sobra y compra abono o mejoras.
 
 La partida se guarda en el dispositivo y los cultivos siguen creciendo aunque cierres el juego.
 
