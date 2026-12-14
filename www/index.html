@@ -340,7 +340,7 @@ let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.plots)||S.plots.length!==N)S=fresh();
 if(typeof S.fert!=='number')S.fert=3;
-if(!Array.isArray(S.own)){S.own=S.own2&&typeof S.own2==='object'?Object.values(S.own2).filter(id=>CM[id]).sort((a,b)=>CM[a].r-CM[b].r):[];S.no=[];S.offer=null}delete S.own2;if(!S.sp||typeof S.sp!=='object')S.sp={o:null,at:0};if(!Array.isArray(S.no))S.no=[];
+if(!Array.isArray(S.own)){S.own=S.own2&&typeof S.own2==='object'?Object.values(S.own2).filter(id=>CM[id]).sort((a,b)=>CM[a].r-CM[b].r):[];S.no=[];S.offer=null}delete S.own2;if(!S.sp||typeof S.sp!=='object')S.sp={o:null,at:0};S.orders=S.orders.map(o=>o&&o.items&&o.items.some(([id])=>CM[id]&&CM[id].se===season())?o:null);if(!Array.isArray(S.no))S.no=[];
 if(typeof S.slots!=='number'){const k=S.orders.map((o,i)=>i).sort((a,b)=>(S.orders[b]?1:0)-(S.orders[a]?1:0)).slice(0,2);S.orders=k.map(i=>S.orders[i]);S.wait=k.map(i=>S.wait[i]||Date.now());S.slots=2}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function grow(dt){S.plots.forEach(P=>{if(P.c){const c=CM[P.c];P.p=Math.min(c.t,P.p+dt*(P.w?2:1))}})}
@@ -585,7 +585,7 @@ $('#seeds').addEventListener('click',e=>{const b=e.target.closest('.seed');if(!b
  if(!canPlant(c.id))return;S.sel=S.sel===c.id?null:c.id;snd(500,.04);rSeeds();save()});
 
 // ---------- orders, market, barn ----------
-function genOrder(){const se=season(),mine=plantable().sort(()=>Math.random()-.5),rest=C.filter(c=>c.se===se&&c.lv<=S.lv&&c!==mine[0]).sort(()=>Math.random()-.5);const av=mine.length?[mine[0],...rest]:rest;const k=Math.min(av.length,1+Math.floor(Math.random()*Math.min(3,1+S.lv*.6)));
+function genOrder(){const se=season(),mine=plantable().sort(()=>Math.random()-.5),sea=C.filter(c=>c.se===se&&c.lv<=S.lv).sort(()=>Math.random()-.5);const first=mine.find(c=>c.se===se)||sea[0];const av=[first,...(mine[0]&&mine[0]!==first?[mine[0]]:[]),...sea.filter(c=>c!==first)];const k=Math.min(av.length,1+Math.floor(Math.random()*Math.min(3,1+S.lv*.6)));
  const items=av.slice(0,k).map(c=>[c.id,1+Math.floor(Math.random()*Math.max(1,(3+S.lv)*25/(c.t+5)))]).sort((a,b)=>CM[a[0]].t-CM[b[0]].t);
  let val=0,xp=0;items.forEach(([id,q])=>{val+=CM[id].sell*q;xp+=CM[id].xp*q});
  const used=S.orders.filter(Boolean).map(o=>o.v);let v;do v=Math.floor(Math.random()*V.length);while(used.includes(v));
