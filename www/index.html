@@ -546,7 +546,7 @@ for(let i=0;i<N;i++){const[x,z]=plotC(i);const g=new T.Group();g.position.set(x,
  scene.add(g);soilM.push(sm);ridgeM.push(rg);hitM.push(h);plotG.push(g);cropM.push(null)}
 // building hit boxes
 const hitB=[];const hb=(x,y,z,sx,sy,sz,tag)=>{const h=new T.Mesh(BOX,new T.MeshBasicMaterial({visible:false}));h.scale.set(sx,sy,sz);h.position.set(x,y,z);h.userData.tap=tag;scene.add(h);hitB.push(h)};
-hb(BARN[0]-.5,2.6,BARN[1]-.2,7,5.4,5,'barn');hb(MKT[0]+.9,1.5,MKT[1],4.4,3,3.8,'mkt');hb(CLK[0],3.2,CLK[1],2.2,6.6,2.2,'clock');
+hb(BARN[0]-.5,2.6,BARN[1]-.2,7,5.4,5,'barn');hb(MKT[0]+.9,1.5,MKT[1],4.4,3,3.8,'mkt');hb(CLK[0],3.2,CLK[1],2.2,6.6,2.2,'clock');hb(LK[0],.2,LK[1],LK[2]*1.7,.9,LK[3]*1.7,'lake');
 const hands=[];{const hm=new T.MeshLambertMaterial({color:0x3b2615});[[1,0],[0,1]].forEach(([fx,fz])=>{const c=new T.Vector3(CLK[0]+fx*.8,4.75,CLK[1]+fz*.8);[[.1,.48],[.12,.34]].forEach(([w,l],k)=>{const piv=new T.Group();piv.position.copy(c);if(fx)piv.rotation.y=Math.PI/2;const m=new T.Mesh(BOX,hm);m.scale.set(w,l,.03);m.position.y=l/2-.04;piv.add(m);scene.add(piv);hands.push([piv,k])})})}
 function tickClock(){const d=new Date(),mi=d.getMinutes(),h=d.getHours()%12+mi/60;hands.forEach(([p,k])=>{p.rotation.z=-(k?h/12:mi/60)*Math.PI*2})}tickClock();
 
@@ -773,7 +773,7 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
  if(mode==='pan'){const dx=e.clientX-downAt[0],dy=e.clientY-downAt[1];if(tapTag){if(Math.hypot(dx,dy)<18)return;tapTag=null}pan.x=panStart.x-dx/W*2*base.hw/zm;pan.y=panStart.y+dy/H*2*base.hh/zm;applyCam();return}
  if(mode==='h'||mode==='w'||mode==='p'){const u=pick(e.clientX,e.clientY);if(!u||u.plot===undefined||touched.has(u.plot))return;touched.add(u.plot);if(!act(u.plot)&&((mode==='p'&&S.coins<(CM[S.sel]||{}).seed)||(mode==='w'&&S.fert<1)))mode=null}});
 let ghostUntil=0;document.addEventListener('click',e=>{if(ghostUntil&&performance.now()<ghostUntil&&e.target!==cv){e.stopPropagation();e.preventDefault()}ghostUntil=0},true);
-function up(e){ptrs.delete(e.pointerId);if(mode==='pan'&&tapTag){if(tapTag==='clock'){toast('Próximamente...');snd(700,.06,'triangle')}else if(tapTag.startsWith('ex:')){ghostUntil=performance.now()+400;Ex.tap(tapTag.slice(3))}else{ghostUntil=performance.now()+400;openSheet(tapTag)}}if(mode&&mode!=='pan'&&mode!=='pinch')save();if(ptrs.size===0||mode==='pinch')mode=null;tapTag=null}
+function up(e){ptrs.delete(e.pointerId);if(mode==='pan'&&tapTag){if(tapTag==='clock'||tapTag==='lake'){toast('Próximamente...');snd(700,.06,'triangle')}else if(tapTag.startsWith('ex:')){ghostUntil=performance.now()+400;Ex.tap(tapTag.slice(3))}else{ghostUntil=performance.now()+400;openSheet(tapTag)}}if(mode&&mode!=='pan'&&mode!=='pinch')save();if(ptrs.size===0||mode==='pinch')mode=null;tapTag=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zm*(e.deltaY<0?1.12:1/1.12))},{passive:false});
 $('#zIn').onclick=()=>setZoom(zm*1.25);$('#zOut').onclick=()=>setZoom(zm/1.25);
