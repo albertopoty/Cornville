@@ -809,7 +809,7 @@ const Fish=(()=>{
  function buyBait(n,btn){const c=n*BAITP;if(!S.fs.rod||S.coins<c)return;S.coins-=c;S.fs.bait+=n;if(btn){const[x,y]=ctr(btn);float(x,y,`+${n} ${BAITI}`)}snd(700,.05,'triangle');hud();rSheet();save();rp()}
  function rp(){if(!on)return;const r=R();let h=`<div class="fhd"><span>${r.n}</span><span class="fbait" title="Cebos">${BAITI}×${S.fs.bait}</span></div>`;
   if(st==='idle')h+=`<p>${S.fs.bait?'Lanza el anzuelo y espera a que el corcho se hunda del todo.':`No te queda cebo. Cómpralo aquí o en la Tienda (${BAITP} monedas cada uno).`}</p><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar</button>`+
-   `<button class="sell" data-fa="bait" data-n="5"${S.coins<5*BAITP?' disabled':''}>5 ${BAITI} ${COIN}${5*BAITP}</button><p class="small" style="font-weight:700">${DayNight.on()?'Esta noche':'Ahora, de día,'} pican: ${nowFish().map(c=>c.n.toLowerCase()).join(', ')}.</p>`;
+   `<button class="sell" data-fa="bait" data-n="5"${S.coins<5*BAITP?' disabled':''}>5 ${BAITI} ${COIN}${5*BAITP}</button>`;
   else if(st==='wait'||st==='bite')h+=`<p class="fbig${st==='bite'?' fgo':''}">${st==='bite'?'¡Ha picado! ¡Toca ya!':'Espera… Toca cuando el corcho se hunda del todo.'}</p><button class="btn${st==='bite'?' fgo':''}" data-fa="pull">¡Tirar!</button>`;
   else if(st==='reel')h+=`<div class="fmeter"><div class="fbar"><i class="fz"></i><span class="ff">${FSIL}</span></div><div class="fprog"><i></i></div></div><p>Mantén pulsado para subir la zona verde y que el pez no se salga.</p>`;
   else h+=res;
@@ -868,7 +868,7 @@ const Fish=(()=>{
   (S.fs.rod?`<div class="shop">`+BAITK.map(n=>`<div class="row">${BAITI}<b>${n} ${n>1?'cebos':'cebo'}<small>${n===1?'Tienes '+S.fs.bait:'&nbsp;'}</small></b><button class="sell" data-bait="${n}"${S.coins<n*BAITP?' disabled':''}>Comprar ${COIN}${n*BAITP}</button></div>`).join('')+'</div>':'')}
  function barn(){if(!S.fs.rod)return '';const se=season(),inv=FISHL.filter(c=>(S.inv[c.id]||0)>0);
   return (inv.length?`<h3 class="sec">Peces</h3><div class="tiles">${inv.map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${S.inv[c.id]}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`).join('')}</div>`:'')+
-   `<h3 class="sec">Álbum de peces (${FISHL.filter(c=>S.fs.rec[c.id]).length}/${FISHL.length})</h3><div class="tiles">${FISHL.map(c=>{const r=S.fs.rec[c.id];return `<div class="tile${r?'':' unk'}">${ICS(c.id)}<span>${r?c.n:'???'}</span><small>${r?'Récord '+r+' cm':SEAS[c.se]+(c.tm?(c.tm===1?' de día':' de noche'):'')+(c.se===se?' · ahora':'')} · <i class="st">${stars(c.r)}</i></small></div>`}).join('')}</div>`}
+   `<h3 class="sec">Álbum de peces (${FISHL.filter(c=>S.fs.rec[c.id]).length}/${FISHL.length})</h3><div class="tiles">${FISHL.map(c=>{const r=S.fs.rec[c.id];return r?`<div class="tile">${ICS(c.id)}<span>${c.n}</span><small>Récord ${r} cm · <i class="st">${stars(c.r)}</i></small></div>`:`<div class="tile unk"><span class="ics">${ICON[c.id]}</span><span>???</span><small>&nbsp;</small></div>`}).join('')}</div>`}
  return{open,exit,anim,buy,buyBait,addTo,prods,shop,barn,on:()=>on}})();
 
 function plant(i){const c=CM[S.sel];if(!c||!canPlant(c.id)){toast('Elige una semilla abajo');return false}if(S.coins<c.seed){toast(`No tienes monedas para ${c.n.toLowerCase()} (${c.seed})`);return false}
