@@ -212,6 +212,8 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 .pick:disabled,.btn:disabled{opacity:.5}
 .btn.alt{background:#e2d2ad;color:var(--ink);box-shadow:0 3px 0 #b3a582}
 .btn.danger{background:#f3d5cf;color:#a3291d;box-shadow:0 3px 0 #d9a69c;margin-right:auto}
+body[data-night="1"] #stage{background:radial-gradient(circle at 18% 22%,#fff 0 1px,transparent 2px),radial-gradient(circle at 72% 12%,#fff 0 1px,transparent 2px),radial-gradient(circle at 46% 30%,#fffbe0 0 1.5px,transparent 2.5px),radial-gradient(circle at 88% 38%,#fff 0 1px,transparent 2px),radial-gradient(circle at 30% 8%,#fff 0 1px,transparent 2px),radial-gradient(circle at 60% 52%,#fff 0 1px,transparent 2px),radial-gradient(circle at 8% 48%,#fff 0 1px,transparent 2px),radial-gradient(circle at 60% 20%,#f2f6ff 0 12px,transparent 13px),linear-gradient(#0f1a3a,#23345e 65%,#34497a)}
+#dn{display:none;width:18px;height:18px}#dn svg{width:100%;height:100%}body[data-night="1"] #dn{display:inline-flex}
 #fish{position:absolute;inset:0;z-index:1;touch-action:none}
 #fish[hidden]{display:none}
 body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{display:none}
@@ -251,7 +253,7 @@ body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{di
   <header>
     <div class="logo">Cornville</div>
     <div class="pill" title="Monedas"><span id="hc"></span><b id="coins">0</b></div>
-    <div class="pill" id="sep" title="Estación"><span id="sic"></span><b id="sen"></b><small id="sel"></small></div>
+    <div class="pill" id="sep" title="Estación"><span id="sic"></span><b id="sen"></b><small id="sel"></small><span id="dn" title="Es de noche"><svg viewBox="0 0 20 20"><path d="M13 2a8 8 0 1 0 5 13A7 7 0 0 1 13 2z" fill="#f6e7a0"/></svg></span></div>
     <div class="sp"></div>
     <div class="hr">
      <div class="pill" id="lvp" title="Perfil" role="button"><span id="hs"></span><b id="lv">1</b><div class="xpbar"><i id="xpf"></i></div></div>
@@ -322,14 +324,14 @@ const FRUITS=['manzana','pera','naranja','melocoton'];
  ['huevo','Huevo','huevos',2,1200,25,6,6],['chuleta','Chuleta','chuletas',3,3600,100,25,3],['lana','Lana','lana',4,7200,110,30,4],['leche','Leche','leche',4,10800,220,55,3]]
  .forEach(([id,n,pl,r,t,sell,xp,q])=>CM[id]={id,n,pl,se:-1,r,t,sell,xp,q,lv:0,prod:1});
 // expansion lots: each one is a new piece of land added to the island edge (cells x0..x1, z0..z1); sx,sz = sign on the island where it will appear
-// fish from the lake: 3 per season (★ common, ★★, ★★★ rare). Products like eggs or milk (prod), but with a season. lo/hi = size range in cm
+// fish from the lake: 4 per season (★ any time, a ★★ that only bites by day (tm 1) and one only at night (tm 2), ★★★ any time). Products like eggs or milk (prod), but with a season. lo/hi = size range in cm
 const FISH=[
- ['barbo','Barbo','barbos',0,1,22,48,['#b49a5a','#efe2b8','#8a6a30'],'scales'],['trucha','Trucha arcoíris','truchas arcoíris',0,2,30,70,['#8aa88a','#f3e6e0','#e2708a'],'band'],['salmon','Salmón','salmones',0,3,60,110,['#a8b8c4','#f7d0c0','#e86a5a'],'spots'],
- ['carpa','Carpa','carpas',1,1,30,80,['#c9a23a','#f3e0a0','#8a5a20'],'scales'],['siluro','Siluro','siluros',1,2,80,220,['#5a5a4a','#c8c0a8','#2a2a20'],'whisk'],['esturion','Esturión','esturiones',1,3,100,250,['#7a8a9a','#e8ecef','#f6c64a'],'ridge'],
- ['tenca','Tenca','tencas',2,1,20,50,['#5f7a3a','#c8b860','#3f5a2a'],'scales'],['anguila','Anguila','anguilas',2,2,50,120,['#6a5a3a','#d8c890','#4a3a20'],'eel'],['lucio','Lucio','lucios',2,3,60,130,['#6a8a4a','#e8e8c0','#d6d84a'],'spots'],
- ['perca','Perca','percas',3,1,15,40,['#a8b84a','#f0f0d0','#3f5a2a'],'stripes'],['lota','Lota','lotas',3,2,30,70,['#7a6a4a','#d8ccb0','#4a3a2a'],'spots'],['truchah','Trucha de hielo','truchas de hielo',3,3,40,90,['#8cc6e6','#ffffff','#3a6ab8'],'spots']];
+ ['barbo','Barbo','barbos',0,1,22,48,['#b49a5a','#efe2b8','#8a6a30'],'scales',0],['trucha','Trucha arcoíris','truchas arcoíris',0,2,30,70,['#8aa88a','#f3e6e0','#e2708a'],'band',1],['lamprea','Lamprea','lampreas',0,2,40,90,['#4a4a5a','#a8a8b8','#2a2a38'],'eel',2],['salmon','Salmón','salmones',0,3,60,110,['#a8b8c4','#f7d0c0','#e86a5a'],'spots',0],
+ ['carpa','Carpa','carpas',1,1,30,80,['#c9a23a','#f3e0a0','#8a5a20'],'scales',0],['bass','Black bass','black bass',1,2,25,60,['#6a8a3a','#e0e8b0','#2f4a1a'],'band',1],['siluro','Siluro','siluros',1,2,80,220,['#5a5a4a','#c8c0a8','#2a2a20'],'whisk',2],['esturion','Esturión','esturiones',1,3,100,250,['#7a8a9a','#e8ecef','#f6c64a'],'ridge',0],
+ ['tenca','Tenca','tencas',2,1,20,50,['#5f7a3a','#c8b860','#3f5a2a'],'scales',0],['pezsol','Pez sol','peces sol',2,2,10,25,['#e8a03a','#f7e08a','#3a7ab8'],'spots',1],['anguila','Anguila','anguilas',2,2,50,120,['#6a5a3a','#d8c890','#4a3a20'],'eel',2],['lucio','Lucio','lucios',2,3,60,130,['#6a8a4a','#e8e8c0','#d6d84a'],'spots',0],
+ ['perca','Perca','percas',3,1,15,40,['#a8b84a','#f0f0d0','#3f5a2a'],'stripes',0],['coregono','Corégono','corégonos',3,2,30,60,['#c0ccd6','#f4f8fa','#7a8a9a'],'scales',1],['lota','Lota','lotas',3,2,30,70,['#7a6a4a','#d8ccb0','#4a3a2a'],'spots',2],['truchah','Trucha de hielo','truchas de hielo',3,3,40,90,['#8cc6e6','#ffffff','#3a6ab8'],'spots',0]];
 const FR=[null,{sell:15,xp:4,t:150,q:3},{sell:45,xp:12,t:600,q:2},{sell:150,xp:35,t:2400,q:1}];
-FISH.forEach(([id,n,pl,se,r,lo,hi,c,p])=>CM[id]=Object.assign({id,n,pl,se,r,lo,hi,c,p,lv:0,prod:1,fish:1},FR[r]));
+FISH.forEach(([id,n,pl,se,r,lo,hi,c,p,tm])=>CM[id]=Object.assign({id,n,pl,se,r,lo,hi,c,p,tm,lv:0,prod:1,fish:1},FR[r]));
 const FISHL=FISH.map(f=>CM[f[0]]);
 const EXL=[
  {id:'h1',k:'orch',n:'Huerto',lv:10,cost:600,x0:-15,x1:-7,z0:12,z1:19,sx:-9.6,sz:11.2,fill:[[-15,11]]},
@@ -345,6 +347,8 @@ EXL.forEach(L=>{L.x=(L.x0+L.x1+1)/2;L.z=(L.z0+L.z1+1)/2;L.w=L.x1-L.x0+1;L.d=L.z1
 const WEEK=7*864e5,EPOCH=Date.UTC(2026,11,14,6);
 const weekIdx=()=>Math.floor((Date.now()-EPOCH)/WEEK);
 const season=()=>(((weekIdx()+3)%4)+4)%4;
+// day/night (Alberto): day from 08:00 to 20:00 on the player's own clock
+const isNight=()=>{const h=new Date(Date.now()).getHours();return h<8||h>=20};
 const weekLeft=()=>EPOCH+(weekIdx()+1)*WEEK-Date.now();
 const own=id=>!!CM[id]&&S.own.includes(id);
 const inSeason=id=>CM[id]&&CM[id].se===season();
@@ -504,7 +508,7 @@ stage.prepend(renderer.domElement);$('#load').remove();
 const scene=new T.Scene();
 const cam=new T.OrthographicCamera(-10,10,10,-10,1,300);
 cam.position.set(50,42,50);cam.lookAt(0,0,0);cam.updateMatrixWorld();
-scene.add(new T.HemisphereLight(0xffffff,0x8a6a4a,.62));
+const hemi=new T.HemisphereLight(0xffffff,0x8a6a4a,.62);scene.add(hemi);
 const sun=new T.DirectionalLight(0xfff3dd,.78);sun.position.set(14,30,22);sun.castShadow=true;
 const small=Math.min(innerWidth,innerHeight)<500;sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);
 Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;
@@ -736,7 +740,7 @@ Ex=(()=>{const RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
   for(let k=0;k<CM[L.p].q;k++){const m=animal(L.p),[x,z]=pickPt();m.g.position.set(x,0,z);m.g.rotation.y=k*1.7;RT[L.id].add(m.g);a.push({m,x,z,tx:x,tz:z,pause:1+Math.random()*3,pickPt,sp:L.p==='huevo'?.4:.28})}}
  function anim(t,dt){dt=Math.min(dt,.1);
   for(const id in rise){const r=RT[id];if(!r){delete rise[id];continue}const k=Math.min(1,(performance.now()-rise[id])/1400),e=1-Math.pow(1-k,3);r.position.y=-2.6*(1-e);if(k>=1)delete rise[id]}
-  for(const id in AN)AN[id].forEach((a,k)=>{const g=a.m.g;
+  const nt=DayNight.on();for(const id in AN)AN[id].forEach((a,k)=>{const g=a.m.g;if(nt){g.scale.y=1.3*.72;g.position.y=0;a.m.h.rotation.x=.45;return}if(g.scale.y!==1.3)g.scale.y=1.3;
   if(a.pause>0){a.pause-=dt;a.m.h.rotation.x=a.m.s===.4?Math.max(0,Math.sin(t*6+k))*.7:Math.sin(t*1.3+k)*.12;if(a.pause<=0)[a.tx,a.tz]=a.pickPt();return}
   const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz);if(d<.05){a.pause=1.5+Math.random()*4;g.position.y=0;return}
   const s=Math.min(d,a.sp*dt);a.x+=dx/d*s;a.z+=dz/d*s;g.position.set(a.x,Math.abs(Math.sin(t*10))*.03,a.z);
@@ -801,11 +805,11 @@ const Fish=(()=>{
  function place3d(){const s=spot(),[a,b,c]=s.b,[x,y,zz]=s.tip;rod.position.set((a+x)/2,(b+y)/2,(c+zz)/2);rod.lookAt(x,y,zz);rodM.scale.z=Math.hypot(x-a,y-b,zz-c)}
  const splash=(x,zz)=>{ring.position.set(x,-.2,zz);ringT=0};
  const R=()=>RODS[Math.max(1,S.fs.rod)];
- const seaFish=()=>FISHL.filter(c=>c.se===season());
+ const seaFish=()=>FISHL.filter(c=>c.se===season()),nowOk=c=>!c.tm||c.tm===(DayNight.on()?2:1),nowFish=()=>seaFish().filter(nowOk);
  function buyBait(n,btn){const c=n*BAITP;if(!S.fs.rod||S.coins<c)return;S.coins-=c;S.fs.bait+=n;if(btn){const[x,y]=ctr(btn);float(x,y,`+${n} ${BAITI}`)}snd(700,.05,'triangle');hud();rSheet();save();rp()}
  function rp(){if(!on)return;const r=R();let h=`<div class="fhd"><span>${r.n}</span><span class="fbait" title="Cebos">${BAITI}×${S.fs.bait}</span></div>`;
   if(st==='idle')h+=`<p>${S.fs.bait?'Lanza el anzuelo y espera a que el corcho se hunda del todo.':`No te queda cebo. Cómpralo aquí o en la Tienda (${BAITP} monedas cada uno).`}</p><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar</button>`+
-   `<button class="sell" data-fa="bait" data-n="5"${S.coins<5*BAITP?' disabled':''}>5 ${BAITI} ${COIN}${5*BAITP}</button><p class="small" style="font-weight:700">Esta ${['primavera','verano','otoño','invierno'][season()]}: ${seaFish().map(c=>c.n.toLowerCase()).join(', ')}.</p>`;
+   `<button class="sell" data-fa="bait" data-n="5"${S.coins<5*BAITP?' disabled':''}>5 ${BAITI} ${COIN}${5*BAITP}</button><p class="small" style="font-weight:700">${DayNight.on()?'Esta noche':'Ahora, de día,'} pican: ${nowFish().map(c=>c.n.toLowerCase()).join(', ')}.</p>`;
   else if(st==='wait'||st==='bite')h+=`<p class="fbig${st==='bite'?' fgo':''}">${st==='bite'?'¡Ha picado! ¡Toca ya!':'Espera… Toca cuando el corcho se hunda del todo.'}</p><button class="btn${st==='bite'?' fgo':''}" data-fa="pull">¡Tirar!</button>`;
   else if(st==='reel')h+=`<div class="fmeter"><div class="fbar"><i class="fz"></i><span class="ff">${FSIL}</span></div><div class="fprog"><i></i></div></div><p>Mantén pulsado para subir la zona verde y que el pez no se salga.</p>`;
   else h+=res;
@@ -820,7 +824,7 @@ const Fish=(()=>{
  function exit(){if(!on)return;if(st==='wait'){S.fs.bait++;save()}on=false;st='idle';hold=false;box.hidden=true;document.body.classList.remove('fishing');fl.visible=line.visible=false;if(saved)camTo(saved);snd(420,.04)}
  function cast(){if(st!=='idle'&&st!=='res')return;if(S.fs.bait<1){st='idle';rp();return}S.fs.bait--;save();st='wait';t0=gt;const w=2600+Math.random()*4800;biteAt=t0+w;
   nib=[];const k=Math.floor(Math.random()*3);for(let i=0;i<k;i++)nib.push({at:t0+900+Math.random()*(w-1500),s:0});snd(260,.12,'triangle');rp()}
- function pickFish(){const o=R().o,x=Math.random(),r=x<o[0]?1:x<o[0]+o[1]?2:3;return seaFish().find(c=>c.r===r)}
+ function pickFish(){const o=R().o,x=Math.random(),r=x<o[0]?1:x<o[0]+o[1]?2:3;return nowFish().find(c=>c.r===r)}
  function bite(){st='bite';cur=pickFish();biteEnd=gt+(cur.r===3?800:1000);const s=spot();splash(s.f[0],s.f[2]);snd(880,.06,'square');try{navigator.vibrate&&navigator.vibrate(90)}catch(_){}rp()}
  function reel(){st='reel';z=.3;zv=0;f=.5;ft=.5;ftT=.4;prog=.3;hold=true;snd(620,.05,'triangle');rp()}
  function done(html){st='res';res=html;hold=false;fl.visible=line.visible=false;rp()}
@@ -856,7 +860,7 @@ const Fish=(()=>{
  document.addEventListener('keyup',e=>{if(e.code==='Space')hold=false});
  $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-rod]');if(b&&!b.disabled){e.stopPropagation();audioInit();buy(+b.dataset.rod,!!b.dataset.go2)}});
  // orders: sometimes a ★ or ★★ fish of this season, once you own a rod. Special orders: fish you have already caught this season
- function addTo(items,prob){if(!S.fs.rod||Math.random()>prob)return;const L=seaFish().filter(c=>c.r<=2&&!items.some(i=>i[0]===c.id));if(!L.length)return;const c=L[Math.random()<.7?0:L.length-1];items.push([c.id,1+Math.floor(Math.random()*c.q)])}
+ function addTo(items,prob){if(!S.fs.rod||Math.random()>prob)return;const L=seaFish().filter(c=>c.r<=2&&!items.some(i=>i[0]===c.id));if(!L.length)return;const c=Math.random()<.6?L[0]:L[1+Math.floor(Math.random()*(L.length-1))]||L[0];items.push([c.id,1+Math.floor(Math.random()*c.q)])}
  const prods=()=>S.fs.rod?seaFish().filter(c=>S.fs.rec[c.id]):[];
  function shop(){const k=S.fs.rod+1,r=RODS[k];return `<h3 class="sec">Pesca</h3><p class="note">Toca el lago para pescar. Cada lanzamiento gasta un cebo (${BAITP} monedas cada uno). Cada estación nadan peces distintos.</p>`+
   (r?`<div class="row${S.lv<r.lv?' lkr':''}">${RODI}<b>${r.n}<small>${S.lv<r.lv?'Se desbloquea en el nivel '+r.lv:k===1?'Para pescar en el lago · trae '+GIFT+' cebos':'Zona verde más grande y más peces raros'}</small></b>${S.lv>=r.lv?`<button class="sell" data-rod="${k}"${S.coins<r.cost?' disabled':''}>Comprar ${COIN}${r.cost}</button>`:''}</div>`
@@ -864,7 +868,7 @@ const Fish=(()=>{
   (S.fs.rod?`<div class="shop">`+BAITK.map(n=>`<div class="row">${BAITI}<b>${n} ${n>1?'cebos':'cebo'}<small>${n===1?'Tienes '+S.fs.bait:'&nbsp;'}</small></b><button class="sell" data-bait="${n}"${S.coins<n*BAITP?' disabled':''}>Comprar ${COIN}${n*BAITP}</button></div>`).join('')+'</div>':'')}
  function barn(){if(!S.fs.rod)return '';const se=season(),inv=FISHL.filter(c=>(S.inv[c.id]||0)>0);
   return (inv.length?`<h3 class="sec">Peces</h3><div class="tiles">${inv.map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${S.inv[c.id]}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`).join('')}</div>`:'')+
-   `<h3 class="sec">Álbum de peces (${FISHL.filter(c=>S.fs.rec[c.id]).length}/${FISHL.length})</h3><div class="tiles">${FISHL.map(c=>{const r=S.fs.rec[c.id];return `<div class="tile${r?'':' unk'}">${ICS(c.id)}<span>${r?c.n:'???'}</span><small>${r?'Récord '+r+' cm':SEAS[c.se]+(c.se===se?' · ahora':'')} · <i class="st">${stars(c.r)}</i></small></div>`}).join('')}</div>`}
+   `<h3 class="sec">Álbum de peces (${FISHL.filter(c=>S.fs.rec[c.id]).length}/${FISHL.length})</h3><div class="tiles">${FISHL.map(c=>{const r=S.fs.rec[c.id];return `<div class="tile${r?'':' unk'}">${ICS(c.id)}<span>${r?c.n:'???'}</span><small>${r?'Récord '+r+' cm':SEAS[c.se]+(c.tm?(c.tm===1?' de día':' de noche'):'')+(c.se===se?' · ahora':'')} · <i class="st">${stars(c.r)}</i></small></div>`}).join('')}</div>`}
  return{open,exit,anim,buy,buyBait,addTo,prods,shop,barn,on:()=>on}})();
 
 function plant(i){const c=CM[S.sel];if(!c||!canPlant(c.id)){toast('Elige una semilla abajo');return false}if(S.coins<c.seed){toast(`No tienes monedas para ${c.n.toLowerCase()} (${c.seed})`);return false}
@@ -1132,7 +1136,7 @@ const sndIc=()=>{$('#bSnd').innerHTML='<svg viewBox="0 0 24 24" fill="none" stro
 $('#bSnd').onclick=()=>{audioInit();openSheet('set')};
 if(S.snd===false){SET.sfx=0;SET.mus=0;S.snd=true;SET.save()}
 $('#bFs').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>toast('La pantalla completa no está disponible aquí'))}}catch(_){toast('La pantalla completa no está disponible aquí')}};
-function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la tienda del mercado. Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Desde el nivel 8 puedes comprar una caña en la Tienda y pescar en el <b>lago</b>: lanza, toca cuando el corcho se hunda y mantén pulsado para dejar al pez en la zona verde. Cada lanzamiento gasta un cebo (20 monedas) y cada estación hay peces distintos.</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario.</li><li>Toca el <b>mercado</b> para entregar los pedidos de los vecinos, comprar cultivos de temporada o comprar abono y mejoras.</li><li>Empiezas con 6 parcelas y 2 clientes. En la tienda del mercado puedes comprar más parcelas (hasta 15) y ampliar el puesto (hasta 5 clientes).</li><li>Cada semana real es una estación: primavera, verano, otoño e invierno. Cambia los lunes a las 06:00 UTC. El icono de cada cultivo te dice su estación.</li><li>Hay 32 cultivos de 1 a 4 estrellas. Empiezas eligiendo uno entre dos y en cada nivel par eliges otro: primero de ★ y después más raros, hasta tener 16. Los ★ se siembran todo el año; los demás, solo en su estación. Cuanto más raro, más tarda (hasta 4 horas) y más vale.</li><li>Desde el nivel 10 puedes comprar ampliaciones de la granja en la Tienda: dos huertos con la fruta que elijas (manzana, pera, naranja o melocotón) en los niveles 10 y 20, y gallinas (nivel 15), cerdos (20), ovejas (25) y vacas (30). Cada ampliación añade un terreno nuevo al borde de la granja. Los frutales dan fruta solos. Los animales dan huevos, chuletas, lana y leche, pero antes hay que darles de comer 5 unidades de un cultivo ★ o ★★ (toca el corral). Toca la zona cuando esté lista para recogerlo. Los vecinos también te los pedirán.</li><li>El mercado tiene cada semana una cantidad limitada de los cultivos de temporada. No compra cosechas: lo que recoges es para los pedidos.</li><li>El pedido especial solo pide cultivos que puedes sembrar y paga más. Tras entregarlo llega otro a los 10 minutos, o al momento por 25 monedas. Los vecinos normales tardan 5 minutos en llegar.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
+function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la tienda del mercado. Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Desde el nivel 8 puedes comprar una caña en la Tienda y pescar en el <b>lago</b>: lanza, toca cuando el corcho se hunda y mantén pulsado para dejar al pez en la zona verde. Cada lanzamiento gasta un cebo (20 monedas). Cada estación hay peces distintos, y algunos solo pican de día o de noche (la noche va de 20:00 a 8:00 en tu hora).</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario.</li><li>Toca el <b>mercado</b> para entregar los pedidos de los vecinos, comprar cultivos de temporada o comprar abono y mejoras.</li><li>Empiezas con 6 parcelas y 2 clientes. En la tienda del mercado puedes comprar más parcelas (hasta 15) y ampliar el puesto (hasta 5 clientes).</li><li>Cada semana real es una estación: primavera, verano, otoño e invierno. Cambia los lunes a las 06:00 UTC. El icono de cada cultivo te dice su estación.</li><li>Hay 32 cultivos de 1 a 4 estrellas. Empiezas eligiendo uno entre dos y en cada nivel par eliges otro: primero de ★ y después más raros, hasta tener 16. Los ★ se siembran todo el año; los demás, solo en su estación. Cuanto más raro, más tarda (hasta 4 horas) y más vale.</li><li>Desde el nivel 10 puedes comprar ampliaciones de la granja en la Tienda: dos huertos con la fruta que elijas (manzana, pera, naranja o melocotón) en los niveles 10 y 20, y gallinas (nivel 15), cerdos (20), ovejas (25) y vacas (30). Cada ampliación añade un terreno nuevo al borde de la granja. Los frutales dan fruta solos. Los animales dan huevos, chuletas, lana y leche, pero antes hay que darles de comer 5 unidades de un cultivo ★ o ★★ (toca el corral). Toca la zona cuando esté lista para recogerlo. Los vecinos también te los pedirán.</li><li>El mercado tiene cada semana una cantidad limitada de los cultivos de temporada. No compra cosechas: lo que recoges es para los pedidos.</li><li>El pedido especial solo pide cultivos que puedes sembrar y paga más. Tras entregarlo llega otro a los 10 minutos, o al momento por 25 monedas. Los vecinos normales tardan 5 minutos en llegar.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
  let armed=false;$('#mReset').onclick=e=>{if(!armed){armed=true;e.target.textContent='¿Seguro? Toca otra vez';return}S=fresh();S.tut=1;save();location.reload()}}
 $('#bHelp').onclick=help;
 $('#bInv').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>';$('#bInv').onclick=()=>{audioInit();openSheet('barn')};
@@ -1185,13 +1189,19 @@ const Walk=(()=>{const mats={},M=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial(
  const pose=(w,x,z,dx,dz,t,moving)=>{const g=w.m.g;g.position.set(x,0,z);const ry=Math.atan2(dx,dz);let df=ry-g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));g.rotation.y+=df*.2;
   const sw=moving?Math.sin(t*9)*.6:0;w.m.legs.forEach((l,i)=>l.rotation.x=(i%2?sw:-sw)*(i>1?-1:1));w.m.arms.forEach((a,i)=>a.rotation.x=i?-sw*.7:sw*.7);
   g.position.y=moving?Math.abs(Math.sin(t*9))*w.m.bob:0;if(w.m.tail)w.m.tail.rotation.y=Math.sin(t*(moving?10:3))*.5};
- return{tick(t,dt){dt=Math.min(dt,.1);W.forEach(w=>{if(w.follow!==undefined){const L=W[w.follow],p=at(L,L.mode==='loop'?L.d-w.lag:L.d-w.lag*L.dir);const q=at(L,L.mode==='loop'?L.d-w.lag-.05:L.d-(w.lag+.05)*L.dir);pose(w,p[0],p[1],p[0]-q[0]||p[2],p[1]-q[1]||p[3],t,L.pause<=0);return}
+ return{tick(t,dt){dt=Math.min(dt,.1);const nt=DayNight.on();W.forEach(w=>{const g=w.m.g;if(w.m.arms.length)g.visible=!nt;if(nt){if(!w.m.arms.length){g.scale.y=.75;g.position.y=0;w.m.legs.forEach(l=>l.rotation.x=0);if(w.m.tail)w.m.tail.rotation.y=.6}return}g.scale.y=1;if(w.follow!==undefined){const L=W[w.follow],p=at(L,L.mode==='loop'?L.d-w.lag:L.d-w.lag*L.dir);const q=at(L,L.mode==='loop'?L.d-w.lag-.05:L.d-(w.lag+.05)*L.dir);pose(w,p[0],p[1],p[0]-q[0]||p[2],p[1]-q[1]||p[3],t,L.pause<=0);return}
    let moving=true;if(w.pause>0){w.pause-=dt;moving=false}else{w.d+=w.sp*dt*w.dir;if(w.mode==='pp'&&(w.d>=w.len||w.d<=0)){w.d=Math.max(0,Math.min(w.len,w.d));w.dir*=-1;w.pause=w.wait||1}}
    const p=at(w,w.d);pose(w,p[0],p[1],p[2]*w.dir,p[3]*w.dir,t,moving)})}}})();
+// ---------- day / night: moonlight, dark sky with stars, villagers at home, animals asleep ----------
+const DayNight=(()=>{let k=isNight()?1:0,want=k,last=-1;const cD=new T.Color(0xfff3dd),cN=new T.Color(0x9fb4ff),hD=new T.Color(0xffffff),hN=new T.Color(0x8fa2e0);
+ function tick(dt){want=isNight()?1:0;if(k!==want)k=want>k?Math.min(want,k+dt/2.5):Math.max(want,k-dt/2.5);if(k===last)return;last=k;
+  sun.intensity=.78-.5*k;sun.color.copy(cD).lerp(cN,k);hemi.intensity=.62-.3*k;hemi.color.copy(hD).lerp(hN,k);
+  const n=k>.5;if(document.body.dataset.night!==(n?'1':'0')){document.body.dataset.night=n?'1':'0';if(typeof hud==='function')hud()}}
+ return{tick,on:()=>k>.5}})();
 let lastT0=0;
-function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();Walk.tick(t,t-lastT0);Ex.anim(t,t-lastT0);Fish.anim(t,t-lastT0);lastT0=t;
+function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();DayNight.tick(Math.min(.1,t-lastT0));Walk.tick(t,t-lastT0);Ex.anim(t,t-lastT0);Fish.anim(t,t-lastT0);lastT0=t;
  cropM.forEach((m,i)=>{if(m&&m.userData.ready){const s=Math.max(0,Math.sin(t*4+i));m.position.y=s*.08;m.scale.set(1,1+s*.05,1)}});
- if(vilMesh)vilMesh.position.y=Math.abs(Math.sin(t*3))*.05;
+ if(vilMesh)vilMesh.position.y=DayNight.on()?0:Math.abs(Math.sin(t*3))*.05;
  renderer.render(scene,cam)}
 const CAP=window.Capacitor;if(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()){$('#bFs').style.display='none';try{CAP.Plugins.StatusBar.hide().catch(()=>{})}catch(_){}}
 sndIc();rSeeds();uPlots();Ex.update();rPanel();hud();fit();frame();
