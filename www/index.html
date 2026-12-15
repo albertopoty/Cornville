@@ -486,6 +486,8 @@ function noRoom(n){if(room()>=n)return false;toast(room()>0?`Solo caben ${room()
 function save(){if(window.__noSave)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function grow(dt){S.plots.forEach(P=>{if(P.c){const c=CM[P.c];P.p=Math.min(c.t,P.p+dt*(P.w?2:1))}})}
 grow(Math.max(0,Math.min((Date.now()-(S.t||Date.now()))/1000,86400*3)));
+// short numbers (Alberto): 2k, 30,2k, 2,1M
+const num=v=>{v=Math.floor(v||0);const a=Math.abs(v);if(a<1000)return String(v);const[d,u]=a<1e6?[1e3,'k']:a<1e9?[1e6,'M']:[1e9,'B'];const x=v/d;return (Math.abs(x)<100?(Math.floor(x*10)/10):Math.floor(x)).toString().replace('.',',')+u};
 const fmt=s=>{s=Math.ceil(s);if(s>=3600){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+'h'+(m?' '+m+'m':'')}return s<60?s+'s':Math.floor(s/60)+'m'+(s%60&&s<600?' '+(s%60)+'s':'')};
 const nextLock=()=>{const i=ORDER.find(j=>!S.plots[j].u);return i===undefined?-1:i};
 
@@ -898,7 +900,7 @@ const Fish=(()=>{
    :`<div class="row">${RODI}<b>${RODS[3].n}<small>Tienes la mejor caña</small></b><em>Completo</em></div>`)+
   (S.fs.rod?`<div class="shop">`+BAITK.map(n=>`<div class="row">${BAITI}<b>${n} ${n>1?'cebos':'cebo'}<small>${n===1?'Tienes '+S.fs.bait:'&nbsp;'}</small></b><button class="sell" data-bait="${n}"${S.coins<n*BAITP?' disabled':''}>Comprar ${COIN}${n*BAITP}</button></div>`).join('')+'</div>':'')}
  function barn(){if(!S.fs.rod)return '';const se=season(),inv=FISHL.filter(c=>(S.inv[c.id]||0)>0);
-  return (inv.length?`<h3 class="sec">Peces</h3><div class="tiles">${inv.map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${S.inv[c.id]}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`).join('')}</div>`:'')+
+  return (inv.length?`<h3 class="sec">Peces</h3><div class="tiles">${inv.map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${num(S.inv[c.id])}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`).join('')}</div>`:'')+
    `<h3 class="sec">Álbum de peces (${FISHL.filter(c=>S.fs.rec[c.id]).length}/${FISHL.length})</h3><div class="tiles">${FISHL.map(c=>{const r=S.fs.rec[c.id];return r?`<div class="tile">${ICS(c.id)}<span>${c.n}</span><small>Récord ${r} cm · <i class="st">${stars(c.r)}</i></small></div>`:`<div class="tile unk"><span class="ics">${ICON[c.id]}</span><span>???</span><small>&nbsp;</small></div>`}).join('')}</div>`}
  return{open,exit,anim,buy,buyBait,addTo,prods,shop,barn,on:()=>on}})();
 
@@ -1071,7 +1073,7 @@ const P2P={list:[],mine:[],loaded:0,busy:false,act:false,err:'',sel:null,q:1,p:0
   if(this.mine.length<MAXOFF){const inv=invAll();h+='<h3 class="sec">Vender cosechas o productos</h3>';
    if(!inv.length)h+='<p class="note">Cosecha algo para poder ofertarlo.</p>';
    else{if(this.sel&&!(S.inv[this.sel]>0))this.sel=null;if(this.sel)this.q=Math.min(this.q,S.inv[this.sel]);
-    h+='<div class="chips">'+inv.map(c=>`<button class="chip${this.sel===c.id?' on':''}" data-ps="${c.id}">${ICS(c.id)}×${S.inv[c.id]}</button>`).join('')+'</div>';
+    h+='<div class="chips">'+inv.map(c=>`<button class="chip${this.sel===c.id?' on':''}" data-ps="${c.id}">${ICS(c.id)}×${num(S.inv[c.id])}</button>`).join('')+'</div>';
     if(this.sel){const c=CM[this.sel];h+=`<div class="row r${c.r}">${ICS(c.id)}<b>${c.n}<small>${this.q} en el mercado valen ${COIN}${this.base()}</small></b><div class="p2pf"><div class="stpr"><label>Cantidad</label><button data-pq="-1" aria-label="Menos">−</button><span>${this.q}</span><button data-pq="1" aria-label="Más">+</button></div><div class="stpr"><label>Precio</label><button data-pp="-1" aria-label="Bajar precio">−</button><span>${COIN}${this.p}</span><button data-pp="1" aria-label="Subir precio">+</button></div></div></div><div class="p2pact"><button class="sell buy" data-pub="1"${this.act?' disabled':''}>Poner a la venta por ${COIN}${this.p}</button></div>`}
     else h+='<p class="note">Elige qué cosecha quieres vender.</p>'}}
   return h}};
@@ -1117,11 +1119,11 @@ function shopHTML(){const no=nOpen(),pc=plotCost(),ns=S.slots+1;
  `<div class="row">${STALLI}<b>Puesto del mercado<small>Atiende a ${S.slots} de ${MAXSLOT} clientes</small></b>${S.slots<MAXSLOT?`<button class="sell" data-up="slot"${S.coins<slotCost(ns)?' disabled':''}>Ampliar ${COIN}${slotCost(ns)}</button>`:'<em>Completo</em>'}</div>`+capRow()+Ex.shop()+Fish.shop()+
  `<h3 class="sec">Abono</h3><p class="note">Hace que un cultivo crezca el doble de rápido. Toca una planta que esté creciendo para echárselo. Tienes ${S.fert} ${S.fert===1?'saco':'sacos'}.</p><div class="shop">`+FP.map(([n,c])=>`<div class="row">${FERT.replace('<svg','<svg class="p"')}<b>${n} ${n>1?'sacos':'saco'}</b><button class="sell" data-buy="${n}"${S.coins<c?' disabled':''}>Comprar ${COIN}${c}</button></div>`).join('')+'</div>'+sellHTML()}
 function barnHTML(){let tot=0,val=0;const PR=Object.values(CM).filter(c=>c.prod&&(S.inv[c.id]||0)>0);[...C,...PR].forEach(c=>{const q=S.inv[c.id]||0;tot+=q;val+=q*c.sell});const opened=nOpen();
- const tile=c=>`<div class="tile r${c.r}${own(c.id)?' mine':''}">${ICS(c.id)}<b>×${S.inv[c.id]}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`;
+ const tile=c=>`<div class="tile r${c.r}${own(c.id)?' mine':''}">${ICS(c.id)}<b>×${num(S.inv[c.id])}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`;
  const HV=invList().sort((a,b)=>a.r-b.r||a.n.localeCompare(b.n,'es'));
- return capBar()+`<h3 class="sec">Cosechas</h3>`+(HV.length?`<div class="tiles">${HV.map(tile).join('')}</div>`:'')+(PR.some(c=>!c.fish)?`<h3 class="sec">Huerto y animales</h3><div class="tiles">${PR.filter(c=>!c.fish).map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${S.inv[c.id]}</b><span>${c.n}</span><small>&nbsp;</small></div>`).join('')}</div>`:'')+`
- ${Fish.barn()}<p class="note">${tot?`Tienes ${tot} ${tot===1?'producto':'productos'}, valorados en ${val} monedas. Entrégalos en los pedidos del mercado.`:'Aún no tienes cosechas. Siembra en el campo y aquí verás lo que guardas.'}</p>
- <h3 class="sec">Objetos</h3><div class="tiles"><div class="tile${S.fert?'':' zero'}">${FERT.replace('<svg','<svg class="p"')}<b>×${S.fert}</b><span>Abono</span><small>Crece el doble</small></div>${S.fs.rod?`<div class="tile${S.fs.bait?'':' zero'}">${BAITI}<b>×${S.fs.bait}</b><span>Cebo</span><small>Para pescar</small></div>`:''}<div class="tile">${COIN.replace('<svg','<svg class="p"')}<b>${S.coins}</b><span>Monedas</span><small>&nbsp;</small></div></div>
+ return capBar()+`<h3 class="sec">Cosechas</h3>`+(HV.length?`<div class="tiles">${HV.map(tile).join('')}</div>`:'')+(PR.some(c=>!c.fish)?`<h3 class="sec">Huerto y animales</h3><div class="tiles">${PR.filter(c=>!c.fish).map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${num(S.inv[c.id])}</b><span>${c.n}</span><small>&nbsp;</small></div>`).join('')}</div>`:'')+`
+ ${Fish.barn()}<p class="note">${tot?`Tienes ${tot} ${tot===1?'producto':'productos'}, valorados en ${num(val)} monedas. Entrégalos en los pedidos del mercado.`:'Aún no tienes cosechas. Siembra en el campo y aquí verás lo que guardas.'}</p>
+ <h3 class="sec">Objetos</h3><div class="tiles"><div class="tile${S.fert?'':' zero'}">${FERT.replace('<svg','<svg class="p"')}<b>×${num(S.fert)}</b><span>Abono</span><small>Crece el doble</small></div>${S.fs.rod?`<div class="tile${S.fs.bait?'':' zero'}">${BAITI}<b>×${num(S.fs.bait)}</b><span>Cebo</span><small>Para pescar</small></div>`:''}<div class="tile">${COIN.replace('<svg','<svg class="p"')}<b>${num(S.coins)}</b><span>Monedas</span><small>&nbsp;</small></div></div>
  <h3 class="sec">Tu granja</h3><div class="stats"><div><b>${S.lv}</b>nivel (${S.xp}/${need(S.lv)} exp.)</div><div><b>${S.done}</b>pedidos entregados</div><div><b>${opened}/${N}</b>parcelas</div><div><b>${S.slots}/${MAXSLOT}</b>clientes en el mercado</div></div>
  <div class="btns" style="justify-content:flex-start;margin-top:4px"><button class="lnk" data-go="p2p">Ir al mercado</button><button class="lnk alt" data-go="shop">Ir a la tienda</button></div>`}
 let sheet=null,sTab='ord',sheetAt=0;
@@ -1170,7 +1172,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
  });
 
 // ---------- hud, help ----------
-function hud(){const se=season();$('#sic').innerHTML=SICON[se];$('#sen').textContent=SEAS[se];$('#sel').textContent=fmtD(weekLeft());$('#sep').title=`${SEAS[se]}: cambia de estación en ${fmtD(weekLeft())}`;$('#coins').textContent=S.coins;$('#lv').textContent=S.lv;$('#xpf').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('#lvp').title=`Nivel ${S.lv}: ${S.xp}/${need(S.lv)} de experiencia`;document.querySelectorAll('#seeds .seed[data-id]').forEach(b=>b.classList.toggle('poor',S.coins<CM[b.dataset.id].seed))}
+function hud(){const se=season();$('#sic').innerHTML=SICON[se];$('#sen').textContent=SEAS[se];$('#sel').textContent=fmtD(weekLeft());$('#sep').title=`${SEAS[se]}: cambia de estación en ${fmtD(weekLeft())}`;$('#coins').textContent=num(S.coins);$('#lv').textContent=S.lv;$('#xpf').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('#lvp').title=`Nivel ${S.lv}: ${S.xp}/${need(S.lv)} de experiencia`;document.querySelectorAll('#seeds .seed[data-id]').forEach(b=>b.classList.toggle('poor',S.coins<CM[b.dataset.id].seed))}
 $('#hc').innerHTML=COIN;Profile.load();hudAv();Cloud.init();setInterval(()=>{Cloud.upload(false);P2P.claim()},60e3);setInterval(()=>{if(sheet==='mkt'&&sTab==='p2p'&&!document.hidden)P2P.refresh()},20e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.upload(false)});$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
 $('#sheet').addEventListener('change',e=>{if(e.target.id==='pPhoto')setPhoto(e.target.files[0]);if(e.target.id==='pName'){const v=e.target.value.trim().slice(0,18);if(v){Profile.d.name=v;Profile.save();Cloud.pushProfile().catch(()=>{});hudAv();toast('Nombre guardado')}else e.target.value=Profile.d.name}});
 $('#sheet').addEventListener('keydown',e=>{if(e.target.id==='pName'&&e.key==='Enter')e.target.blur()});
