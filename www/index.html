@@ -929,7 +929,7 @@ function act(i){const P=S.plots[i];if(!P.u)return false;const c=P.c&&CM[P.c];
 
 // ---------- seeds ----------
 function rSeeds(){marks.classList.toggle('hasf',S.fert>0);const pl=plantable();if(S.sel&&!pl.some(c=>c.id===S.sel))S.sel=pl.length?pl[0].id:null;const nx=nextPickLv();
- $('#seeds').innerHTML=`<button class="seed fert${S.fert?'':' none'}" id="bFert"><span class="ic">${FERT}</span><span class="nm">Abono</span><span class="pr">×${S.fert}</span></button>`+pl.map(c=>`<button class="seed r${c.r}${S.sel===c.id?' on':''}${S.coins<c.seed?' poor':''}" data-id="${c.id}"><span class="ic">${ICS(c.id)}</span><span class="nm">${c.n} <i>${stars(c.r)}</i></span><span class="pr">${COIN+c.seed+' · '+fmt(c.t)}</span></button>`).join('')+(nx?`<button class="seed lk" data-next="${nx}"><span class="ic">${STAR}</span><span class="nm">Nivel ${nx}</span><span class="pr">Cultivo nuevo</span></button>`:'')}
+ $('#seeds').innerHTML=pl.map(c=>`<button class="seed r${c.r}${S.sel===c.id?' on':''}${S.coins<c.seed?' poor':''}" data-id="${c.id}"><span class="ic">${ICS(c.id)}</span><span class="nm">${c.n} <i>${stars(c.r)}</i></span><span class="pr">${COIN+c.seed+' · '+fmt(c.t)}</span></button>`).join('')+(nx?`<button class="seed lk" data-next="${nx}"><span class="ic">${STAR}</span><span class="nm">Nivel ${nx}</span><span class="pr">Cultivo nuevo</span></button>`:'')}
 $('#seeds').addEventListener('click',e=>{const b=e.target.closest('.seed');if(!b)return;audioInit();if(b.id==='bFert'){sTab='shop';openSheet('mkt',1);return}if(b.dataset.next){toast(`En el nivel ${b.dataset.next} eliges un cultivo nuevo`);return}const c=CM[b.dataset.id];
  if(!canPlant(c.id))return;S.sel=S.sel===c.id?null:c.id;snd(500,.04);rSeeds();save()});
 
