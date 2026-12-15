@@ -136,6 +136,12 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 .it{display:flex;align-items:center;gap:3px;background:#f1e5c8;border-radius:10px;padding:2px 8px 2px 3px;font-weight:900;font-size:13px}
 .it svg{width:26px;height:26px}
 .it.got{background:#d8f0c8;color:#2f6f1f}
+.ord.c{display:flex;align-items:center;gap:6px;padding:5px 6px}
+.ord.c .items{flex:1;margin:0;gap:4px}.ord.c .it{padding:1px 6px 1px 2px;font-size:12px}.ord.c .it svg{width:22px;height:22px}
+.avw{position:relative;flex:none;display:inline-flex}.avw .av{width:30px;height:30px}.avw i{position:absolute;right:-4px;bottom:-3px}.avw i svg{width:15px;height:15px}
+.rw2{display:flex;flex-direction:column;gap:1px;font-weight:900;font-size:12px;flex:none}.rw2 span{display:flex;align-items:center;gap:2px}.rw2 svg{width:13px;height:13px}
+.ord.c .go{margin-left:0;padding:5px 10px;min-height:32px;font-size:13px;flex:none}.ord.c .x{width:24px;height:24px;font-size:16px;flex:none}
+.ord.empty{min-height:0!important;padding:6px!important;font-size:13px}.ord.empty b{display:inline!important;font-size:14px!important;margin-left:4px}.ord.spo.empty .go{margin:0 0 0 6px!important;vertical-align:middle}
 .rw{display:flex;align-items:center;gap:10px;font-weight:900;font-size:14px}
 .rw span{display:flex;align-items:center;gap:3px}
 .rw svg{width:18px;height:18px}
@@ -1101,12 +1107,12 @@ const SPDAY=5,SPXC=100,dayKey=()=>{const d=new Date(Date.now());return d.getFull
 const spd=()=>{if(!S.spd||S.spd.d!==dayKey())S.spd={d:dayKey(),n:0,x:0};return S.spd},spLeft=()=>SPDAY+spd().x-spd().n;
 function spHTML(){if(tutOn())return '';const o=S.sp.o;if(!o&&spLeft()<1)return `<div class="ord spo empty"><div>${STAR} Hoy no hay más pedidos especiales<button class="go buyfill" data-spx="1"${S.coins<SPXC?' disabled':''}>Uno más ${COIN}${SPXC}</button></div></div>`;if(!o)return `<div class="ord spo empty"><div>${STAR} Pedido especial con tus cultivos<b data-spw></b><button class="go buyfill" data-spr="1"${S.coins<SPC?' disabled':''}>Traerlo ya ${COIN}${SPC}</button></div></div>`;
  const ok=canDo(o),v=V[o.v];
- return `<div class="ord spo${ok?' ok':''}"><div class="who">${avatar(v)}<div><b>${STAR} Pedido especial</b><small>${v.n}: solo te pide lo que da tu granja.</small></div></div><div class="items">${o.items.map(([id,q])=>{const h=S.inv[id]||0;return `<span class="it${h>=q?' got':''}" title="${CM[id].n}">${ICS(id)}${Math.min(h,q)}/${q}</span>`}).join('')}</div><div class="rw"><span>${COIN}${o.coins}</span><span>${STAR}${o.xp}</span><button class="go" data-spd="1"${ok?'':' disabled'}>Entregar</button></div></div>`}
+ return `<div class="ord c spo${ok?' ok':''}" title="Pedido especial de ${v.n}"><span class="avw">${avatar(v)}<i>${STAR}</i></span><div class="items">${o.items.map(([id,q])=>{const h=S.inv[id]||0;return `<span class="it${h>=q?' got':''}" title="${CM[id].n}">${ICS(id)}${Math.min(h,q)}/${q}</span>`}).join('')}</div><div class="rw2"><span>${COIN}${num(o.coins)}</span><span>${STAR}${o.xp}</span></div><button class="go" data-spd="1"${ok?'':' disabled'}>Entregar</button></div>`}
 function deliverSp(btn){const o=S.sp.o;if(!canDo(o))return;o.items.forEach(([id,q])=>S.inv[id]-=q);S.coins+=o.coins;const[x,y]=ctr(btn);float(x,y-10,`+${o.coins}${COIN}`);setTimeout(()=>float(x,y-10,`+${o.xp}${STAR}`),250);
  S.sp={o:null,at:Date.now()+SPW};spd().n++;S.done++;jingle();gain(o.xp);rSeeds();rPanel();save();tutEv('deliver')}
 function ordersHTML(){return spHTML()+S.orders.map((o,k)=>{if(!o)return `<div class="ord empty"><div>Un vecino viene de camino<b data-w="${k}"></b></div></div>`;
  const ok=canDo(o),v=V[o.v];
- return `<div class="ord${ok?' ok':''}"><div class="who">${avatar(v)}<div><b>${v.n}</b><small>${v.say}</small></div>${o.tut?'':`<button class="x" data-x="${k}" aria-label="Cambiar pedido" title="Cambiar pedido">×</button>`}</div><div class="items">${o.items.map(([id,q])=>{const h=S.inv[id]||0;return `<span class="it${h>=q?' got':''}" title="${CM[id].n}">${ICS(id)}${Math.min(h,q)}/${q}</span>`}).join('')}</div><div class="rw"><span>${COIN}${o.coins}</span><span>${STAR}${o.xp}</span>${ok?`<button class="go" data-d="${k}">Entregar</button>`:(()=>{const m=missCost(o);return m.buy?`<button class="go buyfill" data-fill="${k}"${S.coins<m.cost?' disabled':''}>Comprar lo que falta ${COIN}${m.cost}</button>`:`<button class="go" disabled>Entregar</button>`})()}</div></div>`}).join('')}
+ return `<div class="ord c${ok?' ok':''}" title="${v.n}"><span class="avw">${avatar(v)}</span><div class="items">${o.items.map(([id,q])=>{const h=S.inv[id]||0;return `<span class="it${h>=q?' got':''}" title="${CM[id].n}">${ICS(id)}${Math.min(h,q)}/${q}</span>`}).join('')}</div><div class="rw2"><span>${COIN}${num(o.coins)}</span><span>${STAR}${o.xp}</span></div>${ok?`<button class="go" data-d="${k}">Entregar</button>`:(()=>{const m=missCost(o);return m.buy?`<button class="go buyfill" data-fill="${k}"${S.coins<m.cost?' disabled':''} title="Comprar lo que falta">Comprar ${COIN}${num(m.cost)}</button>`:`<button class="go" disabled>Entregar</button>`})()}${o.tut?'':`<button class="x" data-x="${k}" aria-label="Cambiar pedido" title="Cambiar pedido">×</button>`}</div>`}).join('')}
 // buy whatever is missing from the shop (also crops you grow), as long as the shop has all of it this week. Farm products are never sold there
 function missCost(o){let cost=0,buy=false,stock=true;o.items.forEach(([id,q])=>{const h=S.inv[id]||0,c=CM[id];if(h<q){buy=true;if(c.prod){stock=false;return}cost+=(q-h)*buyP(c);if(!inSeason(id)||stockLeft(c)<q-h)stock=false}});return{cost,buy:buy&&stock}}
 const invList=()=>C.filter(c=>(S.inv[c.id]||0)>0),PRODS=Object.values(CM).filter(c=>c.prod),invAll=()=>[...C,...PRODS].filter(c=>(S.inv[c.id]||0)>0);
@@ -1239,12 +1245,31 @@ const Walk=(()=>{const mats={},M=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial(
    const p=at(w,w.d);pose(w,p[0],p[1],p[2]*w.dir,p[3]*w.dir,t,moving)})}}})();
 // ---------- day / night: moonlight, dark sky with stars, villagers at home, animals asleep ----------
 const DayNight=(()=>{let k=isNight()?1:0,want=k,last=-1;const cD=new T.Color(0xfff3dd),cN=new T.Color(0x9fb4ff),hD=new T.Color(0xffffff),hN=new T.Color(0x8fa2e0);
+ // night lights (Alberto): street lamps, lanterns at the barn and the market, fireflies over the lake. Decorative only: never in hitB
+ const gc=document.createElement('canvas');gc.width=gc.height=64;{const g=gc.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,240,190,1)');r.addColorStop(.25,'rgba(255,214,120,.55)');r.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
+ const GT=new T.CanvasTexture(gc),halo=(sc,op)=>{const m=new T.Sprite(new T.SpriteMaterial({map:GT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));m.scale.set(sc,sc,1);m.userData.op=op;m.visible=false;scene.add(m);return m};
+ const headOff=new T.Color(0xd8cfa8),headOn=new T.Color(0xffe9a0),bulbs=[],halos=[],lights=[],mats={},MM=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
+ const bx=(w,h,d,c,x,y,z,m)=>{const o=new T.Mesh(BOX,m||MM(c));o.scale.set(w,h,d);o.position.set(x,y+h/2,z);o.castShadow=!m;scene.add(o);return o};
+ function lamp(x,z,h,post){const bm=new T.MeshBasicMaterial({color:headOff});bulbs.push(bm);
+  if(post){bx(.32,.14,.32,'#3b3b44',x,0,z);bx(.12,h,.12,'#3b3b44',x,0,z);bx(.36,.06,.36,'#3b3b44',x,h+.34,z);bx(.24,.07,.24,'#3b3b44',x,h+.4,z)}
+  else bx(.06,.3,.06,'#3b2615',x,h+.32,z);
+  bx(.3,.06,.3,'#3b3b44',x,h-.02,z);bx(.24,.3,.24,null,x,h+.04,z,bm);
+  const hl=halo(1.7,.6);hl.position.set(x,h+.2,z);halos.push(hl);
+  const L=new T.PointLight(0xffc870,0,6.5,2);L.position.set(x,h+.15,z);scene.add(L);lights.push(L)}
+ [[-2.3,-1.72],[3.7,-1.72],[10.1,-1.9],[-4.9,2.6]].forEach(([x,z])=>lamp(x,z,1.7,1));
+ lamp(-7.2,-2.05,2.1,0);lamp(6.3,-2.95,1.75,0);
+ // fireflies: little glows drifting around the lake shore
+ const FF=[];for(let i=0;i<22;i++){const a=i/22*Math.PI*2+Math.random()*.3,r=1.0+Math.random()*.5,m=halo(.5,1);FF.push({m,a,r,y:.35+Math.random()*.9,ph:Math.random()*6,sp:.15+Math.random()*.2})}
+ function anim(t){if(k<=0){FF.forEach(f=>f.m.visible=false);return}
+  FF.forEach(f=>{const a=f.a+Math.sin(t*f.sp+f.ph)*.5;f.m.position.set(LK[0]+Math.cos(a)*LK[2]*f.r,f.y+Math.sin(t*1.3+f.ph)*.18,LK[1]+Math.sin(a)*LK[3]*f.r);
+   const tw=Math.max(0,Math.sin(t*2.2+f.ph*3));f.m.material.opacity=k*f.m.userData.op*tw;f.m.visible=tw>.02})}
+ function lightsTo(k){bulbs.forEach(m=>m.color.copy(headOff).lerp(headOn,k));halos.forEach(h=>{h.material.opacity=k*h.userData.op;h.visible=k>.02});lights.forEach(L=>L.intensity=k*1.3)}
  function tick(dt){want=isNight()?1:0;if(k!==want)k=want>k?Math.min(want,k+dt/2.5):Math.max(want,k-dt/2.5);if(k===last)return;last=k;
-  sun.intensity=.78-.5*k;sun.color.copy(cD).lerp(cN,k);hemi.intensity=.62-.3*k;hemi.color.copy(hD).lerp(hN,k);
+  sun.intensity=.78-.42*k;sun.color.copy(cD).lerp(cN,k);hemi.intensity=.62-.22*k;lightsTo(k);hemi.color.copy(hD).lerp(hN,k);
   const n=k>.5;if(document.body.dataset.night!==(n?'1':'0')){document.body.dataset.night=n?'1':'0';if(typeof hud==='function')hud()}}
- return{tick,on:()=>k>.5}})();
+ return{tick,anim,on:()=>k>.5}})();
 let lastT0=0;
-function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();DayNight.tick(Math.min(.1,t-lastT0));Walk.tick(t,t-lastT0);Ex.anim(t,t-lastT0);Fish.anim(t,t-lastT0);lastT0=t;
+function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();DayNight.tick(Math.min(.1,t-lastT0));DayNight.anim(t);Walk.tick(t,t-lastT0);Ex.anim(t,t-lastT0);Fish.anim(t,t-lastT0);lastT0=t;
  cropM.forEach((m,i)=>{if(m&&m.userData.ready){const s=Math.max(0,Math.sin(t*4+i));m.position.y=s*.08;m.scale.set(1,1+s*.05,1)}});
  if(vilMesh)vilMesh.position.y=DayNight.on()?0:Math.abs(Math.sin(t*3))*.05;
  renderer.render(scene,cam)}
