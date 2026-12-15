@@ -455,7 +455,7 @@ if(!Array.isArray(S.own)){S.own=S.own2&&typeof S.own2==='object'?Object.values(S
 if(typeof S.slots!=='number'){const k=S.orders.map((o,i)=>i).sort((a,b)=>(S.orders[b]?1:0)-(S.orders[a]?1:0)).slice(0,2);S.orders=k.map(i=>S.orders[i]);S.wait=k.map(i=>S.wait[i]||Date.now());S.slots=2}
 // barn capacity (Alberto): everything stored counts (crops, fruit, animal products, fish; not fertilizer or bait). Starts at 50, +50 per upgrade up to 2000.
 // Saves that already hold more keep it all; they just can't store more until they go below the limit
-const CAP0=50,CAPSTEP=50,CAPMAX=2000,capCost=()=>Math.round(S.cap*1.5/5)*5;
+const CAP0=50,CAPSTEP=50,CAPMAX=2000,capCost=()=>Math.round(S.cap*1.25/25)*25;
 const stored=()=>{let n=0;for(const k in S.inv)if(S.inv[k]>0)n+=S.inv[k];return n},room=()=>S.cap-stored();
 function noRoom(n){if(room()>=n)return false;toast(room()>0?`Solo caben ${room()} más en el granero. Amplíalo en la Tienda`:'El granero está lleno. Entrega pedidos o amplíalo en la Tienda');snd(220,.08);return true}
 function save(){if(window.__noSave)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
