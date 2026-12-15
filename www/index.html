@@ -212,6 +212,30 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 .pick:disabled,.btn:disabled{opacity:.5}
 .btn.alt{background:#e2d2ad;color:var(--ink);box-shadow:0 3px 0 #b3a582}
 .btn.danger{background:#f3d5cf;color:#a3291d;box-shadow:0 3px 0 #d9a69c;margin-right:auto}
+#fish{position:absolute;inset:0;z-index:1;touch-action:none}
+#fish[hidden]{display:none}
+body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{display:none}
+.fp{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(60px + env(safe-area-inset-top));max-height:calc(100% - 72px - env(safe-area-inset-top));width:min(250px,40vw);background:var(--cream);border:3px solid #4b2e16;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;box-shadow:0 4px 0 #4b2e16}
+.fhd{display:flex;justify-content:space-between;align-items:center;gap:6px;font:400 18px/1.1 'Lilita One',sans-serif}
+.fbait{display:flex;align-items:center;gap:2px;font:900 15px Nunito,sans-serif}.fbait svg{width:24px;height:24px}
+.fp p{margin:0;font-weight:800;font-size:14px}
+.fp .fbig{font:400 19px/1.15 'Lilita One',sans-serif}
+.fp .fbig.fgo{color:#c0392b;animation:fpul .35s infinite alternate}
+@keyframes fpul{to{transform:scale(1.06)}}
+.fp .btn,.fp .sell{width:100%;justify-content:center}
+.fp .sell svg{width:22px;height:22px}
+.fp .btn.fgo{background:#e2483a;box-shadow:0 3px 0 #a02a20}
+.fp .lnk{align-self:stretch;text-align:center}
+.fmeter{display:flex;gap:8px;justify-content:center;height:min(170px,36vh);flex:none}
+.fbar{position:relative;width:48px;background:linear-gradient(#6cc3ee,#2e6f99);border-radius:10px;border:3px solid #4b2e16;overflow:hidden}
+.fz{position:absolute;left:0;right:0;background:#7ed95799;border:2px solid #e8ffd8;border-radius:6px}
+.fz.in{background:#9bf06add}
+.ff{position:absolute;left:50%;width:34px;height:22px;margin-bottom:-11px;transform:translateX(-50%)}
+.ff svg{width:100%;height:100%;display:block}
+.fprog{position:relative;width:14px;background:#e3d2ae;border-radius:7px;border:2px solid #4b2e16;overflow:hidden}
+.fprog i{position:absolute;left:0;right:0;bottom:0;background:#f6c64a}
+.fres{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.fres .ics svg{width:72px;height:72px}.fres b{font:400 20px/1.1 'Lilita One',sans-serif}.fres .nr{color:#2e7d32;font-weight:900}
+.tile.unk{opacity:.55}.tile.unk svg{filter:brightness(0) opacity(.45)}
 #rot{position:fixed;inset:0;background:var(--wood);color:#fff;display:none;place-items:center;text-align:center;z-index:20;padding:30px}
 #rot p{font:400 26px/1.15 'Lilita One',sans-serif;color:var(--corn);margin:16px 0 6px}
 #rot svg{width:110px;animation:turn 2s ease-in-out infinite}
@@ -243,7 +267,7 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
     <div id="load">Cargando la granja…</div>
     <div id="marks"></div>
     <div id="hint"></div>
-    <div id="zoom"><button id="zIn" aria-label="Acercar">+</button><button id="zOut" aria-label="Alejar">−</button></div>
+    <div id="fish" hidden><div class="fp"></div></div><div id="zoom"><button id="zIn" aria-label="Acercar">+</button><button id="zOut" aria-label="Alejar">−</button></div>
   </main>
   <nav id="seeds"></nav>
 </div>
@@ -298,6 +322,15 @@ const FRUITS=['manzana','pera','naranja','melocoton'];
  ['huevo','Huevo','huevos',2,1200,25,6,6],['chuleta','Chuleta','chuletas',3,3600,100,25,3],['lana','Lana','lana',4,7200,110,30,4],['leche','Leche','leche',4,10800,220,55,3]]
  .forEach(([id,n,pl,r,t,sell,xp,q])=>CM[id]={id,n,pl,se:-1,r,t,sell,xp,q,lv:0,prod:1});
 // expansion lots: each one is a new piece of land added to the island edge (cells x0..x1, z0..z1); sx,sz = sign on the island where it will appear
+// fish from the lake: 3 per season (★ common, ★★, ★★★ rare). Products like eggs or milk (prod), but with a season. lo/hi = size range in cm
+const FISH=[
+ ['barbo','Barbo','barbos',0,1,22,48,['#b49a5a','#efe2b8','#8a6a30'],'scales'],['trucha','Trucha arcoíris','truchas arcoíris',0,2,30,70,['#8aa88a','#f3e6e0','#e2708a'],'band'],['salmon','Salmón','salmones',0,3,60,110,['#a8b8c4','#f7d0c0','#e86a5a'],'spots'],
+ ['carpa','Carpa','carpas',1,1,30,80,['#c9a23a','#f3e0a0','#8a5a20'],'scales'],['siluro','Siluro','siluros',1,2,80,220,['#5a5a4a','#c8c0a8','#2a2a20'],'whisk'],['esturion','Esturión','esturiones',1,3,100,250,['#7a8a9a','#e8ecef','#f6c64a'],'ridge'],
+ ['tenca','Tenca','tencas',2,1,20,50,['#5f7a3a','#c8b860','#3f5a2a'],'scales'],['anguila','Anguila','anguilas',2,2,50,120,['#6a5a3a','#d8c890','#4a3a20'],'eel'],['lucio','Lucio','lucios',2,3,60,130,['#6a8a4a','#e8e8c0','#d6d84a'],'spots'],
+ ['perca','Perca','percas',3,1,15,40,['#a8b84a','#f0f0d0','#3f5a2a'],'stripes'],['lota','Lota','lotas',3,2,30,70,['#7a6a4a','#d8ccb0','#4a3a2a'],'spots'],['truchah','Trucha de hielo','truchas de hielo',3,3,40,90,['#8cc6e6','#ffffff','#3a6ab8'],'spots']];
+const FR=[null,{sell:15,xp:4,t:150,q:3},{sell:45,xp:12,t:600,q:2},{sell:150,xp:35,t:2400,q:1}];
+FISH.forEach(([id,n,pl,se,r,lo,hi,c,p])=>CM[id]=Object.assign({id,n,pl,se,r,lo,hi,c,p,lv:0,prod:1,fish:1},FR[r]));
+const FISHL=FISH.map(f=>CM[f[0]]);
 const EXL=[
  {id:'h1',k:'orch',n:'Huerto',lv:10,cost:600,x0:-15,x1:-7,z0:12,z1:19,sx:-9.6,sz:11.2,fill:[[-15,11]]},
  {id:'gal',k:'pen',n:'Gallinero',an:'Gallinas',p:'huevo',lv:15,cost:1200,x0:15,x1:22,z0:-12,z1:-5,sx:14.3,sz:-8},
@@ -350,6 +383,20 @@ function genIcon(c){const a=c.a,b=c.b,G='#4f9a2e';let g='';
   default:g=`<circle cx="20" cy="22" r="13" fill="${a}"/>`}
  return `<svg class="p" viewBox="0 0 40 40">${g}</svg>`}
 C.forEach(c=>{if(!ICON[c.id])ICON[c.id]=genIcon(c)});
+function fishIcon(f){const[a,b,c]=f.c,eel=f.p==='eel';let pat='';
+ const body=eel?`<path d="M3 22q6-8 15-4t15-3q4 1 4 5q-8 5-17 3T3 22z" fill="${a}"/><path d="M5 23q12 4 30-1q-14 7-30 1z" fill="${b}"/>`:`<path d="M30 20l8-8v16z" fill="${c}"/><ellipse cx="17" cy="20" rx="14" ry="8" fill="${a}"/><path d="M4 21q13 9 27 0q-13 4-27 0z" fill="${b}"/><path d="M12 13q5-6 11-1z" fill="${c}"/>`;
+ if(f.p==='spots')pat=[[15,16],[21,15],[26,18],[19,20],[24,22]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="${c}"/>`).join('');
+ if(f.p==='stripes')pat=[13,18,23].map(x=>`<path d="M${x} 13v13" stroke="${c}" stroke-width="2.4" opacity=".75"/>`).join('');
+ if(f.p==='band')pat=`<path d="M6 20q12-3 24 0" stroke="${c}" stroke-width="2.6" fill="none" opacity=".85"/>`;
+ if(f.p==='scales')pat=[[14,16],[19,16],[24,16],[16.5,20],[21.5,20]].map(([x,y])=>`<path d="M${x-2} ${y}q2 3 4 0" stroke="${c}" stroke-width="1.2" fill="none"/>`).join('');
+ if(f.p==='whisk')pat=`<path d="M5 21q-3 2-4 7M6 22q-1 4 1 8" stroke="${c}" stroke-width="1.4" fill="none"/>`;
+ if(f.p==='ridge')pat=[11,16,21,26].map(x=>`<path d="M${x-2} 14l2-3 2 3z" fill="${c}"/>`).join('');
+ const eye=eel?`<circle cx="7.5" cy="19.5" r="1.6" fill="#fff"/><circle cx="7" cy="19.5" r=".9" fill="#1a1a1a"/>`:`<circle cx="9" cy="18" r="2.4" fill="#fff"/><circle cx="8.5" cy="18" r="1.3" fill="#1a1a1a"/>`;
+ return `<svg class="p" viewBox="0 0 40 40">${body}${pat}${eye}</svg>`}
+FISHL.forEach(f=>ICON[f.id]=fishIcon(f));
+const BAITI='<svg class="p" viewBox="0 0 40 40"><path d="M7 30q3-11 10-6t10-5q5-3 7 3" stroke="#e8869a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14 25l1 4M20 25l0 4" stroke="#c9667a" stroke-width="1.5"/><circle cx="33.5" cy="21" r="1.3" fill="#3b2615"/></svg>';
+const RODI='<svg class="p" viewBox="0 0 40 40"><path d="M5 36L33 5" stroke="#8a5a30" stroke-width="3" stroke-linecap="round"/><path d="M33 5q3 15-3 23" stroke="#3b2615" stroke-width="1" fill="none"/><circle cx="12" cy="29" r="4" fill="#a3a8ad" stroke="#6b6f73" stroke-width="1.5"/><path d="M30 28q1 5 4 3" stroke="#e2483a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+const FSIL='<svg viewBox="0 0 40 24"><path d="M30 12l9-8v16z" fill="#1f3a4a"/><ellipse cx="16" cy="12" rx="15" ry="8" fill="#1f3a4a"/><circle cx="7" cy="10" r="1.6" fill="#9fd3ee"/></svg>';
 Object.assign(ICON,{
  manzana:'<svg class="p" viewBox="0 0 40 40"><path d="M20 13c-4-3-14-3-14 9 0 9 7 16 14 14 7 2 14-5 14-14 0-12-10-12-14-9z" fill="#e2483a"/><path d="M12 19q1-4 5-4" stroke="#ff9a8a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M20 13q0-6 3-9" stroke="#6b4423" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M22 8q6-5 11-1q-5 5-11 1z" fill="#58b947"/></svg>',
  pera:'<svg class="p" viewBox="0 0 40 40"><path d="M20 9c-4 0-5 4-5 8-4 3-7 7-7 11 0 6 6 9 12 9s12-3 12-9c0-4-3-8-7-11 0-4-1-8-5-8z" fill="#cfd34a"/><path d="M13 27q0-4 3-6" stroke="#eef08a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M20 9q0-4 2-6" stroke="#6b4423" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M21 6q5-4 9 0q-5 4-9 0z" fill="#58b947"/></svg>',
@@ -398,7 +445,7 @@ if(S&&Array.isArray(S.plots)&&S.plots.length===15){const old=S.plots,np=Array.fr
  let refund=0;extra.forEach(P=>{const j=ORDER.find(k=>!np[k].u);if(j!==undefined)np[j]=P;else{refund+=100;if(P.c&&CM[P.c])S.inv[P.c]=(S.inv[P.c]||0)+1}});
  S.plots=np;if(refund){S.coins+=refund;S.__refund=refund}}
 if(!S||!Array.isArray(S.plots)||S.plots.length!==N)S=fresh();
-if(typeof S.fert!=='number')S.fert=3;if(!S.ex||typeof S.ex!=='object')S.ex={};
+if(typeof S.fert!=='number')S.fert=3;if(!S.fs||typeof S.fs!=='object')S.fs={rod:0,bait:0,n:0,rec:{}};if(!S.ex||typeof S.ex!=='object')S.ex={};
 if(!Array.isArray(S.own)){S.own=S.own2&&typeof S.own2==='object'?Object.values(S.own2).filter(id=>CM[id]).sort((a,b)=>CM[a].r-CM[b].r):[];S.no=[];S.offer=null}delete S.own2;if(typeof S.tut2!=='number')S.tut2=99;if(!S.sp||typeof S.sp!=='object')S.sp={o:null,at:0};S.orders=S.orders.map(o=>o&&o.items&&o.items.some(([id])=>CM[id]&&CM[id].se===season())?o:null);if(!Array.isArray(S.no))S.no=[];
 if(typeof S.slots!=='number'){const k=S.orders.map((o,i)=>i).sort((a,b)=>(S.orders[b]?1:0)-(S.orders[a]?1:0)).slice(0,2);S.orders=k.map(i=>S.orders[i]);S.wait=k.map(i=>S.wait[i]||Date.now());S.slots=2}
 function save(){if(window.__noSave)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -737,6 +784,88 @@ Ex=(()=>{const RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
   return `<div class="row${S.lv<L.lv?' lkr':''}">${ic}<b>${L.n}<small>${s?(L.k==='orch'?'Huerto de '+CM[s.f].pl:'Tus '+L.an.toLowerCase()):S.lv<L.lv?'Se desbloquea en el nivel '+L.lv:L.k==='orch'?'Seis árboles frutales':L.an+' · comen '+FEED[L.p].map(id=>CM[id].n.toLowerCase()).join(' o ')}</small></b>${s?'<em>Tuyo</em>':S.lv<L.lv?`<em>Nivel ${L.lv}</em>`:`<button class="sell" data-exs="${L.id}"${S.coins<L.cost?' disabled':''}>Comprar ${COIN}${L.cost}</button>`}</div>`}).join('')}
  return{update,place,anim,tap,ask,buy,prods,addTo,shop,lvls:EXL.map(L=>L.lv)}})();
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-exb]');if(b&&!b.disabled){e.stopPropagation();audioInit();Ex.buy(b.dataset.exb,b.dataset.f)}const g=e.target.closest('[data-exgo]');if(g){e.stopPropagation();closeModal();sTab='shop';openSheet('mkt',1)}},true);
+// ---------- fishing in the lake: cast, wait for the float to sink, tap, then keep the fish inside the green zone ----------
+// each cast spends 1 bait, bought in the shop at 20 coins each (Alberto). Rods are bought in the shop (from level 8)
+const Fish=(()=>{
+ const RODS=[null,{n:'Caña',lv:8,cost:300,z:.3,o:[.68,.26,.06]},{n:'Caña buena',lv:14,cost:900,z:.36,o:[.58,.31,.11]},{n:'Caña de experto',lv:22,cost:2200,z:.42,o:[.5,.34,.16]}];
+ const BAITP=20,BAITK=[1,5,10],GIFT=5,SPD=[0,.3,.48,.7],box=$('#fish'),pan0=box.querySelector('.fp');
+ let on=false,st='idle',t0=0,biteAt=0,biteEnd=0,nib=[],cur=null,z=0,zv=0,f=.5,ft=.5,ftT=0,prog=0,hold=false,saved=null,tw=null,res='',el={},pSe=-1,tick=0,gt=0;
+ const mats={},MM=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
+ const bx=(g,w,h,d,c,x,y,zz)=>{const m=new T.Mesh(BOX,MM(c));m.scale.set(w,h,d);m.position.set(x,y,zz);m.castShadow=true;g.add(m);return m};
+ const fl=new T.Group();bx(fl,.18,.1,.18,'#fffaf0',0,-.03,0);bx(fl,.18,.12,.18,'#e2483a',0,.08,0);bx(fl,.04,.14,.04,'#3b2615',0,.2,0);fl.visible=false;scene.add(fl);
+ const rod=new T.Group(),rodM=bx(rod,.06,.06,1,'#8a5a30',0,0,0);bx(rod,.14,.14,.1,'#a3a8ad',0,-.06,-.3);rod.visible=false;scene.add(rod);
+ const lineG=new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),line=new T.Line(lineG,new T.LineBasicMaterial({color:0x2a1a10}));line.visible=false;line.frustumCulled=false;scene.add(line);
+ const ring=new T.Mesh(new T.RingGeometry(.2,.28,20),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);let ringT=9;
+ // the float lands off the end of the jetty, or in the hole in the ice in winter (b = rod butt, tip = rod tip)
+ const spot=()=>season()===3?{f:[-8.58,-.19,4.38],b:[-7.95,.12,4.85],tip:[-8.45,.95,4.5]}:{f:[-8.5,-.22,4.6],b:[-6.1,0,4.3],tip:[-7.35,1.4,4.4]};
+ function place3d(){const s=spot(),[a,b,c]=s.b,[x,y,zz]=s.tip;rod.position.set((a+x)/2,(b+y)/2,(c+zz)/2);rod.lookAt(x,y,zz);rodM.scale.z=Math.hypot(x-a,y-b,zz-c)}
+ const splash=(x,zz)=>{ring.position.set(x,-.2,zz);ringT=0};
+ const R=()=>RODS[Math.max(1,S.fs.rod)];
+ const seaFish=()=>FISHL.filter(c=>c.se===season());
+ function buyBait(n,btn){const c=n*BAITP;if(!S.fs.rod||S.coins<c)return;S.coins-=c;S.fs.bait+=n;if(btn){const[x,y]=ctr(btn);float(x,y,`+${n} ${BAITI}`)}snd(700,.05,'triangle');hud();rSheet();save();rp()}
+ function rp(){if(!on)return;const r=R();let h=`<div class="fhd"><span>${r.n}</span><span class="fbait" title="Cebos">${BAITI}×${S.fs.bait}</span></div>`;
+  if(st==='idle')h+=`<p>${S.fs.bait?'Lanza el anzuelo y espera a que el corcho se hunda del todo.':`No te queda cebo. Cómpralo aquí o en la Tienda (${BAITP} monedas cada uno).`}</p><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar</button>`+
+   `<button class="sell" data-fa="bait" data-n="5"${S.coins<5*BAITP?' disabled':''}>5 ${BAITI} ${COIN}${5*BAITP}</button><p class="small" style="font-weight:700">Esta ${['primavera','verano','otoño','invierno'][season()]}: ${seaFish().map(c=>c.n.toLowerCase()).join(', ')}.</p>`;
+  else if(st==='wait'||st==='bite')h+=`<p class="fbig${st==='bite'?' fgo':''}">${st==='bite'?'¡Ha picado! ¡Toca ya!':'Espera… Toca cuando el corcho se hunda del todo.'}</p><button class="btn${st==='bite'?' fgo':''}" data-fa="pull">¡Tirar!</button>`;
+  else if(st==='reel')h+=`<div class="fmeter"><div class="fbar"><i class="fz"></i><span class="ff">${FSIL}</span></div><div class="fprog"><i></i></div></div><p>Mantén pulsado para subir la zona verde y que el pez no se salga.</p>`;
+  else h+=res;
+  h+=`<button class="lnk alt" data-fa="exit">Salir</button>`;
+  pan0.innerHTML=h;el={z:pan0.querySelector('.fz'),f:pan0.querySelector('.ff'),p:pan0.querySelector('.fprog i')};if(st==='reel')draw()}
+ function camTo(b){tw={t:performance.now(),a:{zm,px:pan.x,py:pan.y},b}}
+ function focus(){const zt=Math.min(2.8,Math.max(zm,2.4)),q=new T.Vector3(-8.3,0,4.6).applyMatrix4(cam.matrixWorldInverse),hw=base.hw/zt,hh=base.hh/zt;return{zm:zt,px:q.x-hw*.22-base.cx,py:q.y-base.cy+hh*.08}}
+ function ask(){const r=RODS[1];if(S.lv<r.lv){toast(`La pesca se desbloquea en el nivel ${r.lv}`);snd(420,.04);return}
+  lockM=false;modal(`<h2>Pesca en el lago</h2><div class="exi"><span class="ics">${RODI}</span><p class="small">Con una caña puedes pescar en el lago. Cada lanzamiento gasta un cebo, que se compra en la Tienda. Cada estación nadan peces distintos, y los vecinos te los pedirán en sus pedidos. La caña trae ${GIFT} cebos de regalo.</p></div><div class="btns"><button class="btn alt" data-close>Ahora no</button><button class="btn" data-rod="1" data-go2="1"${S.coins<r.cost?' disabled':''}>Comprar caña ${COIN}${r.cost}</button></div>`)}
+ function buy(k,go){const r=RODS[k];if(!r||k!==S.fs.rod+1||S.lv<r.lv||S.coins<r.cost)return;S.coins-=r.cost;S.fs.rod=k;if(k===1)S.fs.bait+=GIFT;jingle();toast(k===1?`¡Ya tienes caña! Toca el lago para pescar`:`¡${r.n}! La zona verde es más grande`,true);closeModal();hud();rSheet();save();if(go){if(sheet)closeSheet();open()}}
+ function open(){if(!S.fs.rod){ask();return}if(on)return;on=true;st='idle';document.body.classList.add('fishing');box.hidden=false;place3d();saved={zm,px:pan.x,py:pan.y};camTo(focus());snd(520,.05);rp()}
+ function exit(){if(!on)return;if(st==='wait'){S.fs.bait++;save()}on=false;st='idle';hold=false;box.hidden=true;document.body.classList.remove('fishing');fl.visible=line.visible=false;if(saved)camTo(saved);snd(420,.04)}
+ function cast(){if(st!=='idle'&&st!=='res')return;if(S.fs.bait<1){st='idle';rp();return}S.fs.bait--;save();st='wait';t0=gt;const w=2600+Math.random()*4800;biteAt=t0+w;
+  nib=[];const k=Math.floor(Math.random()*3);for(let i=0;i<k;i++)nib.push({at:t0+900+Math.random()*(w-1500),s:0});snd(260,.12,'triangle');rp()}
+ function pickFish(){const o=R().o,x=Math.random(),r=x<o[0]?1:x<o[0]+o[1]?2:3;return seaFish().find(c=>c.r===r)}
+ function bite(){st='bite';cur=pickFish();biteEnd=gt+(cur.r===3?800:1000);const s=spot();splash(s.f[0],s.f[2]);snd(880,.06,'square');try{navigator.vibrate&&navigator.vibrate(90)}catch(_){}rp()}
+ function reel(){st='reel';z=.3;zv=0;f=.5;ft=.5;ftT=.4;prog=.3;hold=true;snd(620,.05,'triangle');rp()}
+ function done(html){st='res';res=html;hold=false;fl.visible=line.visible=false;rp()}
+ function lost(msg){snd(200,.15,'sawtooth');done(`<p class="fbig">${msg}</p><p>Has perdido el cebo.</p><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar otra vez</button>`)}
+ function caught(){const c=cur,sz=Math.round(c.lo+(c.hi-c.lo)*Math.pow(Math.random(),1.6)),rec=S.fs.rec[c.id]||0,nw=sz>rec;if(nw)S.fs.rec[c.id]=sz;
+  S.inv[c.id]=(S.inv[c.id]||0)+1;S.fs.n=(S.fs.n||0)+1;const s=spot();splash(s.f[0],s.f[2]);const[a,b]=scr(s.f[0],.6,s.f[2]),r=stage.getBoundingClientRect();float(a+r.left,b+r.top,`+1 ${ICON[c.id]}`);
+  jingle();gain(c.xp+(nw&&rec?c.xp:0));rSeeds();rPanel();save();
+  done(`<div class="fres">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i></b><span>${sz} cm</span>${nw?`<span class="nr">${rec?'¡Nuevo récord!':'¡Primera captura!'}</span>`:`<span>Récord: ${rec} cm</span>`}</div><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar otra vez</button>`)}
+ function down(){audioInit();if(st==='wait'){lost('¡Muy pronto! El pez se ha asustado');return}if(st==='bite'){reel();return}if(st==='reel')hold=true}
+ function draw(){const H=R().z;el.z.style.bottom=z*100+'%';el.z.style.height=H*100+'%';el.f.style.bottom=f*100+'%';el.p.style.height=Math.max(0,prog)*100+'%';el.z.classList.toggle('in',f>=z&&f<=z+H)}
+ function step(dt){const H=R().z;zv+=(hold?3.6:-3)*dt;zv=Math.max(-1.4,Math.min(1.4,zv));z+=zv*dt;if(z<0){z=0;zv=0}if(z>1-H){z=1-H;zv=Math.min(0,zv)}
+  ftT-=dt;if(ftT<=0){ft=.06+Math.random()*.88;ftT=.5+Math.random()*(1.7-cur.r*.35)}
+  const d=ft-f,sp=SPD[cur.r]*(1+Math.abs(d)*1.5);f+=Math.sign(d)*Math.min(Math.abs(d),sp*dt);
+  const inZ=f>=z&&f<=z+H;prog+=inZ?.3*dt:-(.13+.05*cur.r)*dt;tick+=dt;if(inZ&&tick>.18){tick=0;snd(1200+prog*500,.02,'square')}
+  draw();if(prog>=1)caught();else if(prog<=0)lost('¡Se ha soltado!')}
+ function anim(t,dt){dt=Math.min(dt,.1);gt+=dt*1000;const se=season();if(se!==pSe){pSe=se;place3d()}rod.visible=S.fs.rod>0;
+  if(tw){const k=Math.min(1,(performance.now()-tw.t)/650),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;zm=tw.a.zm+(tw.b.zm-tw.a.zm)*e;pan.x=tw.a.px+(tw.b.px-tw.a.px)*e;pan.y=tw.a.py+(tw.b.py-tw.a.py)*e;applyCam();if(k>=1)tw=null}
+  if(ringT<1){ringT+=dt*1.5;ring.visible=true;ring.scale.setScalar(1+ringT*2.4);ring.material.opacity=.85*(1-ringT)}else ring.visible=false;
+  if(!on||st==='idle'||st==='res'){fl.visible=line.visible=false;return}
+  const now=gt,s=spot();let[x,y,zz]=s.f;
+  if(st==='wait'){const c=(now-t0)/450;if(c<1){x=s.tip[0]+(x-s.tip[0])*c;zz=s.tip[2]+(zz-s.tip[2])*c;y=s.tip[1]+(y-s.tip[1])*c+Math.sin(c*Math.PI)*.9}
+   else{if(!fl.userData.land){fl.userData.land=1;splash(x,zz);snd(340,.05)}y+=Math.sin(t*2.4)*.02;nib.forEach(n=>{const d=now-n.at;if(d>0&&d<380){y-=Math.sin(d/380*Math.PI)*.07;if(!n.s){n.s=1;snd(520,.03)}}})}
+   if(c<1)fl.userData.land=0;if(now>=biteAt)bite()}
+  else if(st==='bite'){y-=.16;x+=Math.sin(t*31)*.03;if(now>biteEnd)lost('Has tardado: se ha escapado')}
+  else if(st==='reel'){y-=.1;x+=(f-.5)*.5;zz+=Math.sin(t*2.3)*.18;step(dt)}
+  if(!on||st==='res')return;
+  fl.position.set(x,y,zz);fl.visible=true;const P=lineG.attributes.position;P.setXYZ(0,s.tip[0],s.tip[1],s.tip[2]);P.setXYZ(1,x,y+.26,zz);P.needsUpdate=true;line.visible=true}
+ box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();down()});
+ ['pointerup','pointercancel','blur'].forEach(ev=>window.addEventListener(ev,()=>hold=false));
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b||b.disabled)return;audioInit();const a=b.dataset.fa;
+  if(a==='cast')cast();else if(a==='bait')buyBait(+b.dataset.n,b);else if(a==='pull')down();else if(a==='exit')exit()});
+ document.addEventListener('keydown',e=>{if(!on||sheet||!$('#modal').hidden)return;if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(st==='idle'||st==='res')cast();else down()}else if(e.code==='Escape')exit()});
+ document.addEventListener('keyup',e=>{if(e.code==='Space')hold=false});
+ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-rod]');if(b&&!b.disabled){e.stopPropagation();audioInit();buy(+b.dataset.rod,!!b.dataset.go2)}});
+ // orders: sometimes a ★ or ★★ fish of this season, once you own a rod. Special orders: fish you have already caught this season
+ function addTo(items,prob){if(!S.fs.rod||Math.random()>prob)return;const L=seaFish().filter(c=>c.r<=2&&!items.some(i=>i[0]===c.id));if(!L.length)return;const c=L[Math.random()<.7?0:L.length-1];items.push([c.id,1+Math.floor(Math.random()*c.q)])}
+ const prods=()=>S.fs.rod?seaFish().filter(c=>S.fs.rec[c.id]):[];
+ function shop(){const k=S.fs.rod+1,r=RODS[k];return `<h3 class="sec">Pesca</h3><p class="note">Toca el lago para pescar. Cada lanzamiento gasta un cebo (${BAITP} monedas cada uno). Cada estación nadan peces distintos.</p>`+
+  (r?`<div class="row${S.lv<r.lv?' lkr':''}">${RODI}<b>${r.n}<small>${S.lv<r.lv?'Se desbloquea en el nivel '+r.lv:k===1?'Para pescar en el lago · trae '+GIFT+' cebos':'Zona verde más grande y más peces raros'}</small></b>${S.lv>=r.lv?`<button class="sell" data-rod="${k}"${S.coins<r.cost?' disabled':''}>Comprar ${COIN}${r.cost}</button>`:''}</div>`
+   :`<div class="row">${RODI}<b>${RODS[3].n}<small>Tienes la mejor caña</small></b><em>Completo</em></div>`)+
+  (S.fs.rod?`<div class="shop">`+BAITK.map(n=>`<div class="row">${BAITI}<b>${n} ${n>1?'cebos':'cebo'}<small>${n===1?'Tienes '+S.fs.bait:'&nbsp;'}</small></b><button class="sell" data-bait="${n}"${S.coins<n*BAITP?' disabled':''}>Comprar ${COIN}${n*BAITP}</button></div>`).join('')+'</div>':'')}
+ function barn(){if(!S.fs.rod)return '';const se=season(),inv=FISHL.filter(c=>(S.inv[c.id]||0)>0);
+  return (inv.length?`<h3 class="sec">Peces</h3><div class="tiles">${inv.map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${S.inv[c.id]}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`).join('')}</div>`:'')+
+   `<h3 class="sec">Álbum de peces (${FISHL.filter(c=>S.fs.rec[c.id]).length}/${FISHL.length})</h3><div class="tiles">${FISHL.map(c=>{const r=S.fs.rec[c.id];return `<div class="tile${r?'':' unk'}">${ICS(c.id)}<span>${r?c.n:'???'}</span><small>${r?'Récord '+r+' cm':SEAS[c.se]+(c.se===se?' · ahora':'')} · <i class="st">${stars(c.r)}</i></small></div>`}).join('')}</div>`}
+ return{open,exit,anim,buy,buyBait,addTo,prods,shop,barn,on:()=>on}})();
 
 function plant(i){const c=CM[S.sel];if(!c||!canPlant(c.id)){toast('Elige una semilla abajo');return false}if(S.coins<c.seed){toast(`No tienes monedas para ${c.n.toLowerCase()} (${c.seed})`);return false}
  S.coins-=c.seed;Object.assign(S.plots[i],{c:c.id,p:0,w:false});uPlot(i);const[x,y]=plotScr(i);float(x,y,`-${c.seed}${COIN}`,'bad');snd(330,.06);hud();tutEv('plant');return true}
@@ -773,7 +902,7 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
  if(mode==='pan'){const dx=e.clientX-downAt[0],dy=e.clientY-downAt[1];if(tapTag){if(Math.hypot(dx,dy)<18)return;tapTag=null}pan.x=panStart.x-dx/W*2*base.hw/zm;pan.y=panStart.y+dy/H*2*base.hh/zm;applyCam();return}
  if(mode==='h'||mode==='w'||mode==='p'){const u=pick(e.clientX,e.clientY);if(!u||u.plot===undefined||touched.has(u.plot))return;touched.add(u.plot);if(!act(u.plot)&&((mode==='p'&&S.coins<(CM[S.sel]||{}).seed)||(mode==='w'&&S.fert<1)))mode=null}});
 let ghostUntil=0;document.addEventListener('click',e=>{if(ghostUntil&&performance.now()<ghostUntil&&e.target!==cv){e.stopPropagation();e.preventDefault()}ghostUntil=0},true);
-function up(e){ptrs.delete(e.pointerId);if(mode==='pan'&&tapTag){if(tapTag==='clock'||tapTag==='lake'){toast('Próximamente...');snd(700,.06,'triangle')}else if(tapTag.startsWith('ex:')){ghostUntil=performance.now()+400;Ex.tap(tapTag.slice(3))}else{ghostUntil=performance.now()+400;openSheet(tapTag)}}if(mode&&mode!=='pan'&&mode!=='pinch')save();if(ptrs.size===0||mode==='pinch')mode=null;tapTag=null}
+function up(e){ptrs.delete(e.pointerId);if(mode==='pan'&&tapTag){if(tapTag==='clock'){toast('Próximamente...');snd(700,.06,'triangle')}else if(tapTag==='lake'){ghostUntil=performance.now()+400;Fish.open()}else if(tapTag.startsWith('ex:')){ghostUntil=performance.now()+400;Ex.tap(tapTag.slice(3))}else{ghostUntil=performance.now()+400;openSheet(tapTag)}}if(mode&&mode!=='pan'&&mode!=='pinch')save();if(ptrs.size===0||mode==='pinch')mode=null;tapTag=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zm*(e.deltaY<0?1.12:1/1.12))},{passive:false});
 $('#zIn').onclick=()=>setZoom(zm*1.25);$('#zOut').onclick=()=>setZoom(zm/1.25);
@@ -791,7 +920,7 @@ $('#seeds').addEventListener('click',e=>{const b=e.target.closest('.seed');if(!b
 
 // ---------- orders, market, barn ----------
 function genOrder(){const se=season(),mine=plantable().sort(()=>Math.random()-.5),sea=C.filter(c=>c.se===se&&c.lv<=S.lv).sort(()=>Math.random()-.5);const first=mine.find(c=>c.se===se)||sea[0];const av=[first,...(mine[0]&&mine[0]!==first?[mine[0]]:[]),...sea.filter(c=>c!==first)];const k=Math.min(av.length,1+Math.floor(Math.random()*Math.min(3,1+S.lv*.6)));
- const items=av.slice(0,k).map(c=>[c.id,1+Math.floor(Math.random()*Math.max(1,(3+S.lv)*25/(c.t+5)))]);Ex.addTo(items,.45);items.sort((a,b)=>CM[a[0]].t-CM[b[0]].t);
+ const items=av.slice(0,k).map(c=>[c.id,1+Math.floor(Math.random()*Math.max(1,(3+S.lv)*25/(c.t+5)))]);Ex.addTo(items,.45);Fish.addTo(items,.3);items.sort((a,b)=>CM[a[0]].t-CM[b[0]].t);
  let val=0,xp=0;items.forEach(([id,q])=>{val+=buyP(CM[id])*q;xp+=CM[id].xp*q});
  const used=S.orders.filter(Boolean).map(o=>o.v);let v;do v=Math.floor(Math.random()*V.length);while(used.includes(v));
  return{v,items,coins:payOf(val),xp:Math.round(xp*1.6)+4}}
@@ -919,7 +1048,7 @@ function tutText(){const c=CM[S.own[0]],n=c?c.n.toLowerCase():'';switch(S.tut2){
  case 5:return sheet==='mkt'&&sTab==='shop'?'5/5 · Pulsa «Comprar» en Parcela nueva':sheet==='mkt'?'5/5 · Abre la pestaña Tienda':'5/5 · Toca el mercado y compra tu sexta parcela en la Tienda'}return ''}
 const canDo=o=>o&&o.items.every(([id,q])=>(S.inv[id]||0)>=q);
 const OW=5*60e3,SPW=10*60e3,SPC=25,nReady=()=>S.orders.filter(canDo).length+(canDo(S.sp.o)?1:0);
-function genSpecial(){const pl=[...plantable(),...Ex.prods().map(id=>CM[id])].sort(()=>Math.random()-.5);if(!pl.length)return null;const k=Math.min(pl.length,1+Math.floor(Math.random()*2));
+function genSpecial(){const pl=[...plantable(),...Ex.prods().map(id=>CM[id]),...Fish.prods()].sort(()=>Math.random()-.5);if(!pl.length)return null;const k=Math.min(pl.length,1+Math.floor(Math.random()*2));
  const items=pl.slice(0,k).map(c=>[c.id,2+Math.floor(Math.random()*Math.max(1,(4+S.lv)*30/(c.t+5)))]);let val=0,xp=0;items.forEach(([id,q])=>{val+=buyP(CM[id])*q;xp+=CM[id].xp*q});
  return{v:Math.floor(Math.random()*V.length),items,coins:payOf(val),xp:Math.round(xp*2)+6}}
 function spHTML(){if(tutOn())return '';const o=S.sp.o;if(!o)return `<div class="ord spo empty"><div>${STAR} Pedido especial con tus cultivos<b data-spw></b><button class="go buyfill" data-spr="1"${S.coins<SPC?' disabled':''}>Traerlo ya ${COIN}${SPC}</button></div></div>`;
@@ -939,14 +1068,14 @@ function sellHTML(){const se=season(),L=C.filter(c=>c.se===se);
 const fmtD=ms=>{const h=Math.max(0,Math.floor(ms/36e5)),d=Math.floor(h/24);return d?`${d}d ${h%24}h`:h?`${h}h`:`${Math.max(1,Math.ceil(ms/6e4))} min`};
 function shopHTML(){const no=nOpen(),pc=plotCost(),ns=S.slots+1;
  return `<h3 class="sec">Mejoras</h3><div class="row">${PLOTI}<b>Parcela nueva<small>Tienes ${no} de ${N}</small></b>${no<N?`<button class="sell" data-up="plot"${S.coins<pc?' disabled':''}>Comprar ${COIN}${pc}</button>`:'<em>Completo</em>'}</div>`+
- `<div class="row">${STALLI}<b>Puesto del mercado<small>Atiende a ${S.slots} de ${MAXSLOT} clientes</small></b>${S.slots<MAXSLOT?`<button class="sell" data-up="slot"${S.coins<slotCost(ns)?' disabled':''}>Ampliar ${COIN}${slotCost(ns)}</button>`:'<em>Completo</em>'}</div>`+Ex.shop()+
+ `<div class="row">${STALLI}<b>Puesto del mercado<small>Atiende a ${S.slots} de ${MAXSLOT} clientes</small></b>${S.slots<MAXSLOT?`<button class="sell" data-up="slot"${S.coins<slotCost(ns)?' disabled':''}>Ampliar ${COIN}${slotCost(ns)}</button>`:'<em>Completo</em>'}</div>`+Ex.shop()+Fish.shop()+
  `<h3 class="sec">Abono</h3><p class="note">Hace que un cultivo crezca el doble de rápido. Toca una planta que esté creciendo para echárselo. Tienes ${S.fert} ${S.fert===1?'saco':'sacos'}.</p><div class="shop">`+FP.map(([n,c])=>`<div class="row">${FERT.replace('<svg','<svg class="p"')}<b>${n} ${n>1?'sacos':'saco'}</b><button class="sell" data-buy="${n}"${S.coins<c?' disabled':''}>Comprar ${COIN}${c}</button></div>`).join('')+'</div>'+sellHTML()}
 function barnHTML(){let tot=0,val=0;const PR=Object.values(CM).filter(c=>c.prod&&(S.inv[c.id]||0)>0);[...C,...PR].forEach(c=>{const q=S.inv[c.id]||0;tot+=q;val+=q*c.sell});const opened=nOpen();
  const tile=c=>`<div class="tile r${c.r}${own(c.id)?' mine':''}">${ICS(c.id)}<b>×${S.inv[c.id]}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`;
  const HV=invList().sort((a,b)=>a.r-b.r||a.n.localeCompare(b.n,'es'));
- return `<h3 class="sec">Cosechas</h3>`+(HV.length?`<div class="tiles">${HV.map(tile).join('')}</div>`:'')+(PR.length?`<h3 class="sec">Huerto y animales</h3><div class="tiles">${PR.map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${S.inv[c.id]}</b><span>${c.n}</span><small>&nbsp;</small></div>`).join('')}</div>`:'')+`
- <p class="note">${tot?`Tienes ${tot} ${tot===1?'producto':'productos'}, valorados en ${val} monedas. Entrégalos en los pedidos del mercado.`:'Aún no tienes cosechas. Siembra en el campo y aquí verás lo que guardas.'}</p>
- <h3 class="sec">Objetos</h3><div class="tiles"><div class="tile${S.fert?'':' zero'}">${FERT.replace('<svg','<svg class="p"')}<b>×${S.fert}</b><span>Abono</span><small>Crece el doble</small></div><div class="tile">${COIN.replace('<svg','<svg class="p"')}<b>${S.coins}</b><span>Monedas</span><small>&nbsp;</small></div></div>
+ return `<h3 class="sec">Cosechas</h3>`+(HV.length?`<div class="tiles">${HV.map(tile).join('')}</div>`:'')+(PR.some(c=>!c.fish)?`<h3 class="sec">Huerto y animales</h3><div class="tiles">${PR.filter(c=>!c.fish).map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${S.inv[c.id]}</b><span>${c.n}</span><small>&nbsp;</small></div>`).join('')}</div>`:'')+`
+ ${Fish.barn()}<p class="note">${tot?`Tienes ${tot} ${tot===1?'producto':'productos'}, valorados en ${val} monedas. Entrégalos en los pedidos del mercado.`:'Aún no tienes cosechas. Siembra en el campo y aquí verás lo que guardas.'}</p>
+ <h3 class="sec">Objetos</h3><div class="tiles"><div class="tile${S.fert?'':' zero'}">${FERT.replace('<svg','<svg class="p"')}<b>×${S.fert}</b><span>Abono</span><small>Crece el doble</small></div>${S.fs.rod?`<div class="tile${S.fs.bait?'':' zero'}">${BAITI}<b>×${S.fs.bait}</b><span>Cebo</span><small>Para pescar</small></div>`:''}<div class="tile">${COIN.replace('<svg','<svg class="p"')}<b>${S.coins}</b><span>Monedas</span><small>&nbsp;</small></div></div>
  <h3 class="sec">Tu granja</h3><div class="stats"><div><b>${S.lv}</b>nivel (${S.xp}/${need(S.lv)} exp.)</div><div><b>${S.done}</b>pedidos entregados</div><div><b>${opened}/${N}</b>parcelas</div><div><b>${S.slots}/${MAXSLOT}</b>clientes en el mercado</div></div>
  <div class="btns" style="justify-content:flex-start;margin-top:4px"><button class="lnk" data-go="p2p">Ir al mercado</button><button class="lnk alt" data-go="shop">Ir a la tienda</button></div>`}
 let sheet=null,sTab='ord',sheetAt=0;
@@ -985,6 +1114,8 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
  if(b.dataset.spr){if(S.sp.o||S.coins<SPC)return;S.coins-=SPC;S.sp.o=genSpecial();if(!S.sp.o){S.coins+=SPC;return}const[x,y]=ctr(b);float(x,y,`-${SPC}${COIN}`,'bad');snd(500,.05);hud();rPanel();save();return}
  if(b.dataset.x){const k=+b.dataset.x;S.orders[k]=null;S.wait[k]=Date.now()+OW;snd(250,.05);rPanel();save()}
  if(b.dataset.exs){Ex.ask(b.dataset.exs);return}
+  if(b.dataset.rod){Fish.buy(+b.dataset.rod);return}
+  if(b.dataset.bait){Fish.buyBait(+b.dataset.bait,b);return}
  if(b.dataset.up){b.dataset.up==='plot'?buyPlot():buySlot();return}
  if(b.dataset.buy){const pk=FP.find(f=>f[0]===+b.dataset.buy);if(!pk||S.coins<pk[1])return;S.coins-=pk[1];S.fert+=pk[0];const[x,y]=ctr(b);float(x,y,`+${pk[0]}${FERT}`);snd(700,.05,'triangle');hud();rSeeds();rSheet();save();return}
  if(b.dataset.fill){const o=S.orders[+b.dataset.fill],m=missCost(o);if(!m.buy||S.coins<m.cost)return;o.items.forEach(([id,q])=>{const h=S.inv[id]||0;if(h<q){S.mk.b[id]=(S.mk.b[id]||0)+(q-h);S.inv[id]=q}});S.coins-=m.cost;const[x,y]=ctr(b);float(x,y,`-${m.cost}${COIN}`,'bad');snd(500,.05);hud();rSeeds();rPanel();save();return}
@@ -1001,7 +1132,7 @@ const sndIc=()=>{$('#bSnd').innerHTML='<svg viewBox="0 0 24 24" fill="none" stro
 $('#bSnd').onclick=()=>{audioInit();openSheet('set')};
 if(S.snd===false){SET.sfx=0;SET.mus=0;S.snd=true;SET.save()}
 $('#bFs').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>toast('La pantalla completa no está disponible aquí'))}}catch(_){toast('La pantalla completa no está disponible aquí')}};
-function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la tienda del mercado. Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario.</li><li>Toca el <b>mercado</b> para entregar los pedidos de los vecinos, comprar cultivos de temporada o comprar abono y mejoras.</li><li>Empiezas con 6 parcelas y 2 clientes. En la tienda del mercado puedes comprar más parcelas (hasta 15) y ampliar el puesto (hasta 5 clientes).</li><li>Cada semana real es una estación: primavera, verano, otoño e invierno. Cambia los lunes a las 06:00 UTC. El icono de cada cultivo te dice su estación.</li><li>Hay 32 cultivos de 1 a 4 estrellas. Empiezas eligiendo uno entre dos y en cada nivel par eliges otro: primero de ★ y después más raros, hasta tener 16. Los ★ se siembran todo el año; los demás, solo en su estación. Cuanto más raro, más tarda (hasta 4 horas) y más vale.</li><li>Desde el nivel 10 puedes comprar ampliaciones de la granja en la Tienda: dos huertos con la fruta que elijas (manzana, pera, naranja o melocotón) en los niveles 10 y 20, y gallinas (nivel 15), cerdos (20), ovejas (25) y vacas (30). Cada ampliación añade un terreno nuevo al borde de la granja. Los frutales dan fruta solos. Los animales dan huevos, chuletas, lana y leche, pero antes hay que darles de comer 5 unidades de un cultivo ★ o ★★ (toca el corral). Toca la zona cuando esté lista para recogerlo. Los vecinos también te los pedirán.</li><li>El mercado tiene cada semana una cantidad limitada de los cultivos de temporada. No compra cosechas: lo que recoges es para los pedidos.</li><li>El pedido especial solo pide cultivos que puedes sembrar y paga más. Tras entregarlo llega otro a los 10 minutos, o al momento por 25 monedas. Los vecinos normales tardan 5 minutos en llegar.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
+function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la tienda del mercado. Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Desde el nivel 8 puedes comprar una caña en la Tienda y pescar en el <b>lago</b>: lanza, toca cuando el corcho se hunda y mantén pulsado para dejar al pez en la zona verde. Cada lanzamiento gasta un cebo (20 monedas) y cada estación hay peces distintos.</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario.</li><li>Toca el <b>mercado</b> para entregar los pedidos de los vecinos, comprar cultivos de temporada o comprar abono y mejoras.</li><li>Empiezas con 6 parcelas y 2 clientes. En la tienda del mercado puedes comprar más parcelas (hasta 15) y ampliar el puesto (hasta 5 clientes).</li><li>Cada semana real es una estación: primavera, verano, otoño e invierno. Cambia los lunes a las 06:00 UTC. El icono de cada cultivo te dice su estación.</li><li>Hay 32 cultivos de 1 a 4 estrellas. Empiezas eligiendo uno entre dos y en cada nivel par eliges otro: primero de ★ y después más raros, hasta tener 16. Los ★ se siembran todo el año; los demás, solo en su estación. Cuanto más raro, más tarda (hasta 4 horas) y más vale.</li><li>Desde el nivel 10 puedes comprar ampliaciones de la granja en la Tienda: dos huertos con la fruta que elijas (manzana, pera, naranja o melocotón) en los niveles 10 y 20, y gallinas (nivel 15), cerdos (20), ovejas (25) y vacas (30). Cada ampliación añade un terreno nuevo al borde de la granja. Los frutales dan fruta solos. Los animales dan huevos, chuletas, lana y leche, pero antes hay que darles de comer 5 unidades de un cultivo ★ o ★★ (toca el corral). Toca la zona cuando esté lista para recogerlo. Los vecinos también te los pedirán.</li><li>El mercado tiene cada semana una cantidad limitada de los cultivos de temporada. No compra cosechas: lo que recoges es para los pedidos.</li><li>El pedido especial solo pide cultivos que puedes sembrar y paga más. Tras entregarlo llega otro a los 10 minutos, o al momento por 25 monedas. Los vecinos normales tardan 5 minutos en llegar.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
  let armed=false;$('#mReset').onclick=e=>{if(!armed){armed=true;e.target.textContent='¿Seguro? Toca otra vez';return}S=fresh();S.tut=1;save();location.reload()}}
 $('#bHelp').onclick=help;
 $('#bInv').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>';$('#bInv').onclick=()=>{audioInit();openSheet('barn')};
@@ -1058,7 +1189,7 @@ const Walk=(()=>{const mats={},M=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial(
    let moving=true;if(w.pause>0){w.pause-=dt;moving=false}else{w.d+=w.sp*dt*w.dir;if(w.mode==='pp'&&(w.d>=w.len||w.d<=0)){w.d=Math.max(0,Math.min(w.len,w.d));w.dir*=-1;w.pause=w.wait||1}}
    const p=at(w,w.d);pose(w,p[0],p[1],p[2]*w.dir,p[3]*w.dir,t,moving)})}}})();
 let lastT0=0;
-function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();Walk.tick(t,t-lastT0);Ex.anim(t,t-lastT0);lastT0=t;
+function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();Walk.tick(t,t-lastT0);Ex.anim(t,t-lastT0);Fish.anim(t,t-lastT0);lastT0=t;
  cropM.forEach((m,i)=>{if(m&&m.userData.ready){const s=Math.max(0,Math.sin(t*4+i));m.position.y=s*.08;m.scale.set(1,1+s*.05,1)}});
  if(vilMesh)vilMesh.position.y=Math.abs(Math.sin(t*3))*.05;
  renderer.render(scene,cam)}
