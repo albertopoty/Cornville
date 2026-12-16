@@ -229,10 +229,10 @@ body[data-night="1"] #stage{background:radial-gradient(circle at 18% 22%,#fff 0 
 #dn{display:none;width:18px;height:18px}#dn svg{width:100%;height:100%}body[data-night="1"] #dn{display:inline-flex}
 .capb{display:flex;align-items:center;gap:10px;background:#fffaf0;border-radius:12px;padding:8px 10px;box-shadow:0 2px 0 #d9c08e;margin-bottom:4px}.capb>div{flex:1;display:flex;flex-direction:column;gap:4px}.capb b{font-weight:900}.capb span{display:block;height:10px;border-radius:5px;background:#e3d2ae;overflow:hidden}.capb i{display:block;height:100%;background:#58b947;border-radius:5px}.capb.full b{color:#c0392b}.capb.full i{background:#e2483a}.capb .lnk{align-self:center}
 .btns .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px}.btns .btn svg{width:18px;height:18px;flex:none}
-#fish{position:absolute;inset:0;z-index:1;touch-action:none}
+#fish{position:absolute;inset:0;z-index:1;touch-action:none;display:flex;align-items:center;justify-content:center;padding:calc(60px + env(safe-area-inset-top)) 10px 12px}
 #fish[hidden]{display:none}
 body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{display:none}
-.fp{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(60px + env(safe-area-inset-top));max-height:calc(100% - 72px - env(safe-area-inset-top));width:min(250px,40vw);background:var(--cream);border:3px solid #4b2e16;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;box-shadow:0 4px 0 #4b2e16}
+.fp{position:relative;max-height:100%;width:min(250px,40vw);background:var(--cream);border:3px solid #4b2e16;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;box-shadow:0 4px 0 #4b2e16}
 .fhd{display:flex;justify-content:space-between;align-items:center;gap:6px;font:400 18px/1.1 'Lilita One',sans-serif}
 .fbait{display:flex;align-items:center;gap:2px;font:900 15px Nunito,sans-serif}.fbait svg{width:24px;height:24px}
 .fp p{margin:0;font-weight:800;font-size:14px}
@@ -249,6 +249,7 @@ body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{di
 .fz.in{background:#9bf06add}
 .ff{position:absolute;left:50%;width:34px;height:22px;margin-bottom:-11px;transform:translateX(-50%)}
 .ff svg{width:100%;height:100%;display:block}
+.fcd{position:absolute;inset:0;display:grid;place-items:center;font:400 34px/1 'Lilita One',sans-serif;color:#fff;text-shadow:0 2px 0 #4b2e16,0 0 6px #4b2e16;pointer-events:none}.fcd:empty{display:none}
 .fprog{position:relative;width:14px;background:#e3d2ae;border-radius:7px;border:2px solid #4b2e16;overflow:hidden}
 .fprog i{position:absolute;left:0;right:0;bottom:0;background:#f6c64a}
 .fres{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.fres .ics svg{width:72px;height:72px}.fres b{font:400 20px/1.1 'Lilita One',sans-serif}.fres .nr{color:#2e7d32;font-weight:900}
@@ -853,8 +854,8 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-exb]');
 // each cast spends 1 bait, bought in the shop at 20 coins each (Alberto). Rods are bought in the shop (from level 8)
 const Fish=(()=>{
  const RODS=[null,{n:'Caña',lv:8,cost:300,z:.3,o:[.68,.26,.06]},{n:'Caña buena',lv:14,cost:900,z:.36,o:[.58,.31,.11]},{n:'Caña de experto',lv:22,cost:2200,z:.42,o:[.5,.34,.16]}];
- const BAITP=20,BAITK=[1,5,10],GIFT=5,SPD=[0,.3,.48,.7],box=$('#fish'),pan0=box.querySelector('.fp');
- let on=false,st='idle',t0=0,biteAt=0,biteEnd=0,nib=[],cur=null,z=0,zv=0,f=.5,ft=.5,ftT=0,prog=0,hold=false,saved=null,tw=null,res='',el={},pSe=-1,tick=0,gt=0;
+ const GRACE=1.5,BAITP=20,BAITK=[1,5,10],GIFT=5,SPD=[0,.3,.48,.7],box=$('#fish'),pan0=box.querySelector('.fp');
+ let on=false,st='idle',t0=0,biteAt=0,biteEnd=0,nib=[],cur=null,z=0,zv=0,f=.5,ft=.5,ftT=0,prog=0,gr=0,held=false,hold=false,saved=null,tw=null,res='',el={},pSe=-1,tick=0,gt=0;
  const mats={},MM=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
  const bx=(g,w,h,d,c,x,y,zz)=>{const m=new T.Mesh(BOX,MM(c));m.scale.set(w,h,d);m.position.set(x,y,zz);m.castShadow=true;g.add(m);return m};
  const fl=new T.Group();bx(fl,.18,.1,.18,'#fffaf0',0,-.03,0);bx(fl,.18,.12,.18,'#e2483a',0,.08,0);bx(fl,.04,.14,.04,'#3b2615',0,.2,0);fl.visible=false;scene.add(fl);
@@ -872,12 +873,12 @@ const Fish=(()=>{
   if(st==='idle')h+=`<p>${S.fs.bait?'Lanza el anzuelo y espera a que el corcho se hunda del todo.':`No te queda cebo. Cómpralo aquí o en la Tienda (${BAITP} monedas cada uno).`}</p><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar</button>`+
    `<button class="sell" data-fa="bait" data-n="5"${S.coins<5*BAITP?' disabled':''}>5 ${BAITI} ${COIN}${5*BAITP}</button>`;
   else if(st==='wait'||st==='bite')h+=`<p class="fbig${st==='bite'?' fgo':''}">${st==='bite'?'¡Ha picado! ¡Toca ya!':'Espera… Toca cuando el corcho se hunda del todo.'}</p><button class="btn${st==='bite'?' fgo':''}" data-fa="pull">¡Tirar!</button>`;
-  else if(st==='reel')h+=`<div class="fmeter"><div class="fbar"><i class="fz"></i><span class="ff">${FSIL}</span></div><div class="fprog"><i></i></div></div><p>Mantén pulsado para subir la zona verde y que el pez no se salga.</p>`;
+  else if(st==='reel')h+=`<div class="fmeter"><div class="fbar"><i class="fz"></i><span class="ff">${FSIL}</span><b class="fcd"></b></div><div class="fprog"><i></i></div></div><p class="fmsg">¡Prepárate! Mantén pulsado para subir la zona verde.</p>`;
   else h+=res;
   h+=`<button class="lnk alt" data-fa="exit">Salir</button>`;
-  pan0.innerHTML=h;el={z:pan0.querySelector('.fz'),f:pan0.querySelector('.ff'),p:pan0.querySelector('.fprog i')};if(st==='reel')draw()}
+  pan0.innerHTML=h;el={z:pan0.querySelector('.fz'),f:pan0.querySelector('.ff'),p:pan0.querySelector('.fprog i'),cd:pan0.querySelector('.fcd'),m:pan0.querySelector('.fmsg')};if(st==='reel')draw()}
  function camTo(b){tw={t:performance.now(),a:{zm,px:pan.x,py:pan.y},b}}
- function focus(){const zt=Math.min(2.8,Math.max(zm,2.4)),q=new T.Vector3(-8.3,0,4.6).applyMatrix4(cam.matrixWorldInverse),hw=base.hw/zt,hh=base.hh/zt;return{zm:zt,px:q.x-hw*.22-base.cx,py:q.y-base.cy+hh*.08}}
+ function focus(){const zt=Math.min(2.8,Math.max(zm,2.4)),q=new T.Vector3(-8.3,0,4.6).applyMatrix4(cam.matrixWorldInverse),hw=base.hw/zt,hh=base.hh/zt;return{zm:zt,px:q.x+hw*.5-base.cx,py:q.y-base.cy+hh*.08}}
  function ask(){const r=RODS[1];if(S.lv<r.lv){toast(`La pesca se desbloquea en el nivel ${r.lv}`);snd(420,.04);return}
   lockM=false;modal(`<h2>Pesca en el lago</h2><div class="exi"><span class="ics">${RODI}</span><p class="small">Pesca con caña en el lago. Cada lanzamiento gasta un cebo. Trae ${GIFT} cebos de regalo.</p></div><div class="btns"><button class="btn alt" data-close>Ahora no</button><button class="btn" data-rod="1" data-go2="1"${S.coins<r.cost?' disabled':''}>Comprar caña ${COIN}${r.cost}</button></div>`)}
  function buy(k,go){const r=RODS[k];if(!r||k!==S.fs.rod+1||S.lv<r.lv||S.coins<r.cost)return;S.coins-=r.cost;S.fs.rod=k;if(k===1)S.fs.bait+=GIFT;jingle();toast(k===1?`¡Ya tienes caña! Toca el lago para pescar`:`¡${r.n}! La zona verde es más grande`,true);closeModal();hud();rSheet();save();if(go){if(sheet)closeSheet();open()}}
@@ -887,16 +888,17 @@ const Fish=(()=>{
   nib=[];const k=Math.floor(Math.random()*3);for(let i=0;i<k;i++)nib.push({at:t0+900+Math.random()*(w-1500),s:0});snd(260,.12,'triangle');rp()}
  function pickFish(){const o=R().o,x=Math.random(),r=x<o[0]?1:x<o[0]+o[1]?2:3;return nowFish().find(c=>c.r===r)}
  function bite(){st='bite';cur=pickFish();biteEnd=gt+(cur.r===3?800:1000);const s=spot();splash(s.f[0],s.f[2]);snd(880,.06,'square');try{navigator.vibrate&&navigator.vibrate(90)}catch(_){}rp()}
- function reel(){st='reel';z=.3;zv=0;f=.5;ft=.5;ftT=.4;prog=.3;hold=true;snd(620,.05,'triangle');rp()}
+ function reel(){st='reel';z=.3;zv=0;f=.5;ft=.5;ftT=.4;prog=.3;gr=GRACE;hold=held=false;snd(620,.05,'triangle');rp()}
  function done(html){st='res';res=html;hold=false;fl.visible=line.visible=false;rp()}
  function lost(msg){snd(200,.15,'sawtooth');done(`<p class="fbig">${msg}</p><p>Has perdido el cebo.</p><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar otra vez</button>`)}
  function caught(){const c=cur,sz=Math.round(c.lo+(c.hi-c.lo)*Math.pow(Math.random(),1.6)),rec=S.fs.rec[c.id]||0,nw=sz>rec;if(nw)S.fs.rec[c.id]=sz;
   S.inv[c.id]=(S.inv[c.id]||0)+1;S.fs.n=(S.fs.n||0)+1;const s=spot();splash(s.f[0],s.f[2]);const[a,b]=scr(s.f[0],.6,s.f[2]),r=stage.getBoundingClientRect();float(a+r.left,b+r.top,`+1 ${ICON[c.id]}`);
   jingle();gain(c.xp+(nw&&rec?c.xp:0));rSeeds();rPanel();save();
   done(`<div class="fres">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i></b><span>${sz} cm</span>${nw?`<span class="nr">${rec?'¡Nuevo récord!':'¡Primera captura!'}</span>`:`<span>Récord: ${rec} cm</span>`}</div><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar otra vez</button>`)}
- function down(){audioInit();if(st==='wait'){lost('¡Muy pronto! El pez se ha asustado');return}if(st==='bite'){reel();return}if(st==='reel')hold=true}
+ function down(){audioInit();held=true;if(st==='wait'){lost('¡Muy pronto! El pez se ha asustado');return}if(st==='bite'){reel();return}if(st==='reel')hold=true}
  function draw(){const H=R().z;el.z.style.bottom=z*100+'%';el.z.style.height=H*100+'%';el.f.style.bottom=f*100+'%';el.p.style.height=Math.max(0,prog)*100+'%';el.z.classList.toggle('in',f>=z&&f<=z+H)}
- function step(dt){const H=R().z;zv+=(hold?3.6:-3)*dt;zv=Math.max(-1.4,Math.min(1.4,zv));z+=zv*dt;if(z<0){z=0;zv=0}if(z>1-H){z=1-H;zv=Math.min(0,zv)}
+ function step(dt){const H=R().z;if(gr>0){const n=Math.ceil(gr/.5);gr-=dt;const m=gr>0?Math.ceil(gr/.5):0;if(m!==n)snd(m?560:880,.05,'triangle');el.cd.textContent=gr>0?m:'';if(gr<=0){el.m.textContent='Mantén al pez dentro de la zona verde.';hold=held}draw();return}
+ zv+=(hold?3.6:-3)*dt;zv=Math.max(-1.4,Math.min(1.4,zv));z+=zv*dt;if(z<0){z=0;zv=0}if(z>1-H){z=1-H;zv=Math.min(0,zv)}
   ftT-=dt;if(ftT<=0){ft=.06+Math.random()*.88;ftT=.5+Math.random()*(1.7-cur.r*.35)}
   const d=ft-f,sp=SPD[cur.r]*(1+Math.abs(d)*1.5);f+=Math.sign(d)*Math.min(Math.abs(d),sp*dt);
   const inZ=f>=z&&f<=z+H;prog+=inZ?.3*dt:-(.13+.05*cur.r)*dt;tick+=dt;if(inZ&&tick>.18){tick=0;snd(1200+prog*500,.02,'square')}
@@ -914,11 +916,11 @@ const Fish=(()=>{
   if(!on||st==='res')return;
   fl.position.set(x,y,zz);fl.visible=true;const P=lineG.attributes.position;P.setXYZ(0,s.tip[0],s.tip[1],s.tip[2]);P.setXYZ(1,x,y+.26,zz);P.needsUpdate=true;line.visible=true}
  box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();down()});
- ['pointerup','pointercancel','blur'].forEach(ev=>window.addEventListener(ev,()=>hold=false));
+ ['pointerup','pointercancel','blur'].forEach(ev=>window.addEventListener(ev,()=>hold=held=false));
  box.addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b||b.disabled)return;audioInit();const a=b.dataset.fa;
   if(a==='cast')cast();else if(a==='bait')buyBait(+b.dataset.n,b);else if(a==='pull')down();else if(a==='exit')exit()});
  document.addEventListener('keydown',e=>{if(!on||sheet||!$('#modal').hidden)return;if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(st==='idle'||st==='res')cast();else down()}else if(e.code==='Escape')exit()});
- document.addEventListener('keyup',e=>{if(e.code==='Space')hold=false});
+ document.addEventListener('keyup',e=>{if(e.code==='Space')hold=held=false});
  $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-rod]');if(b&&!b.disabled){e.stopPropagation();audioInit();buy(+b.dataset.rod,!!b.dataset.go2)}});
  // orders: sometimes a ★ or ★★ fish of this season, once you own a rod. Special orders: fish you have already caught this season
  function addTo(items,prob){if(!S.fs.rod||Math.random()>prob)return;const L=seaFish().filter(c=>c.r<=2&&!items.some(i=>i[0]===c.id));if(!L.length)return;const c=Math.random()<.6?L[0]:L[1+Math.floor(Math.random()*(L.length-1))]||L[0];items.push([c.id,1+Math.floor(Math.random()*c.q)])}
