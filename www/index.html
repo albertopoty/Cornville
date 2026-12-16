@@ -242,6 +242,7 @@ body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{di
 .fp .btn,.fp .sell{width:100%;justify-content:center}
 .fp .sell svg{width:22px;height:22px}
 .fp .btn.fgo{background:#e2483a;box-shadow:0 3px 0 #a02a20}
+.fp .fhold{min-height:58px;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.fp .fhold.on{transform:translateY(3px);box-shadow:0 0 0 #2e7d32;filter:brightness(1.08)}
 .fp .lnk{align-self:stretch;text-align:center}
 .fmeter{display:flex;gap:8px;justify-content:center;height:min(170px,36vh);flex:none}
 .fbar{position:relative;width:48px;background:linear-gradient(#6cc3ee,#2e6f99);border-radius:10px;border:3px solid #4b2e16;overflow:hidden}
@@ -873,9 +874,9 @@ const Fish=(()=>{
   if(st==='idle')h+=`<p>${S.fs.bait?'Lanza el anzuelo y espera a que el corcho se hunda del todo.':`No te queda cebo. Cómpralo aquí o en la Tienda (${BAITP} monedas cada uno).`}</p><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar</button>`+
    `<button class="sell" data-fa="bait" data-n="5"${S.coins<5*BAITP?' disabled':''}>5 ${BAITI} ${COIN}${5*BAITP}</button>`;
   else if(st==='wait'||st==='bite')h+=`<p class="fbig${st==='bite'?' fgo':''}">${st==='bite'?'¡Ha picado! ¡Toca ya!':'Espera… Toca cuando el corcho se hunda del todo.'}</p><button class="btn${st==='bite'?' fgo':''}" data-fa="pull">¡Tirar!</button>`;
-  else if(st==='reel')h+=`<div class="fmeter"><div class="fbar"><i class="fz"></i><span class="ff">${FSIL}</span><b class="fcd"></b></div><div class="fprog"><i></i></div></div><p class="fmsg">¡Prepárate! Mantén pulsado para subir la zona verde.</p>`;
+  else if(st==='reel')h+=`<div class="fmeter"><div class="fbar"><i class="fz"></i><span class="ff">${FSIL}</span><b class="fcd"></b></div><div class="fprog"><i></i></div></div><p class="fmsg">¡Prepárate!</p><button class="btn fhold" data-fa="hold">Mantén pulsado</button>`;
   else h+=res;
-  h+=`<button class="lnk alt" data-fa="exit">Salir</button>`;
+  if(st!=='reel')h+=`<button class="lnk alt" data-fa="exit">Salir</button>`;
   pan0.innerHTML=h;el={z:pan0.querySelector('.fz'),f:pan0.querySelector('.ff'),p:pan0.querySelector('.fprog i'),cd:pan0.querySelector('.fcd'),m:pan0.querySelector('.fmsg')};if(st==='reel')draw()}
  function camTo(b){tw={t:performance.now(),a:{zm,px:pan.x,py:pan.y},b}}
  function focus(){const zt=Math.min(2.8,Math.max(zm,2.4)),q=new T.Vector3(-8.3,0,4.6).applyMatrix4(cam.matrixWorldInverse),hw=base.hw/zt,hh=base.hh/zt;return{zm:zt,px:q.x+hw*.5-base.cx,py:q.y-base.cy+hh*.08}}
@@ -897,7 +898,7 @@ const Fish=(()=>{
   done(`<div class="fres">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i></b><span>${sz} cm</span>${nw?`<span class="nr">${rec?'¡Nuevo récord!':'¡Primera captura!'}</span>`:`<span>Récord: ${rec} cm</span>`}</div><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar otra vez</button>`)}
  function down(){audioInit();held=true;if(st==='wait'){lost('¡Muy pronto! El pez se ha asustado');return}if(st==='bite'){reel();return}if(st==='reel')hold=true}
  function draw(){const H=R().z;el.z.style.bottom=z*100+'%';el.z.style.height=H*100+'%';el.f.style.bottom=f*100+'%';el.p.style.height=Math.max(0,prog)*100+'%';el.z.classList.toggle('in',f>=z&&f<=z+H)}
- function step(dt){const H=R().z;if(gr>0){const n=Math.ceil(gr/.5);gr-=dt;const m=gr>0?Math.ceil(gr/.5):0;if(m!==n)snd(m?560:880,.05,'triangle');el.cd.textContent=gr>0?m:'';if(gr<=0){el.m.textContent='Mantén al pez dentro de la zona verde.';hold=held}draw();return}
+ function step(dt){const H=R().z;if(gr>0){const n=Math.ceil(gr/.5);gr-=dt;const m=gr>0?Math.ceil(gr/.5):0;if(m!==n)snd(m?560:880,.05,'triangle');el.cd.textContent=gr>0?m:'';if(gr<=0){el.m.textContent='¡Que no se salga el pez!';hold=held}draw();return}
  zv+=(hold?3.6:-3)*dt;zv=Math.max(-1.4,Math.min(1.4,zv));z+=zv*dt;if(z<0){z=0;zv=0}if(z>1-H){z=1-H;zv=Math.min(0,zv)}
   ftT-=dt;if(ftT<=0){ft=.06+Math.random()*.88;ftT=.5+Math.random()*(1.7-cur.r*.35)}
   const d=ft-f,sp=SPD[cur.r]*(1+Math.abs(d)*1.5);f+=Math.sign(d)*Math.min(Math.abs(d),sp*dt);
@@ -915,8 +916,8 @@ const Fish=(()=>{
   else if(st==='reel'){y-=.1;x+=(f-.5)*.5;zz+=Math.sin(t*2.3)*.18;step(dt)}
   if(!on||st==='res')return;
   fl.position.set(x,y,zz);fl.visible=true;const P=lineG.attributes.position;P.setXYZ(0,s.tip[0],s.tip[1],s.tip[2]);P.setXYZ(1,x,y+.26,zz);P.needsUpdate=true;line.visible=true}
- box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();down()});
- ['pointerup','pointercancel','blur'].forEach(ev=>window.addEventListener(ev,()=>hold=held=false));
+ box.addEventListener('pointerdown',e=>{const hb=e.target.closest('[data-fa=hold]');if(hb){e.preventDefault();hb.classList.add('on');down();return}if(e.target.closest('button'))return;e.preventDefault();down()});
+ ['pointerup','pointercancel','blur'].forEach(ev=>window.addEventListener(ev,()=>{hold=held=false;const hb=box.querySelector('.fhold');if(hb)hb.classList.remove('on')}));
  box.addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b||b.disabled)return;audioInit();const a=b.dataset.fa;
   if(a==='cast')cast();else if(a==='bait')buyBait(+b.dataset.n,b);else if(a==='pull')down();else if(a==='exit')exit()});
  document.addEventListener('keydown',e=>{if(!on||sheet||!$('#modal').hidden)return;if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(st==='idle'||st==='res')cast();else down()}else if(e.code==='Escape')exit()});
