@@ -562,7 +562,7 @@ cam.position.set(50,42,50);cam.lookAt(0,0,0);cam.updateMatrixWorld();
 const hemi=new T.HemisphereLight(0xffffff,0x8a6a4a,.62);scene.add(hemi);
 const sun=new T.DirectionalLight(0xfff3dd,.78);sun.position.set(14,30,22);sun.castShadow=true;
 const small=Math.min(innerWidth,innerHeight)<500;sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);
-Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;
+Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:110});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;
 scene.add(sun);
 const BOX=new T.BoxGeometry(1,1,1);
 const MAT=new T.MeshLambertMaterial({color:0xffffff});
@@ -580,9 +580,11 @@ const STALLS=[[6.2,-10.2,'#e2483a'],[6.2,-7.3,'#3a7ad8'],[6.2,-4.4,'#f5c030']];
 const L=[];const b=(x,y,z,sx,sy,sz,c,m)=>L.push(m?[x,y,z,sx,sy,sz,c,m]:[x,y,z,sx,sy,sz,c]);
 const pathT=new Set();for(let x=-6;x<=11;x++)pathT.add(x+',-3');pathT.add('0,-2');pathT.add('1,-2');for(let z=-6;z<=-4;z++)pathT.add('11,'+z);for(let z=-12;z<=-4;z++)pathT.add('0,'+z);
 // lake on the left of the map: water inside the ellipse, beach ring around it (sand in summer, grass/snow other seasons)
-const LK=[-9.4,5.4,3.1,2.6],lakeE=(x,z)=>((x-LK[0])/LK[2])**2+((z-LK[1])/LK[3])**2,pond=(x,z)=>lakeE(x+.5,z+.5)<1,beach=(x,z)=>lakeE(x+.5,z+.5)<1.8;
+// lake (Alberto v36: bigger). lkT maps a point placed for the old lake [-9.4,5.4,3.1,2.6] onto this one
+const LK=[-10.2,5.2,3.9,3.2],lkT=(x,z)=>[LK[0]+(x+9.4)*LK[2]/3.1,LK[1]+(z-5.4)*LK[3]/2.6],lakeE=(x,z)=>((x-LK[0])/LK[2])**2+((z-LK[1])/LK[3])**2,pond=(x,z)=>lakeE(x+.5,z+.5)<1,beach=(x,z)=>lakeE(x+.5,z+.5)<1.8;
 // island v36 (Alberto: a bit bigger): cells x -15..16, z -12..15
-const IX0=-15,IX1=16,IZ0=-12,IZ1=15;
+// v36b (Alberto): the whole map is one rectangle: the expansion lots are already ground (bought = contents rise), empty corners are woods
+const IX0=-23,IX1=24,IZ0=-12,IZ1=15;
 for(let x=IX0;x<=IX1;x++)for(let z=IZ0;z<=IZ1;z++){const cx=x+.5,cz=z+.5;
  const edge=x===IX0||x===IX1||z===IZ1;
  b(cx,-2.2,cz,1,1.9,1,(x+z)&1?'#9a6a3e':'#8e6038');
@@ -590,7 +592,7 @@ for(let x=IX0;x<=IX1;x++)for(let z=IZ0;z<=IZ1;z++){const cx=x+.5,cz=z+.5;
  if(e<1.8){b(cx,-.3,cz,1,.28,1,(x+z)&1?'#f0dca0':'#e8d294');continue}
  const g=pathT.has(x+','+z)?((x+z)&1?'#e6cf96':'#dcc285'):((x+z)&1?'#7fc24c':'#76b945');
  b(cx,-.3,cz,1,.3,1,g);if(edge&&rnd()<.4){const ox=x===IX0?-.03:x===IX1?.03:0,oz=z===IZ0?-.03:z===IZ1?.03:0;b(cx+ox,-.74,cz+oz,1+Math.abs(ox)*2,.44,1+Math.abs(oz)*2,'#6aa83f')}}
-{const SP=[0,1],SU=[1],WI=[3],bL=(x,y,z,...r)=>b(LK[0]+(x+10)*LK[2]/3.4,y,LK[1]+(z-6.5)*LK[3]/2.8,...r);
+{const SP=[0,1],SU=[1],WI=[3],bL=(x,y,z,sx,sy,sz,...r)=>b(LK[0]+(x+10)*LK[2]/3.4,y,LK[1]+(z-6.5)*LK[3]/2.8,sx*LK[2]/3.4,sy,sz*LK[3]/2.8,...r);
  bL(-11.6,-.24,7.4,.5,.06,.4,'#4e9a33',SP);bL(-9.1,-.24,5.3,.4,.06,.4,'#4e9a33',SP);bL(-9.1,-.19,5.3,.12,.08,.12,'#f7a3c0',SP);
  for(let k=0;k<4;k++)bL(-7.35+k*.5,-.14,5.3,.48,.1,.8,k&1?'#a8743f':'#b8844f');[[-7.6,4.95],[-7.6,5.65],[-6.1,4.95],[-6.1,5.65]].forEach(([x,z])=>bL(x,-.6,z,.12,.6,.12,'#6b4423'));
  bL(-11.2,-.32,5.4,1.3,.3,.6,'#8a5a30',SP);bL(-11.2,-.04,5.4,1.1,.06,.4,'#a8743f',SP);bL(-11.2,-.04,5.4,.12,.08,.62,'#6b4423',SP);
@@ -630,10 +632,10 @@ const tree=(x,z,h)=>{b(x,0,z,.45,h,.45,'#7a4f2a');b(x,h-.2,z,1.7,1.2,1.7,'#4e9a3
 [[-13.5,-10.5,1.4],[-9,-10.8,1.2],[-4.5,-10.6,1.6],[-2.6,-10.9,1.3],[13.4,-11,1.2],[15.6,-11.2,1.4],[15.4,-4.8,1.3],[15.5,3.2,1.5],[15.6,10.4,1.2],[11.5,12.8,1.4],[13.8,14.6,1.5],[-12,10.3,1.3],[-8.5,14.4,1.2],[-13.6,-1.5,1.2],[-13.5,-4.5,1.5],[-12.6,-8,1.2],[13.4,7.8,1.1],[11.8,3.4,1.3]].forEach(a=>tree(...a));
 
 // forest behind the farm (Alberto): a strip of woods past the back edge with a dirt path in; a fox sits at its entrance. Tap = "Próximamente.."
-const FOR={x0:-15,x1:16,z0:-20,z1:-13},FOXP=[.5,-12.75];
+const FOR={x0:IX0,x1:IX1,z0:-20,z1:-13},FOXP=[.5,-12.75];
 {let fs=11;const fr=()=>(fs=(fs*16807)%2147483647)/2147483647;
  const fpath=new Set();for(let z=-13;z>=-16;z--)fpath.add('0,'+z);fpath.add('1,-16');for(let z=-16;z>=-19;z--)fpath.add('1,'+z);
- for(let x=FOR.x0;x<=FOR.x1;x++)for(let z=FOR.z0;z<=FOR.z1;z++){if((x===FOR.x0||x===FOR.x1)&&z===FOR.z0)continue;const cx=x+.5,cz=z+.5;
+ for(let x=FOR.x0;x<=FOR.x1;x++)for(let z=FOR.z0;z<=FOR.z1;z++){const cx=x+.5,cz=z+.5;
   b(cx,-2.2,cz,1,1.9,1,(x+z)&1?'#9a6a3e':'#8e6038');
   const pt=fpath.has(x+','+z);b(cx,-.3,cz,1,.3,1,pt?((x+z)&1?'#e6cf96':'#dcc285'):((x+z)&1?'#6fb042':'#68a83e'));
   if(x===FOR.x0||x===FOR.x1||z===FOR.z0){const ox=x===FOR.x0?-.03:x===FOR.x1?.03:0,oz=z===FOR.z0?-.03:0;b(cx+ox,-.74,cz+oz,1+Math.abs(ox)*2,.44,1+Math.abs(oz)*2,'#6aa83f')}}
@@ -642,6 +644,8 @@ const FOR={x0:-15,x1:16,z0:-20,z1:-13},FOXP=[.5,-12.75];
  for(let gx=FOR.x0+.9;gx<FOR.x1+1;gx+=1.75)for(let gz=FOR.z1+.4;gz>FOR.z0;gz-=1.7){const x=gx+(fr()-.5)*.8,z=gz-(fr()*.6)-(gz>FOR.z1?0:.0);
   if(x<FOR.x0+.5||x>FOR.x1+.5||z<FOR.z0+.6||near(x,z,1.25))continue;const back=z<FOR.z1-1.5,h=(back?1.9:1.3)+fr()*1.1;
   if(fr()<.55)pine(x,z,h+.6);else tree(x,z,h)}
+ // woods in the corner left of the barn, above the second orchard (x -23..-16, z -12..-3)
+ for(let gx=-22.2;gx<-15.6;gx+=1.75)for(let gz=-11.3;gz<-3;gz+=1.7){const x=gx+(fr()-.5)*.8,z=gz+(fr()-.5)*.6,h=1.4+fr()*1.3;if(fr()<.55)pine(x,z,h+.6);else tree(x,z,h)}
  [[-5.2,-13.1],[4.6,-13.3],[-10.5,-13.2],[9.7,-13.2],[-1.3,-14.4]].forEach(([x,z])=>{b(x,0,z,.8,.45,.8,'#4e9a33');b(x+.15,.3,z-.1,.5,.35,.5,'#5aa335')});
  [[-1.6,-13.3],[2.1,-14.1],[-.9,-15.6],[2.6,-17.2]].forEach(([x,z],k)=>{b(x,0,z,.09,.16,.09,'#f3ead6');b(x,.16,z,.26,.1,.26,k&1?'#c0392b':'#d9a066');if(!(k&1))return;b(x+.06,.26,z,.06,.02,.06,'#fffaf0')});
  b(-2.2,0,-12.9,1.4,.36,.36,'#7a4f2a');b(-2.92,0,-12.9,.06,.36,.36,'#c69a63');b(-1.4,.2,-12.75,.12,.24,.08,'#5aa335');
@@ -650,8 +654,8 @@ const FOR={x0:-15,x1:16,z0:-20,z1:-13},FOXP=[.5,-12.75];
 {const[x,z]=CLK;b(x,0,z,1.8,.3,1.8,'#a3a8ad');b(x,.3,z,1.4,.3,1.4,'#b8bdc2');b(x,.6,z,.8,3.4,.8,'#cfd3d6');[1.4,2.6].forEach(y=>b(x,y,z,.9,.12,.9,'#a3a8ad'));
  b(x,4,z,1.5,1.5,1.5,'#8e3326');b(x+.76,4.2,z,.04,1.1,1.1,'#fffaf0');b(x,4.2,z+.76,1.1,1.1,.04,'#fffaf0');[[0,.42],[0,-.42],[.42,0],[-.42,0]].forEach(([u,v])=>{b(x+.79,4.71+v,z+u,.03,.1,.1,'#3b2615');b(x+u,4.71+v,z+.79,.1,.1,.03,'#3b2615')});b(x,5.5,z,1.7,.2,1.7,'#7a2a20');b(x,5.7,z,1.2,.3,1.2,'#8e3326');b(x,6,z,.6,.3,.6,'#7a2a20');b(x,6.3,z,.12,.5,.12,'#f5c842');
  [[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]].forEach(([dx,dz])=>{b(x+dx,0,z+dz,.18,.9,.18,'#6b4423');b(x+dx,.9,z+dz,.3,.25,.3,'#f5c842')})}
-[[-12.2,6.2],[13.8,-8],[-6.4,12.6],[11.8,8],[-12.8,-11],[14.6,12.2]].forEach(([x,z])=>{b(x,0,z,.6,.35,.5,'#a3a8ad');b(x+.15,.35,z,.3,.2,.3,'#b8bdc2')});
-[[-6.5,4.6],[3.4,-5.2],[-2,-5.6],[9.8,1.5],[-6,7]].forEach(([x,z])=>{b(x,0,z,.6,.35,.5,'#a3a8ad');b(x+.15,.35,z,.3,.2,.3,'#b8bdc2')});
+[[-14.6,8.6],[13.8,-8],[-6.4,12.6],[11.8,8],[-12.8,-11],[14.6,12.2]].forEach(([x,z])=>{b(x,0,z,.6,.35,.5,'#a3a8ad');b(x+.15,.35,z,.3,.2,.3,'#b8bdc2')});
+[[-5.6,1],[3.4,-5.2],[-2,-5.6],[9.8,1.5],[-6,7]].forEach(([x,z])=>{b(x,0,z,.6,.35,.5,'#a3a8ad');b(x+.15,.35,z,.3,.2,.3,'#b8bdc2')});
 const busy=(x,z)=>(x>fx1-.4&&x<fx2+.4&&z>fz1-.4&&z<FZ2MAX+.4)||(x>-10&&x<-2&&z>-8&&z<-2)||(x>3.5&&x<10.5&&z>-12&&z<-2.6)||(Math.abs(x-.9)<1&&Math.abs(z-9.6)<1)||(Math.abs(x-CLK[0])<1.8&&Math.abs(z-CLK[1])<1.8)||pathT.has(Math.floor(x)+','+Math.floor(z))||beach(Math.floor(x),Math.floor(z));
 for(let k=0;k<190;k++){const x=-14.6+rnd()*31,z=-11.6+rnd()*27;if(busy(x,z))continue;const c=['#ffe27a','#fff','#f7a3c0','#b58cff','#ff8a5c'][k%5];b(x,0,z,.06,.2,.06,'#4f9a2e');b(x,.2,z,.16,.14,.16,c)}
 for(let k=0;k<140;k++){const x=-14.6+rnd()*31,z=-11.6+rnd()*27;if(busy(x,z))continue;b(x,0,z,.12,.16+rnd()*.12,.12,'#5aa335')}
@@ -722,7 +726,7 @@ function rVillagers(){if(vilMesh){scene.remove(vilMesh);vilMesh=null}const A=[];
  if(A.length){vilMesh=inst(A);scene.add(vilMesh)}}
 
 // camera fit, zoom & pan
-const isl=[];[IX0,IX1+1].forEach(x=>[-20,IZ1+1].forEach(z=>[-2.2,0].forEach(y=>isl.push(new T.Vector3(x,y,z)))));isl.push(new T.Vector3(-10,4.6,-7));
+const isl=[];[IX0,IX1+1].forEach(x=>[FOR.z0,IZ1+1].forEach(z=>[-2.2,0].forEach(y=>isl.push(new T.Vector3(x,y,z)))));isl.push(new T.Vector3(-10,4.6,-7));
 const fitPts=[];[fx1,fx2].forEach(x=>[fz1,fz2].forEach(z=>fitPts.push(new T.Vector3(x,0,z))));fitPts.push(new T.Vector3(CLK[0]+.9,0,CLK[1]+.9),new T.Vector3(LK[0]-LK[2]*.8,0,LK[1]+LK[3]*.7),new T.Vector3(CLK[0],6.5,CLK[1]),new T.Vector3(BARN[0],4.2,BARN[1]),new T.Vector3(MKT[0]+2.8,0,-3),new T.Vector3(MKT[0],2.8,-11.5),new T.Vector3(BARN[0]-2.2,0,BARN[1]+1.8));
 let base={cx:0,cy:0,hw:10,hh:10},IB={x0:-20,x1:20,y0:-20,y1:20},zm=1,ZMIN=.6,pan={x:0,y:0},W=1,H=1;
 const bounds=pts=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{const q=p.clone().applyMatrix4(cam.matrixWorldInverse);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)});return{x0,x1,y0,y1}};
@@ -776,8 +780,6 @@ Ex=(()=>{const RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
   [.25,.52].forEach(y=>A.push(at(0,y,hd,w,.1,.08,'#c08a52'),at(0,y,-hd,w,.1,.08,'#c08a52'),at(-hw,y,0,.08,.1,d,'#c08a52'),at(hw,y,0,.08,.1,d,'#c08a52')))};
  // the new land: same voxels as the island (dirt below, grass on top), a few flowers outside the fences
  function land(L){const A=[],r=lcg(Math.abs(L.x0*131+L.z0*17)+999);
-  for(let x=L.x0;x<=L.x1;x++)for(let z=L.z0;z<=L.z1;z++){const cx=x+.5-L.x,cz=z+.5-L.z;A.push(at(cx,-2.2,cz,1,1.9,1,(x+z)&1?'#9a6a3e':'#8e6038'),at(cx,-.3,cz,1,.3,1,(x+z)&1?'#7fc24c':'#76b945'))}
-  (L.fill||[]).forEach(([x,z])=>{const cx=x+.5-L.x,cz=z+.5-L.z;A.push(at(cx,-2.2,cz,1,1.9,1,'#8e6038'),at(cx,-.3,cz,1,.3,1,'#76b945'))});
   const fw=L.k==='pen'?L.w-2.4:L.w-1,fd=L.k==='pen'?L.d-2.4:L.d-1;
   for(let k=0;k<40;k++){const x=(r()-.5)*(L.w-.4),z=(r()-.5)*(L.d-.4);if(Math.abs(x)<fw/2+.3&&Math.abs(z)<fd/2+.3)continue;
    if(k%3)A.push(at(x,0,z,.12,.16+r()*.12,.12,'#5aa335'));else A.push(at(x,0,z,.06,.2,.06,'#4f9a2e'),at(x,.2,z,.16,.14,.16,['#ffe27a','#fff','#f7a3c0','#b58cff','#ff8a5c'][k%5]))}
@@ -842,7 +844,7 @@ Ex=(()=>{const RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
   if(L.k==='field'&&S.ex[L.id]){if(d.className!==cls)d.className=cls;return}
   if(s){if(s.hungry||s.f>=1){cls+=s.hungry?' rd hu':' rd';const ic=s.hungry?FEED[L.p][0]:s.p.id,r=d.querySelector('.rdy');if(r.dataset.p!==ic){r.dataset.p=ic;r.innerHTML=ICON[ic]}}else{cls+=' g';d.querySelector('.tm').textContent=fmt(s.left)}}
   else if(S.lv>=L.lv)cls+=' nb';if(d.className!==cls)d.className=cls});
-  const n=EXL.filter(L=>L.k!=='field'&&S.ex[L.id]).length;if(n!==nOwn){nOwn=n;const e=n?32:24;Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e});sun.shadow.camera.updateProjectionMatrix()}}
+  const n=EXL.filter(L=>L.k!=='field'&&S.ex[L.id]).length;if(n!==nOwn){nOwn=n;const e=34;Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e});sun.shadow.camera.updateProjectionMatrix()}}
  function place(){EXL.forEach(L=>{const d=MK[L.id];if(!d)return;const own=!!S.ex[L.id]&&L.k!=='field',[a,c]=own?scr(L.x,L.k==='orch'?3.6:2.4,L.z):scr(L.sx,1.4,L.sz);d.style.left=a+'px';d.style.top=c+'px'})}
  const fruitsUsed=()=>EXL.filter(L=>L.k==='orch'&&S.ex[L.id]).map(L=>S.ex[L.id].f);
  function prods(){return EXL.filter(L=>S.ex[L.id]&&L.k!=='field').map(L=>L.k==='orch'?S.ex[L.id].f:L.p).filter(id=>CM[id])}
@@ -884,7 +886,8 @@ const Fish=(()=>{
  const lineG=new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),line=new T.Line(lineG,new T.LineBasicMaterial({color:0x2a1a10}));line.visible=false;line.frustumCulled=false;scene.add(line);
  const ring=new T.Mesh(new T.RingGeometry(.2,.28,20),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);let ringT=9;
  // the float lands off the end of the jetty, or in the hole in the ice in winter (b = rod butt, tip = rod tip)
- const spot=()=>season()===3?{f:[-8.58,-.19,4.38],b:[-7.95,.12,4.85],tip:[-8.45,.95,4.5]}:{f:[-8.5,-.22,4.6],b:[-6.1,0,4.3],tip:[-7.35,1.4,4.4]};
+ const sp=([x,y,z])=>{const[a,c]=lkT(x,z);return[a,y,c]},SPW={f:sp([-8.58,-.19,4.38]),b:sp([-7.95,.12,4.85]),tip:sp([-8.45,.95,4.5])},SPS={f:sp([-8.5,-.22,4.6]),b:sp([-6.1,0,4.3]),tip:sp([-7.35,1.4,4.4])};
+ const spot=()=>season()===3?SPW:SPS;
  function place3d(){const s=spot(),[a,b,c]=s.b,[x,y,zz]=s.tip;rod.position.set((a+x)/2,(b+y)/2,(c+zz)/2);rod.lookAt(x,y,zz);rodM.scale.z=Math.hypot(x-a,y-b,zz-c)}
  const splash=(x,zz)=>{ring.position.set(x,-.2,zz);ringT=0};
  const R=()=>RODS[Math.max(1,S.fs.rod)];
