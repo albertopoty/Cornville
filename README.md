@@ -43,3 +43,8 @@ cd android && ./gradlew assembleDebug
 ```
 
 Para probar la versión web, abre `www/index.html` con un servidor local, por ejemplo `npx serve www`.
+
+## Google Play
+
+- `.github/workflows/play.yml` compila `Cornville.aab` firmado (se lanza a mano en Actions). Necesita los secretos `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`.
+- Política de privacidad: `www/privacidad.html`. Borrado de cuenta: `www/borrar-cuenta.html` y la función `supabase/delete_my_account.sql` (botón «Borrar mi cuenta» en el perfil).

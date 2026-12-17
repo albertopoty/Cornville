@@ -263,6 +263,7 @@ body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{di
 @media (max-width:760px){.seed .pr{font-size:11px}.seed{padding:3px 5px;column-gap:4px}.seed .ic{width:24px;height:24px}}
 @media (max-height:430px){.ib{width:34px;height:34px}.seed{min-height:40px;padding:3px 6px}.seed .ic{width:26px;height:26px}.av{width:34px;height:34px}.who small{display:none}#zoom button{width:34px;height:34px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tlnk{background:none;border:0;padding:0;font:inherit;color:#2e7d32;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1059,6 +1060,11 @@ const Cloud={sb:null,user:null,busy:false,lastUp:0,lastT:0,err:'',
   const q=new URL(url.replace(SB_CB,'https://x/cb'));const code=q.searchParams.get('code'),er=q.searchParams.get('error_description');
   if(er){this.err=er;this.busy=false;rSheet();return}if(code){const{error}=await this.sb.auth.exchangeCodeForSession(code);if(error)this.err=error.message;else toast('¡Sesión iniciada!',true)}this.busy=false;rSheet()},
  async logout(){if(!this.sb)return;await this.upload(true);await this.sb.auth.signOut();this.user=null;toast('Sesión cerrada');rSheet()},
+ delAsk:0,
+ async delAccount(){if(!this.user||this.busy)return;if(Date.now()-this.delAsk>8e3){this.delAsk=Date.now();rSheet();return}
+  this.busy=true;this.delAsk=0;rSheet();const{error}=await this.sb.rpc('delete_my_account');
+  if(error){this.busy=false;this.err='No se pudo borrar la cuenta: '+error.message;rSheet();return}
+  try{await this.sb.auth.signOut({scope:'local'})}catch(_){}this.user=null;this.busy=false;delete S.cu;save();toast('Cuenta borrada');rSheet()},
  async sync(){const u=this.user;if(!u)return;
   try{const{data:pr}=await this.sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
    if(pr){if(Profile.d.name==='Granjero'&&pr.name)Profile.d.name=pr.name;if(!Profile.d.photo&&pr.photo)Profile.d.photo=pr.photo;Profile.save();hudAv()}
@@ -1074,7 +1080,7 @@ const Cloud={sb:null,user:null,busy:false,lastUp:0,lastT:0,err:'',
  async pushProfile(){if(!this.user)return;const d=Profile.d;await this.sb.from('profiles').upsert({id:this.user.id,name:d.name.slice(0,18)||'Granjero',photo:d.photo||null,level:S.lv,xp:S.xp,updated_at:new Date().toISOString()})},
  async upload(force){if(!this.user||window.__noSave)return;if(!force&&S.t===this.lastT)return;this.lastT=S.t;try{S.cu=this.user.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}await this.sb.from('saves').upsert({user_id:this.user.id,data:S,updated_at:new Date().toISOString()});if(force||Date.now()-this.lastUp>3e5){this.lastUp=Date.now();await this.pushProfile()}}catch(e){}},
  html(){if(!this.sb)return '<p class="note">No se pudo cargar el sistema de cuentas.</p>';
-  if(this.user){const m=this.user.email||'';return `<div class="row"><b>Conectado con Google<small>${esc(m)} · tu partida se guarda en la nube</small></b><button class="sell" data-acc="out">Cerrar sesión</button></div>`}
+  if(this.user){const m=this.user.email||'';return `<div class="row"><b>Conectado con Google<small>${esc(m)} · tu partida se guarda en la nube</small></b><button class="sell" data-acc="out">Cerrar sesión</button></div><p class="note"><button class="tlnk" data-acc="del" style="color:#c0392b">${this.busy?'Borrando…':Date.now()-this.delAsk<8e3?'Pulsa otra vez para borrar tu cuenta y tu partida en la nube':'Borrar mi cuenta'}</button> · <button class="tlnk" data-acc="priv">Privacidad</button></p>${this.err?`<p class="note" style="color:#c0392b">${esc(this.err)}</p>`:''}`}
   if(!NATIVE&&FRAMED)return '<p class="note">Para iniciar sesión con Google, abre el juego en su página web o en la app de Android.</p>';
   return `<div class="row"><b>Inicia sesión con Google<small>Guarda tu partida en la nube y comercia con otros granjeros.</small></b><button class="sell buy" data-acc="in"${this.busy?' disabled':''}>${this.busy?'Abriendo…':'Entrar con Google'}</button></div>${this.err?`<p class="note" style="color:#c0392b">${esc(this.err)}</p>`:''}`}};
 function setPhoto(file){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=160,cv2=document.createElement('canvas');cv2.width=cv2.height=z;const m=Math.min(im.width,im.height);cv2.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);
@@ -1220,7 +1226,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
  if(b.dataset.go){if(b.dataset.go==='shop'||b.dataset.go==='p2p'){sTab=b.dataset.go;openSheet('mkt',1);if(sTab==='p2p')P2P.refresh()}else openSheet(b.dataset.go);return}
  if(b.dataset.d)deliver(+b.dataset.d,b);
  if(b.dataset.spd)deliverSp(b);
- if(b.dataset.acc){if(b.dataset.acc==='in')Cloud.login();else Cloud.logout();return}
+ if(b.dataset.acc){const a=b.dataset.acc;if(a==='del')Cloud.delAccount();else if(a==='priv'){const u='https://albertopoty.github.io/Cornville/privacidad.html';if(NATIVE)Capacitor.nativePromise('Browser','open',{url:u}).catch(()=>{});else window.open(u,'_blank')}else if(a==='in')Cloud.login();else Cloud.logout();return}
  if(b.dataset.spx){if(S.sp.o||S.coins<SPXC||spLeft()>0)return;S.coins-=SPXC;spd().x++;S.sp.o=genSpecial();const[x,y]=ctr(b);float(x,y,`-${SPXC}${COIN}`,'bad');snd(500,.05);hud();rPanel();save();return}
   if(b.dataset.spq){if(!S.sp.o)return;S.sp={o:null,at:Date.now()+SPW};spd().n++;snd(250,.05);toast(`Pedido especial quitado: te quedan ${Math.max(0,spLeft())} hoy`);rPanel();save();return}
   if(b.dataset.spr){if(S.sp.o||S.coins<SPC||spLeft()<1)return;S.coins-=SPC;S.sp.o=genSpecial();if(!S.sp.o){S.coins+=SPC;return}const[x,y]=ctr(b);float(x,y,`-${SPC}${COIN}`,'bad');snd(500,.05);hud();rPanel();save();return}
