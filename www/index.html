@@ -11,7 +11,8 @@
 <style>
 :root{color-scheme:light;--wood:#6b4423;--wood2:#8a5a30;--cream:#f7ecd2;--ink:#3b2615;--corn:#f6c64a;--red:#e2483a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0}
 html{background:#6b4423}
 body{background:var(--wood);color:var(--ink);font:600 15px/1.3 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -322,7 +323,7 @@ const SND_ON='<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4
 const FS='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 
 // shown in Ajustes (Alberto). Number = APK build of this release; bump it on each publish
-const VERSION='v.beta.2026.38';
+const VERSION='v.beta.2026.39';
 const SEAS=['Primavera','Verano','Otoño','Invierno'];
 // each rarity spreads its 8 crops from lo to hi seconds (geometric steps); every season gets one fast and one slow crop.
 // pay and XP grow slower than time, so fast crops earn more per minute and slow ones more per harvest.
@@ -492,9 +493,10 @@ const need=l=>Math.round(30*l*(1+(l-1)*.2));
 const ORDER=[0,1,2,4,5,6,3,7,8,9,10,11];
 const nOpen=()=>S.plots.filter(P=>P.u).length,bigField=()=>!!(S.ex&&S.ex.campo),nMax=()=>bigField()?N:NB,fRows=()=>bigField()?6:3;
 const plotCost=()=>nOpen()<6?15:50+(nOpen()-6)*35;
-const MAXSLOT=5,slotCost=n=>[0,0,0,120,250,450][n];
+// market stall (Alberto 2026-12-20): level 1 = 3 orders, level 2 = 6, level 3 = 9; the special order is extra
+const SLOTSTEP=3,MAXSLOT=9,stallLv=()=>Math.ceil(S.slots/SLOTSTEP),slotCost=n=>[0,0,300,900][n];
 const FP=[[1,6],[5,25],[12,54]];
-const fresh=()=>({coins:40,xp:0,lv:1,inv:{},plots:Array.from({length:N},(_,i)=>({u:ORDER.indexOf(i)>=0&&ORDER.indexOf(i)<START,c:null,p:0,w:false})),orders:[null,null],wait:[0,2500].map(d=>Date.now()+d),slots:2,sel:'trigo',done:0,snd:true,t:Date.now(),tut:0,fert:3,own:[],no:[],offer:null,sp:{o:null,at:0},tut2:1,ex:{}});
+const fresh=()=>({coins:40,xp:0,lv:1,inv:{},plots:Array.from({length:N},(_,i)=>({u:ORDER.indexOf(i)>=0&&ORDER.indexOf(i)<START,c:null,p:0,w:false})),orders:[null,null,null],wait:[0,2500,5000].map(d=>Date.now()+d),slots:3,sel:'trigo',done:0,snd:true,t:Date.now(),tut:0,fert:3,own:[],no:[],offer:null,sp:{o:null,at:0},tut2:1,ex:{}});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 // v9: field went from 5x3 (15 plots) to 4x3 (12). Keep plots in columns 0-3; plots of the old 5th column move to a free spot, or are refunded
@@ -508,6 +510,7 @@ if(!S||!Array.isArray(S.plots)||S.plots.length!==N)S=fresh();
 if(typeof S.fert!=='number')S.fert=3;if(!S.fs||typeof S.fs!=='object')S.fs={rod:0,bait:0,n:0,rec:{}};if(typeof S.cap!=='number')S.cap=50;if(!S.ex||typeof S.ex!=='object')S.ex={};if(S.ex.campo)for(let i=NB;i<N;i++)S.plots[i].u=true;
 if(!Array.isArray(S.own)){S.own=S.own2&&typeof S.own2==='object'?Object.values(S.own2).filter(id=>CM[id]).sort((a,b)=>CM[a].r-CM[b].r):[];S.no=[];S.offer=null}delete S.own2;if(typeof S.tut2!=='number')S.tut2=99;if(!S.sp||typeof S.sp!=='object')S.sp={o:null,at:0};S.orders=S.orders.map(o=>o&&o.items&&o.items.some(([id])=>CM[id]&&CM[id].se===season())?o:null);if(!Array.isArray(S.no))S.no=[];
 if(typeof S.slots!=='number'){const k=S.orders.map((o,i)=>i).sort((a,b)=>(S.orders[b]?1:0)-(S.orders[a]?1:0)).slice(0,2);S.orders=k.map(i=>S.orders[i]);S.wait=k.map(i=>S.wait[i]||Date.now());S.slots=2}
+{const n=Math.min(MAXSLOT,Math.max(SLOTSTEP,Math.ceil(S.slots/SLOTSTEP)*SLOTSTEP));while(S.orders.length<n){S.orders.push(null);S.wait.push(Date.now()+2000+S.orders.length*1500)}S.orders.length=n;S.wait.length=n;S.slots=n}
 // barn capacity (Alberto): everything stored counts (crops, fruit, animal products, fish; not fertilizer or bait). Starts at 50, +50 per upgrade up to 2000.
 // Saves that already hold more keep it all; they just can't store more until they go below the limit
 const CAP0=50,CAPSTEP=50,CAPMAX=2000,capCost=()=>Math.round(S.cap*1.25/25)*25;
@@ -764,6 +767,14 @@ function placeMarks(){if(Ex)Ex.place();S.plots.forEach((_,i)=>{const[x,z]=plotC(
  const[d,e]=scr(MKT[0]+.3,3.4,MKT[1]);const m=$('#bgM');m.style.left=d+'px';m.style.top=e+'px';m.classList.toggle('off',d<0||d>W||e<0||e>H)}
 const plotScr=i=>{const[x,z]=plotC(i);const[a,c]=scr(x,.8,z);const r=stage.getBoundingClientRect();return[a+r.left,c+r.top]};
 new ResizeObserver(fit).observe(stage);
+// mobile landscape (Alberto 2026-12-20): pulling down the notification bar could scroll the whole page and leave it shifted.
+// The game never scrolls as a page, so snap the page and its fixed layers back to 0 whenever anything moves them
+const unshift=()=>{if(scrollX||scrollY)scrollTo(0,0);for(const e of [document.documentElement,document.body,$('#app'),stage])if(e&&(e.scrollTop||e.scrollLeft)){e.scrollTop=0;e.scrollLeft=0}};
+['scroll','resize','orientationchange','focus','pageshow'].forEach(ev=>addEventListener(ev,()=>{unshift();requestAnimationFrame(unshift);setTimeout(unshift,300)},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){unshift();setTimeout(unshift,300)}});
+document.addEventListener('touchend',()=>setTimeout(unshift,50),{passive:true});
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>setTimeout(unshift,50));visualViewport.addEventListener('scroll',()=>setTimeout(unshift,50))}
+$('#app').addEventListener('scroll',unshift,{passive:true});document.body.addEventListener('scroll',unshift,{passive:true});
 
 // ---------- plots ----------
 const stKey=[];
@@ -990,7 +1001,7 @@ const BARNI='<svg class="p" viewBox="0 0 40 40"><path d="M5 17L20 6l15 11v19H5z"
 const capRow=()=>{const c=capCost();return `<div class="row">${BARNI}<b>Granero<small>Guarda ${stored()} de ${S.cap} · máximo ${CAPMAX}</small></b>${S.cap<CAPMAX?`<button class="sell" data-up="cap"${S.coins<c?' disabled':''}>+${CAPSTEP} ${COIN}${c}</button>`:'<em>Completo</em>'}</div>`};
 const capBar=()=>{const n=stored(),f=Math.min(1,n/S.cap);return `<div class="capb${n>=S.cap?' full':''}"><div><b>Granero ${n}/${S.cap}</b><span><i style="width:${f*100}%"></i></span></div>${S.cap<CAPMAX?'<button class="lnk alt" data-go="up">Ampliar</button>':''}</div>`};
 function buyCap(){if(S.cap>=CAPMAX)return;const c=capCost();if(S.coins<c)return;S.coins-=c;S.cap=Math.min(CAPMAX,S.cap+CAPSTEP);hud();jingle();toast(`¡Granero más grande! Caben ${S.cap}`);rSheet();save()}
-function buySlot(){const n=S.slots+1;if(n>MAXSLOT||S.coins<slotCost(n))return;S.coins-=slotCost(n);S.slots=n;S.orders.push(null);S.wait.push(Date.now()+3000);hud();jingle();toast('¡El mercado atiende a un cliente más!');rPanel();save()}
+function buySlot(){const l=stallLv()+1;if(l>MAXSLOT/SLOTSTEP||S.coins<slotCost(l))return;S.coins-=slotCost(l);for(let i=0;i<SLOTSTEP;i++){S.orders.push(null);S.wait.push(Date.now()+3000+i*4000)}S.slots+=SLOTSTEP;hud();jingle();toast(`¡Puesto de nivel ${l}! Ahora atiendes a ${S.slots} clientes`);rPanel();save()}
 
 // ---------- input: tap/drag plots, tap buildings, pan, pinch, wheel ----------
 const ray=new T.Raycaster(),NDC=new T.Vector2();
@@ -1194,9 +1205,9 @@ function sellHTML(){const se=season(),L=C.filter(c=>c.se===se);
  `<p class="note">La tienda no compra cosechas. Lo que recoges sirve para los pedidos de los vecinos y para venderlo a otros granjeros en la pestaña Mercado.</p>`}
 const fmtD=ms=>{const h=Math.max(0,Math.floor(ms/36e5)),d=Math.floor(h/24);return d?`${d}d ${h%24}h`:h?`${h}h`:`${Math.max(1,Math.ceil(ms/6e4))} min`};
 // market sheet (Alberto): Pedidos | Tienda (pueblo + online between players) | Mejoras
-function upHTML(){const no=nOpen(),pc=plotCost(),ns=S.slots+1;
+function upHTML(){const no=nOpen(),pc=plotCost(),ns=stallLv()+1;
  return `<h3 class="sec">Tu granja</h3><div class="row">${PLOTI}<b>Parcela nueva<small>Tienes ${no} de ${nMax()}</small></b>${no<NB?`<button class="sell" data-up="plot"${S.coins<pc?' disabled':''}>Comprar ${COIN}${pc}</button>`:'<em>Completo</em>'}</div>`+
- `<div class="row">${STALLI}<b>Puesto del mercado<small>Atiende a ${S.slots} de ${MAXSLOT} clientes</small></b>${S.slots<MAXSLOT?`<button class="sell" data-up="slot"${S.coins<slotCost(ns)?' disabled':''}>Ampliar ${COIN}${slotCost(ns)}</button>`:'<em>Completo</em>'}</div>`+capRow()+Ex.shop()+Fish.shop()}
+ `<div class="row">${STALLI}<b>Puesto del mercado<small>Nivel ${stallLv()} de ${MAXSLOT/SLOTSTEP} · ${S.slots} pedidos${S.slots<MAXSLOT?' · el siguiente nivel atiende '+(S.slots+SLOTSTEP):''} (más el especial)</small></b>${S.slots<MAXSLOT?`<button class="sell" data-up="slot"${S.coins<slotCost(ns)?' disabled':''}>Nivel ${ns} ${COIN}${slotCost(ns)}</button>`:'<em>Completo</em>'}</div>`+capRow()+Ex.shop()+Fish.shop()}
 function shopHTML(){return `<h3 class="sec">Abono</h3><p class="note">Hace que un cultivo crezca el doble de rápido. Toca una planta que esté creciendo para echárselo. Tienes ${S.fert} ${S.fert===1?'saco':'sacos'}.</p><div class="shop">`+FP.map(([n,c])=>`<div class="row">${FERT.replace('<svg','<svg class="p"')}<b>${n} ${n>1?'sacos':'saco'}</b><button class="sell" data-buy="${n}"${S.coins<c?' disabled':''}>Comprar ${COIN}${c}</button></div>`).join('')+'</div>'+Fish.shop('bait')+sellHTML()}
 function barnHTML(){let tot=0,val=0;const PR=Object.values(CM).filter(c=>c.prod&&(S.inv[c.id]||0)>0);[...C,...PR].forEach(c=>{const q=S.inv[c.id]||0;tot+=q;val+=q*c.sell});const opened=nOpen();
  const tile=c=>`<div class="tile r${c.r}${own(c.id)?' mine':''}">${ICS(c.id)}<b>×${num(S.inv[c.id])}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`;
