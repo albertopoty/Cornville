@@ -56,6 +56,17 @@ jobs:
       - name: Copiar el juego
         run: npx cap sync android
 
+      - name: Firma fija y número de versión
+        run: |
+          # Siempre la misma clave: así cada APK nueva se instala encima de la anterior sin desinstalar.
+          # Es una clave solo para la APK de pruebas (la de Google Play es otra y no está en el repo).
+          mkdir -p ~/.android
+          cp firma/apk-pruebas.keystore ~/.android/debug.keystore
+          # versionCode sube en cada compilación para que Android lo trate como actualización
+          NAME=$(grep -o 'v\.beta\.[0-9.]*' www/index.html | head -1 | sed 's/^v\.//')
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"${NAME:-1.0}\"/" android/app/build.gradle
+          grep -nE "versionCode|versionName" android/app/build.gradle
+
       - name: Compilar APK
         working-directory: android
         run: |
