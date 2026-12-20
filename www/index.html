@@ -1083,7 +1083,7 @@ const Cloud={sb:null,user:null,busy:false,lastUp:0,lastT:0,err:'',
    if(!R||!R.plots){await this.upload(true)}
    else if(S.cu===u.id&&(S.t||0)>=(R.t||0)){if(S.t!==R.t)await this.upload(true);else this.lastT=S.t}
    else this.useCloud(R)}
-  catch(e){this.err='Sin conexión con el servidor';if(sheet==='prof')rSheet()}P2P.claim()},
+  catch(e){this.err='Sin conexión con el servidor';if(sheet==='prof')rSheet()}P2P.claim();P2P.live()},
  useCloud(R){window.__noSave=true;R.cu=this.user&&this.user.id;try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}toast('Cargando tu partida…');setTimeout(()=>location.reload(),400)},
  async pushProfile(){if(!this.user)return;const d=Profile.d;await this.sb.from('profiles').upsert({id:this.user.id,name:d.name.slice(0,18)||'Granjero',photo:d.photo||null,level:S.lv,xp:S.xp,updated_at:new Date().toISOString()})},
  async upload(force){if(!this.user||window.__noSave)return;if(!force&&S.t===this.lastT)return;this.lastT=S.t;try{S.cu=this.user.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}await this.sb.from('saves').upsert({user_id:this.user.id,data:S,updated_at:new Date().toISOString()});if(force||Date.now()-this.lastUp>3e5){this.lastUp=Date.now();await this.pushProfile()}}catch(e){}},
@@ -1109,7 +1109,9 @@ const P2P={list:[],mine:[],loaded:0,busy:false,act:false,err:'',sel:null,q:1,p:0
  async claim(){if(!this.on()||this.claiming)return;this.claiming=true;
   try{const{data,error}=await Cloud.sb.rpc('claim_sales');if(!error&&data&&data.length){let c=0;data.forEach(o=>c+=o.price);S.coins+=c;save();hud();Cloud.upload(true);jingle();
    const o=data[0],cr=CM[o.crop];toast(data.length===1?`${o.buyer_name||'Alguien'} te compró ${o.qty} ${cr?cr.n.toLowerCase():''}: +${c} monedas`:`Vendiste ${data.length} ofertas: +${c} monedas`,true);
-   this.mine=this.mine.filter(m=>!data.some(d=>d.id===m.id));rPanel()}}catch(e){}this.claiming=false},
+   this.mine=this.mine.filter(m=>!data.some(d=>d.id===m.id));rPanel();if(sheet)rSheet()}}catch(e){}this.claiming=false},
+ // realtime: when someone buys one of my offers, collect at once (polling below is the fallback)
+ live(){if(!this.on())return;const uid=Cloud.user.id;if(this.ch&&this.chU===uid)return;try{if(this.ch)Cloud.sb.removeChannel(this.ch);this.chU=uid;this.ch=Cloud.sb.channel('sales-'+uid).on('postgres_changes',{event:'UPDATE',schema:'public',table:'offers',filter:'seller=eq.'+uid},r=>{if(r.new&&r.new.status==='sold'&&!r.new.paid)this.claim()}).subscribe()}catch(e){}},
  async publish(btn){const id=this.sel,q=this.q,p=this.p;if(this.act||!id||(S.inv[id]||0)<q||p<1||this.mine.length>=MAXOFF)return;this.act=true;
   S.inv[id]-=q;save();rSeeds();rPanel();
   try{const{data,error}=await Cloud.sb.rpc('create_offer',{p_crop:id,p_qty:q,p_price:p});if(error)throw error;
@@ -1252,7 +1254,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
 
 // ---------- hud, help ----------
 function hud(){const se=season();$('#sic').innerHTML=SICON[se];$('#sen').textContent=SEAS[se];$('#sel').textContent=fmtD(weekLeft());$('#sep').title=`${SEAS[se]}: cambia de estación en ${fmtD(weekLeft())}`;$('#coins').textContent=num(S.coins);$('#lv').textContent=S.lv;$('#xpf').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('#lvp').title=`Nivel ${S.lv}: ${S.xp}/${need(S.lv)} de experiencia`;document.querySelectorAll('#seeds .seed[data-id]').forEach(b=>b.classList.toggle('poor',S.coins<CM[b.dataset.id].seed))}
-$('#hc').innerHTML=COIN;Profile.load();hudAv();Cloud.init();setInterval(()=>{Cloud.upload(false);P2P.claim()},60e3);setInterval(()=>{if(sheet==='mkt'&&sTab==='p2p'&&!document.hidden)P2P.refresh()},20e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.upload(false)});$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
+$('#hc').innerHTML=COIN;Profile.load();hudAv();Cloud.init();setInterval(()=>Cloud.upload(false),60e3);setInterval(()=>{if(!document.hidden)P2P.claim()},15e3);setInterval(()=>{if(sheet==='mkt'&&sTab==='p2p'&&!document.hidden)P2P.refresh()},20e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.upload(false);else P2P.claim()});$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
 $('#sheet').addEventListener('change',e=>{if(e.target.id==='pPhoto')setPhoto(e.target.files[0]);if(e.target.id==='pName'){const v=e.target.value.trim().slice(0,18);if(v){Profile.d.name=v;Profile.save();Cloud.pushProfile().catch(()=>{});hudAv();toast('Nombre guardado')}else e.target.value=Profile.d.name}});
 $('#sheet').addEventListener('keydown',e=>{if(e.target.id==='pName'&&e.key==='Enter')e.target.blur()});
 $('#bFs').innerHTML=FS;
