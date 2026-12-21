@@ -64,6 +64,8 @@ jobs:
           cp firma/apk-pruebas.keystore ~/.android/debug.keystore
           # versionCode sube en cada compilación para que Android lo trate como actualización
           NAME=$(grep -o 'v\.beta\.[0-9.]*' www/index.html | head -1 | sed 's/^v\.//')
+          # El juego lee el nombre de la última publicación para avisar de que hay versión nueva
+          echo "GAME_VERSION=$(grep -o "v\.beta\.[0-9.]*[0-9]" www/index.html | head -1)" >> "$GITHUB_ENV"
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"${NAME:-1.0}\"/" android/app/build.gradle
           grep -nE "versionCode|versionName" android/app/build.gradle
 
@@ -92,7 +94,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Cornville (build ${{ github.run_number }})
+          name: Cornville ${{ env.GAME_VERSION }} (build ${{ github.run_number }})
           body: APK de Android generado automáticamente desde ${{ github.sha }}. Descarga Cornville.apk e instálalo en tu móvil.
           files: Cornville.apk
           make_latest: true
