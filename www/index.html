@@ -63,7 +63,7 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 .blab{position:absolute;transform:translate(-50%,-100%);pointer-events:none;background:var(--cream);color:var(--ink);font:400 clamp(14px,2vw,18px)/1 'Lilita One',sans-serif;padding:7px 12px;border-radius:12px;box-shadow:0 3px 0 #4b2e16;border:2px solid #4b2e16;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .blab::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:#4b2e16;border-bottom:0}
 .blab.hot{background:var(--corn);animation:hop 1s ease-in-out infinite}
-.mb{position:absolute;transform:translate(-50%,-100%);pointer-events:none;min-width:30px;height:30px;border-radius:15px;background:#58b947;color:#fff;font:900 15px/26px Nunito,sans-serif;text-align:center;padding:0 8px;border:2px solid #fff;box-shadow:0 2px 0 #0003;animation:hop 1s ease-in-out infinite}
+.mb{position:absolute;transform:translate(-50%,-100%);pointer-events:none;display:flex;align-items:center;justify-content:center;gap:2px;min-width:34px;height:32px;border-radius:16px;background:#f6c64a;color:#5a2e0c;font:900 16px/1 Nunito,sans-serif;padding:0 9px 0 7px;border:2px solid #fff;box-shadow:0 3px 0 #c9961d,0 4px 6px #0004;animation:hop 1s ease-in-out infinite}.mb:before,.mktb i:before{content:'!';font:400 21px/1 'Lilita One',sans-serif;color:#c0392b}
 .mb:empty,.mb.off{display:none}
 @keyframes hop{50%{transform:translate(-50%,-112%)}}
 .bdg{min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font:900 12px/20px Nunito,sans-serif;text-align:center;padding:0 5px}
@@ -170,6 +170,10 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 .note{margin:2px 4px;color:#8a6a4a;font-size:13px;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px}.chip{display:flex;align-items:center;gap:4px;background:#fffaf0;border-radius:10px;padding:4px 9px;box-shadow:0 2px 0 #d9c08e;font-weight:900;font-size:13px;min-height:38px}.chip.on{background:var(--corn);box-shadow:0 2px 0 #c9961d}
 .stpr{display:flex;align-items:center;gap:4px}.stpr button{width:34px;height:34px;border-radius:9px;background:#f0e2c4;font-weight:900;font-size:18px;box-shadow:0 2px 0 #d9c08e}.stpr span{min-width:46px;text-align:center;font-weight:900;display:flex;align-items:center;justify-content:center;gap:2px}.stpr label{font-size:11px;font-weight:800;color:#8a6a4a;margin-right:2px}
+.srow{display:flex;align-items:center;gap:6px;background:#fffaf0;border-radius:12px;padding:5px 7px;box-shadow:0 2px 0 #d9c08e;min-height:46px}.srow svg.p{width:30px;height:30px;flex:none}.srow .ics{flex:none}.srow b{flex:1;min-width:0;font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srow b small{display:block;font-weight:700;color:#8a6a4a;font-size:11px;overflow:hidden;text-overflow:ellipsis}.srow .stk{font-weight:900;font-size:15px;min-width:30px;text-align:right;color:var(--ink)}.srow em{font-style:normal;font-weight:900;font-size:14px;color:#8a6a4a;padding:0 6px}.srow .stpr button{width:30px;height:30px;font-size:17px}.srow .stpr button:disabled{opacity:.4}.srow .stpr span{min-width:24px}.srow .sell{min-height:34px;padding:5px 9px;white-space:nowrap;flex:none;min-width:108px;justify-content:center}.srow.lkr{opacity:.6}
+.who2{display:flex;align-items:center;gap:3px;font-weight:800;font-size:12px;color:#6b4423;max-width:120px;min-width:0}.who2 svg{width:16px;height:16px;flex:none}.who2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{margin:6px 4px 0;font-weight:900;font-size:14px;color:#8a6a4a}
+@media (max-width:900px){.srow b small{display:none}.srow b{font-size:13px}}
 .need{color:#2e7d32;font-weight:900}.row small>svg,.row small .need+svg{width:13px;height:13px;vertical-align:-2px}.stpr span svg{width:16px;height:16px}.p2pf{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;width:100%}.chip .ics svg{width:26px;height:26px}.p2pact{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 .stats div{background:#f1e5c8;border-radius:12px;padding:8px 10px;font-size:12px;color:#8a6a4a;font-weight:800}
@@ -211,7 +215,7 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 .mktb{pointer-events:auto;order:9;margin-left:auto;position:relative;flex:0 0 auto;display:flex;align-items:center;gap:6px;background:#e2483a;color:#fff;border-radius:12px;padding:4px 12px 4px 8px;box-shadow:0 3px 0 #8a2a20;font-weight:900;font-size:14px;min-height:46px}
 .invb{pointer-events:auto;flex:0 0 auto;width:50px;min-height:46px;display:grid;place-items:center;background:#3faa3a;border-radius:12px;box-shadow:0 3px 0 #23701f;padding:0}.invb svg{width:34px;height:34px;background:#fff6e6;border-radius:8px;padding:3px}
 .mktb svg{width:30px;height:30px;background:#fff6e6;border-radius:8px;padding:2px}
-.mktb i{position:absolute;top:-7px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#3faa3a;color:#fff;font:900 12px/20px Nunito,sans-serif;font-style:normal;text-align:center;padding:0 5px;box-shadow:0 2px 0 #0003}.mktb i:empty{display:none}
+.mktb i{position:absolute;top:-9px;right:-7px;display:flex;align-items:center;gap:1px;min-width:24px;height:22px;border-radius:11px;background:#f6c64a;color:#5a2e0c;font:900 13px/1 Nunito,sans-serif;font-style:normal;padding:0 6px 0 5px;border:2px solid #fff;box-shadow:0 2px 0 #c9961d}.mktb i:before{font-size:16px}.mktb i:empty{display:none}
 .seed.one{position:relative}.seed.one.new{animation:nsg 1.2s ease-in-out infinite}
 @keyframes nsg{0%,100%{box-shadow:0 3px 0 #4b2e16,0 0 0 0 #ffd84a}50%{box-shadow:0 3px 0 #4b2e16,0 0 0 5px #ffd84a}}
 .nbub{position:absolute;left:4px;bottom:calc(100% + 9px);display:flex;align-items:center;gap:5px;white-space:nowrap;background:#ffd84a;color:#4b2e16;font-weight:900;font-size:12px;padding:5px 9px 5px 6px;border-radius:10px;box-shadow:0 3px 0 #b88a12;pointer-events:none;animation:nsb 1.2s ease-in-out infinite}
@@ -323,7 +327,7 @@ const SND_ON='<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4
 const FS='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 
 // shown in Ajustes (Alberto). Number = APK build of this release; bump it on each publish
-const VERSION='v.beta.2026.40';
+const VERSION='v.beta.2026.41';
 const SEAS=['Primavera','Verano','Otoño','Invierno'];
 // each rarity spreads its 8 crops from lo to hi seconds (geometric steps); every season gets one fast and one slow crop.
 // pay and XP grow slower than time, so fast crops earn more per minute and slow ones more per harvest.
@@ -984,7 +988,7 @@ const Fish=(()=>{
  function barn(){if(!S.fs.rod)return '';const se=season(),inv=FISHL.filter(c=>(S.inv[c.id]||0)>0);
   return (inv.length?`<h3 class="sec">Peces</h3><div class="tiles">${inv.map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${num(S.inv[c.id])}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`).join('')}</div>`:'')+
    `<h3 class="sec">Álbum de peces (${FISHL.filter(c=>S.fs.rec[c.id]).length}/${FISHL.length})</h3><div class="tiles">${FISHL.map(c=>{const r=S.fs.rec[c.id];return r?`<div class="tile">${ICS(c.id)}<span>${c.n}</span><small>Récord ${r} cm · <i class="st">${stars(c.r)}</i></small></div>`:`<div class="tile unk"><span class="ics">${ICON[c.id]}</span><span>???</span><small>&nbsp;</small></div>`}).join('')}</div>`}
- return{open,exit,anim,buy,buyBait,addTo,prods,shop,barn,on:()=>on}})();
+ return{open,exit,anim,buy,buyBait,addTo,prods,shop,barn,bp:BAITP,on:()=>on}})();
 
 // rescue (Alberto: testers ran out of money): with no coins for any seed, ★ seeds are free so nobody gets stuck
 const broke=()=>{const pl=plantable();return pl.length>0&&!pl.some(c=>c.seed<=S.coins)};
@@ -1117,7 +1121,7 @@ const P2P={list:[],mine:[],loaded:0,busy:false,act:false,err:'',sel:null,q:1,p:0
     Cloud.sb.from('offers').select('id,crop,qty,price,created_at').eq('status','open').eq('seller',uid).order('created_at',{ascending:false})]);
    if(a.error||b.error)throw a.error||b.error;this.list=(a.data||[]).filter(o=>CM[o.crop]);this.mine=b.data||[];this.err='';this.loaded=Date.now()}
   catch(e){this.err='No se pudo cargar el mercado de jugadores. Revisa tu conexión.'}
-  this.busy=false;if(sheet==='mkt'&&sTab==='p2p')rSheet();this.claim()},
+  this.busy=false;if(sheet==='mkt'&&sTab==='shop')rSheet();this.claim()},
  async claim(){if(!this.on()||this.claiming)return;this.claiming=true;
   try{const{data,error}=await Cloud.sb.rpc('claim_sales');if(!error&&data&&data.length){let c=0;data.forEach(o=>c+=o.price);S.coins+=c;save();hud();Cloud.upload(true);jingle();
    const o=data[0],cr=CM[o.crop];toast(data.length===1?`${o.buyer_name||'Alguien'} te compró ${o.qty} ${cr?cr.n.toLowerCase():''}: +${c} monedas`:`Vendiste ${data.length} ofertas: +${c} monedas`,true);
@@ -1150,15 +1154,15 @@ const P2P={list:[],mine:[],loaded:0,busy:false,act:false,err:'',sel:null,q:1,p:0
   if(d.pp){this.p=Math.max(1,Math.min(this.base()*3,this.p+ +d.pp*this.step()));snd(520,.03);rSheet();return true}
   if(d.pub){this.publish(b);return true}
   return false},
- html(){if(!Cloud.sb)return '<p class="note">El mercado de jugadores no está disponible ahora mismo.</p>';
-  if(!Cloud.user)return `<p class="note">Aquí compras y vendes cosechas a otros granjeros. Para usarlo, inicia sesión con Google en tu perfil${NATIVE||!FRAMED?'':' desde la página web del juego o la app de Android'}.</p>`+(NATIVE||!FRAMED?'<div class="p2pact"><button class="sell buy" data-go="prof">Ir a mi perfil</button></div>':'');
-  if(!this.loaded&&!this.err){if(!this.busy)setTimeout(()=>this.refresh(),0);return '<p class="note">Cargando ofertas…</p>'}
+ others(){const H='<h3 class="sec">Otros granjeros</h3>';if(!Cloud.sb)return H+'<p class="note">El mercado de jugadores no está disponible ahora mismo.</p>';
+  if(!Cloud.user)return H+`<p class="note">Aquí compras y vendes cosechas a otros granjeros. Para usarlo, inicia sesión con Google en tu perfil${NATIVE||!FRAMED?'':' desde la página web del juego o la app de Android'}.</p>`+(NATIVE||!FRAMED?'<div class="p2pact"><button class="sell buy" data-go="prof">Ir a mi perfil</button></div>':'');
+  if(!this.loaded&&!this.err){if(!this.busy)setTimeout(()=>this.refresh(),0);return H+'<p class="note">Cargando ofertas…</p>'}
   const nd=this.needs(),L=[...this.list].sort((a,b)=>(nd[b.crop]||0)-(nd[a.crop]||0));
-  let h=this.err?`<p class="note" style="color:#c0392b">${this.err}</p>`:'';
-  h+=`<h3 class="sec">Ofertas de otros granjeros</h3>`+(L.length?L.map(o=>{const c=CM[o.crop];return `<div class="row r${c.r}">${ICS(c.id)}<b>${o.qty} × ${c.n} <i class="st">${stars(c.r)}</i><small>${nd[c.id]?'<span class="need">Lo piden tus pedidos</span> · ':''}de ${esc(o.seller_name)} · ${ago(o.created_at)} · mercado ${COIN}${buyP(c)*o.qty}</small></b><button class="sell buy" data-pb="${o.id}"${S.coins<o.price||this.act?' disabled':''}>Comprar ${COIN}${o.price}</button></div>`}).join(''):'<p class="note">Todavía no hay ofertas de otros granjeros. ¡Publica tú la primera!</p>')+
-   `<div class="p2pact"><button class="sell" data-pr="1"${this.busy?' disabled':''}>${this.busy?'Actualizando…':'Actualizar'}</button></div>`;
-  h+=`<h3 class="sec">Tus ofertas (${this.mine.length}/${MAXOFF})</h3>`+(this.mine.length?this.mine.map(o=>{const c=CM[o.crop];return c?`<div class="row r${c.r}">${ICS(c.id)}<b>${o.qty} × ${c.n}<small>A la venta por ${COIN}${o.price} · ${ago(o.created_at)}</small></b><button class="sell" data-pc="${o.id}"${this.act?' disabled':''}>Retirar</button></div>`:''}).join(''):'<p class="note">Cuando alguien compre una de tus ofertas, recibirás las monedas automáticamente.</p>');
-  if(this.mine.length<MAXOFF){const inv=invAll();h+='<h3 class="sec">Vender cosechas o productos</h3>';
+  return H+(this.err?`<p class="note" style="color:#c0392b">${this.err}</p>`:'')+(L.length?L.map(o=>{const c=CM[o.crop];return `<div class="srow r${c.r}" title="${c.n} de ${esc(o.seller_name)}">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i><small>${nd[c.id]?'<span class="need">Lo piden tus pedidos</span>':ago(o.created_at)}</small></b><span class="stk">×${o.qty}</span><span class="who2">${PERS}<span>${esc(o.seller_name)}</span></span><button class="sell buy" data-pb="${o.id}"${S.coins<o.price||this.act?' disabled':''}>Comprar ${COIN}${num(o.price)}</button></div>`}).join(''):'<p class="note">Todavía no hay ofertas de otros granjeros. ¡Publica tú la primera!</p>')+
+   `<div class="p2pact"><button class="sell" data-pr="1"${this.busy?' disabled':''}>${this.busy?'Actualizando…':'Actualizar'}</button></div>`},
+ sellPart(){if(!Cloud.sb||!Cloud.user||!this.loaded)return '';let h='<h3 class="sec">Vender</h3>';
+  h+=`<h3 class="sub">Tus ofertas (${this.mine.length}/${MAXOFF})</h3>`+(this.mine.length?this.mine.map(o=>{const c=CM[o.crop];return c?`<div class="row r${c.r}">${ICS(c.id)}<b>${o.qty} × ${c.n}<small>A la venta por ${COIN}${o.price} · ${ago(o.created_at)}</small></b><button class="sell" data-pc="${o.id}"${this.act?' disabled':''}>Retirar</button></div>`:''}).join(''):'<p class="note">Cuando alguien compre una de tus ofertas, recibirás las monedas automáticamente.</p>');
+  if(this.mine.length<MAXOFF){const inv=invAll();h+='<h3 class="sub">Poner algo a la venta</h3>';
    if(!inv.length)h+='<p class="note">Cosecha algo para poder ofertarlo.</p>';
    else{if(this.sel&&!(S.inv[this.sel]>0))this.sel=null;if(this.sel)this.q=Math.min(this.q,S.inv[this.sel]);
     h+='<div class="chips">'+inv.map(c=>`<button class="chip${this.sel===c.id?' on':''}" data-ps="${c.id}">${ICS(c.id)}×${num(S.inv[c.id])}</button>`).join('')+'</div>';
@@ -1196,19 +1200,29 @@ function deliverSp(btn){const o=S.sp.o;if(!canDo(o))return;o.items.forEach(([id,
  S.sp={o:null,at:Date.now()+SPW};spd().n++;S.done++;jingle();gain(o.xp);rSeeds();rPanel();save();tutEv('deliver')}
 function ordersHTML(){return spHTML()+S.orders.map((o,k)=>{if(!o)return `<div class="ord empty"><div>Un vecino viene de camino<b data-w="${k}"></b></div></div>`;
  const ok=canDo(o),v=V[o.v];
- return `<div class="ord c${ok?' ok':''}" title="${v.n}"><span class="avw">${avatar(v)}</span><div class="items">${o.items.map(([id,q])=>{const h=S.inv[id]||0;return `<span class="it${h>=q?' got':''}" title="${CM[id].n}">${ICS(id)}${Math.min(h,q)}/${q}</span>`}).join('')}</div><div class="rw2"><span>${COIN}${num(o.coins)}</span><span>${STAR}${o.xp}</span></div>${ok?`<button class="go" data-d="${k}">Entregar</button>`:(()=>{const m=missCost(o);return m.buy?`<button class="go buyfill" data-fill="${k}"${S.coins<m.cost?' disabled':''} title="Comprar lo que falta">Comprar ${COIN}${num(m.cost)}</button>`:`<button class="go" disabled>Entregar</button>`})()}${o.tut?'':`<button class="x" data-x="${k}" aria-label="Cambiar pedido" title="Cambiar pedido">×</button>`}</div>`}).join('')}
-// buy whatever is missing from the shop (also crops you grow), as long as the shop has all of it this week. Farm products are never sold there
-function missCost(o){let cost=0,buy=false,stock=true;o.items.forEach(([id,q])=>{const h=S.inv[id]||0,c=CM[id];if(h<q){buy=true;if(c.prod){stock=false;return}cost+=(q-h)*buyP(c);if(!inSeason(id)||stockLeft(c)<q-h)stock=false}});return{cost,buy:buy&&stock}}
+ return `<div class="ord c${ok?' ok':''}" title="${v.n}"><span class="avw">${avatar(v)}</span><div class="items">${o.items.map(([id,q])=>{const h=S.inv[id]||0;return `<span class="it${h>=q?' got':''}" title="${CM[id].n}">${ICS(id)}${Math.min(h,q)}/${q}</span>`}).join('')}</div><div class="rw2"><span>${COIN}${num(o.coins)}</span><span>${STAR}${o.xp}</span></div><button class="go" data-d="${k}"${ok?'':' disabled'}>Entregar</button>${o.tut?'':`<button class="x" data-x="${k}" aria-label="Cambiar pedido" title="Cambiar pedido">×</button>`}</div>`}).join('')}
 const invList=()=>C.filter(c=>(S.inv[c.id]||0)>0),PRODS=Object.values(CM).filter(c=>c.prod),invAll=()=>[...C,...PRODS].filter(c=>(S.inv[c.id]||0)>0);
-function sellHTML(){const se=season(),L=C.filter(c=>c.se===se);
- return `<h3 class="sec">Cultivos de temporada</h3><p class="note">${SICON[se].replace('<svg','<svg class="si"')} <b>${SEAS[se]}</b>: esta semana la tienda tiene una cantidad limitada de cada cultivo de temporada (menos cuanto más raro). Cambia de estación en ${fmtD(weekLeft())}.</p>`+L.map(c=>{const q=S.inv[c.id]||0,lk=c.lv>S.lv,st=stockLeft(c);return `<div class="row r${c.r}${lk?' lkr':''}">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i><small>${lk?'Se desbloquea en el nivel '+c.lv:(own(c.id)?'Lo cultivas':'Solo en el mercado')+' · tienes '+q+' · quedan '+st}</small></b>${lk?'':st<1?'<em>Agotado</em>':`<button class="sell buy" data-b="${c.id}"${S.coins<buyP(c)?' disabled':''}>Comprar ${COIN}${buyP(c)}</button>`}</div>`}).join('')+
- `<p class="note">La tienda no compra cosechas. Lo que recoges sirve para los pedidos de los vecinos y para venderlo a otros granjeros en la pestaña Mercado.</p>`}
 const fmtD=ms=>{const h=Math.max(0,Math.floor(ms/36e5)),d=Math.floor(h/24);return d?`${d}d ${h%24}h`:h?`${h}h`:`${Math.max(1,Math.ceil(ms/6e4))} min`};
 // market sheet (Alberto): Pedidos | Tienda (pueblo + online between players) | Mejoras
 function upHTML(){const no=nOpen(),pc=plotCost(),ns=stallLv()+1;
  return `<h3 class="sec">Tu granja</h3><div class="row">${PLOTI}<b>Parcela nueva<small>Tienes ${no} de ${nMax()}</small></b>${no<NB?`<button class="sell" data-up="plot"${S.coins<pc?' disabled':''}>Comprar ${COIN}${pc}</button>`:'<em>Completo</em>'}</div>`+
  `<div class="row">${STALLI}<b>Puesto del mercado<small>Nivel ${stallLv()} de ${MAXSLOT/SLOTSTEP} · ${S.slots} pedidos${S.slots<MAXSLOT?' · el siguiente nivel atiende '+(S.slots+SLOTSTEP):''} (más el especial)</small></b>${S.slots<MAXSLOT?`<button class="sell" data-up="slot"${S.coins<slotCost(ns)?' disabled':''}>Nivel ${ns} ${COIN}${slotCost(ns)}</button>`:'<em>Completo</em>'}</div>`+capRow()+Ex.shop()+Fish.shop()}
-function shopHTML(){return `<h3 class="sec">Abono</h3><p class="note">Hace que un cultivo crezca el doble de rápido. Toca una planta que esté creciendo para echárselo. Tienes ${S.fert} ${S.fert===1?'saco':'sacos'}.</p><div class="shop">`+FP.map(([n,c])=>`<div class="row">${FERT.replace('<svg','<svg class="p"')}<b>${n} ${n>1?'sacos':'saco'}</b><button class="sell" data-buy="${n}"${S.coins<c?' disabled':''}>Comprar ${COIN}${c}</button></div>`).join('')+'</div>'+Fish.shop('bait')+sellHTML()}
+// Tienda (Alberto's sketch): Local (town shop: stock, − n +, Comprar), Otros (other players' offers), Vender (your offers)
+let shQ={};const fertCost=n=>{let c=0;for(const[k,p]of[...FP].reverse()){c+=Math.floor(n/k)*p;n%=k}return c};
+const PERS='<svg viewBox="0 0 20 20"><circle cx="10" cy="6.5" r="4" fill="#8a5a30"/><path d="M2.5 19q0-8 7.5-8t7.5 8z" fill="#8a5a30"/></svg>';
+function shopItems(){const L=[{k:'fert',ic:FERT.replace('<svg','<svg class="p"'),n:'Abono',sub:'Crece el doble · tienes '+S.fert,max:99,cost:fertCost}];
+ if(S.fs.rod)L.push({k:'bait',ic:BAITI,n:'Cebo',sub:'Para pescar · tienes '+S.fs.bait,max:99,cost:n=>n*Fish.bp});
+ const se=season();C.filter(c=>c.se===se).forEach(c=>{const st=stockLeft(c),lk=c.lv>S.lv;L.push({k:c.id,c,ic:ICS(c.id),n:c.n,r:c.r,lk,st,sub:lk?'Nivel '+c.lv:'tienes '+(S.inv[c.id]||0),max:Math.max(1,Math.min(st,99)),cost:n=>buyP(c)*n})});return L}
+function shopHTML(){const L=shopItems();let h=`<h3 class="sec">Local</h3><p class="note">${SICON[season()].replace('<svg','<svg class="si"')} Cultivos de ${SEAS[season()].toLowerCase()}: quedan pocos cada semana. Cambia de estación en ${fmtD(weekLeft())}.</p>`;
+ h+=L.map(it=>{const q=Math.max(1,Math.min(shQ[it.k]||1,it.max)),cost=it.cost(q),out=it.st!==undefined&&it.st<1;
+  return `<div class="srow${it.r?' r'+it.r:''}${it.lk?' lkr':''}" title="${it.n}">${it.ic}<b>${it.n}${it.r?` <i class="st">${stars(it.r)}</i>`:''}<small>${it.sub}</small></b><span class="stk">${it.st===undefined?'':'×'+it.st}</span>`+
+  (it.lk?'<em>Bloqueado</em>':out?'<em>Agotado</em>':`<div class="stpr"><button data-sq="${it.k}" data-dq="-1" aria-label="Menos"${q<2?' disabled':''}>−</button><span>${q}</span><button data-sq="${it.k}" data-dq="1" aria-label="Más"${q>=it.max?' disabled':''}>+</button></div><button class="sell buy" data-sb="${it.k}"${S.coins<cost?' disabled':''}>Comprar ${COIN}${num(cost)}</button>`)+'</div>'}).join('');
+ return h+P2P.others()+P2P.sellPart()}
+function shopBuy(k,b){const it=shopItems().find(x=>x.k===k);if(!it||it.lk)return;const q=Math.max(1,Math.min(shQ[k]||1,it.max)),cost=it.cost(q);if(S.coins<cost)return;
+ if(k==='bait'){Fish.buyBait(q,b);shQ[k]=1;return}
+ if(k==='fert'){S.fert+=q;const[x,y]=ctr(b);float(x,y,`+${q}${FERT}`)}
+ else{const c=it.c;if(!inSeason(c.id)||stockLeft(c)<q||noRoom(q))return;S.mk.b[c.id]=(S.mk.b[c.id]||0)+q;S.inv[c.id]=(S.inv[c.id]||0)+q;const[x,y]=ctr(b);float(x,y,`+${q} ${ICON[c.id]}`)}
+ S.coins-=cost;shQ[k]=1;snd(600,.05,'triangle');hud();rSeeds();rPanel();save()}
 function barnHTML(){let tot=0,val=0;const PR=Object.values(CM).filter(c=>c.prod&&(S.inv[c.id]||0)>0);[...C,...PR].forEach(c=>{const q=S.inv[c.id]||0;tot+=q;val+=q*c.sell});const opened=nOpen();
  const tile=c=>`<div class="tile r${c.r}${own(c.id)?' mine':''}">${ICS(c.id)}<b>×${num(S.inv[c.id])}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`;
  const HV=invList().sort((a,b)=>a.r-b.r||a.n.localeCompare(b.n,'es'));
@@ -1224,8 +1238,8 @@ function rSheet(){if(!sheet)return;
  if(sheet==='set'){if(document.activeElement&&document.activeElement.type==='range')return;$('#shT').textContent='Ajustes';$('#shTabs').innerHTML='';$('#shB').innerHTML=setHTML()}
  else if(sheet==='prof'){if(document.activeElement&&document.activeElement.id==='pName')return;$('#shT').textContent='Perfil';$('#shTabs').innerHTML='';$('#shB').innerHTML=profHTML()}
  else if(sheet==='barn'){$('#shT').textContent='Inventario';$('#shTabs').innerHTML='';$('#shB').innerHTML=barnHTML()}
- else{if(sTab==='sell')sTab='shop';$('#shT').textContent='Mercado';const tn=sTab==='shop'||sTab==='p2p';$('#shTabs').innerHTML=`<button data-t="ord" class="${sTab==='ord'?'on':''}">Pedidos</button><button data-t="${sTab==='p2p'?'p2p':'shop'}" class="${tn?'on':''}">Tienda</button><button data-t="up" class="${sTab==='up'?'on':''}">Mejoras</button>`;
-  $('#shB').innerHTML=sTab==='ord'?ordersHTML():sTab==='up'?upHTML():`<div class="seg"><button data-t="shop" class="${sTab==='shop'?'on':''}">Tienda del pueblo</button><button data-t="p2p" class="cloud${sTab==='p2p'?' on':''}">Online · Jugadores</button></div>`+(sTab==='p2p'?P2P.html():shopHTML())}
+ else{if(sTab==='sell'||sTab==='p2p')sTab='shop';$('#shT').textContent='Mercado';const tn=sTab==='shop';$('#shTabs').innerHTML=`<button data-t="ord" class="${sTab==='ord'?'on':''}">Pedidos</button><button data-t="shop" class="${tn?'on':''}">Tienda</button><button data-t="up" class="${sTab==='up'?'on':''}">Mejoras</button>`;
+  $('#shB').innerHTML=sTab==='ord'?ordersHTML():sTab==='up'?upHTML():shopHTML()}
  if(tutOn()&&sheet!=='prof')$('#shB').insertAdjacentHTML('afterbegin',`<div class="tutb">${tutText()}</div>`);
  tickWait()}
 const NOTE='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#6b4423" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#e2483a"/><circle cx="17.5" cy="16" r="3" fill="#e2483a"/></svg>',SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#6b4423"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="#e0a92a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',MUTE='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#6b4423"/><path d="M16 9l5 6M21 9l-5 6" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -1245,9 +1259,9 @@ function deliver(k,btn){const o=S.orders[k];if(!canDo(o))return;o.items.forEach(
 function sell(id,n,btn){n=Math.min(n,S.inv[id]||0);if(n<1)return;S.inv[id]-=n;S.coins+=CM[id].sell*n;const[x,y]=ctr(btn);float(x,y,`+${CM[id].sell*n}${COIN}`);snd(700,.05,'triangle');hud();rSeeds();rPanel();save()}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performance.now()-sheetAt>500)closeSheet();return}const b=e.target.closest('button');if(!b)return;audioInit();
  if(b.id==='shX'){closeSheet();return}
- if(b.dataset.t){sTab=b.dataset.t;snd(500,.04);rSheet();if(sTab==='p2p')P2P.refresh();return}
+ if(b.dataset.t){sTab=b.dataset.t;snd(500,.04);rSheet();if(sTab==='shop')P2P.refresh();return}
  if(P2P.click(b))return;
- if(b.dataset.go){if(['shop','p2p','up'].includes(b.dataset.go)){sTab=b.dataset.go;openSheet('mkt',1);if(sTab==='p2p')P2P.refresh()}else openSheet(b.dataset.go);return}
+ if(b.dataset.go){if(['shop','p2p','up'].includes(b.dataset.go)){sTab=b.dataset.go==='p2p'?'shop':b.dataset.go;openSheet('mkt',1);if(sTab==='shop')P2P.refresh()}else openSheet(b.dataset.go);return}
  if(b.dataset.d)deliver(+b.dataset.d,b);
  if(b.dataset.spd)deliverSp(b);
  if(b.dataset.acc){if(b.dataset.acc==='in')Cloud.login();else Cloud.logout();return}
@@ -1260,13 +1274,14 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
   if(b.dataset.bait){Fish.buyBait(+b.dataset.bait,b);return}
  if(b.dataset.up){b.dataset.up==='plot'?buyPlot():b.dataset.up==='cap'?buyCap():buySlot();return}
  if(b.dataset.buy){const pk=FP.find(f=>f[0]===+b.dataset.buy);if(!pk||S.coins<pk[1])return;S.coins-=pk[1];S.fert+=pk[0];const[x,y]=ctr(b);float(x,y,`+${pk[0]}${FERT}`);snd(700,.05,'triangle');hud();rSeeds();rSheet();save();return}
- if(b.dataset.fill){const o=S.orders[+b.dataset.fill],m=missCost(o);if(!m.buy||S.coins<m.cost||noRoom(o.items.reduce((a,[id,q])=>a+Math.max(0,q-(S.inv[id]||0)),0)))return;o.items.forEach(([id,q])=>{const h=S.inv[id]||0;if(h<q){S.mk.b[id]=(S.mk.b[id]||0)+(q-h);S.inv[id]=q}});S.coins-=m.cost;const[x,y]=ctr(b);float(x,y,`-${m.cost}${COIN}`,'bad');snd(500,.05);hud();rSeeds();rPanel();save();return}
+ if(b.dataset.sq){const it=shopItems().find(x=>x.k===b.dataset.sq);if(it){shQ[it.k]=Math.max(1,Math.min(it.max,(shQ[it.k]||1)+ +b.dataset.dq));snd(520,.03);rSheet()}return}
+ if(b.dataset.sb){shopBuy(b.dataset.sb,b);return}
  if(b.dataset.b){const c=CM[b.dataset.b],pr=buyP(c);if(S.coins<pr||!inSeason(c.id)||stockLeft(c)<1||noRoom(1))return;S.mk.b[c.id]=(S.mk.b[c.id]||0)+1;S.coins-=pr;S.inv[c.id]=(S.inv[c.id]||0)+1;const[x,y]=ctr(b);float(x,y,`+1 ${ICON[c.id]}`);snd(560,.05,'triangle');hud();rSeeds();rPanel();save();return}
  });
 
 // ---------- hud, help ----------
 function hud(){const se=season();$('#sic').innerHTML=SICON[se];$('#sen').textContent=SEAS[se];$('#sel').textContent=fmtD(weekLeft());$('#sep').title=`${SEAS[se]}: cambia de estación en ${fmtD(weekLeft())}`;$('#coins').textContent=num(S.coins);$('#lv').textContent=S.lv;$('#xpf').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('#lvp').title=`Nivel ${S.lv}: ${S.xp}/${need(S.lv)} de experiencia`;document.querySelectorAll('#seeds .seed[data-id]').forEach(b=>b.classList.toggle('poor',S.coins<CM[b.dataset.id].seed))}
-$('#hc').innerHTML=COIN;Profile.load();hudAv();Cloud.init();setInterval(()=>Cloud.upload(false),60e3);setInterval(()=>{if(!document.hidden)P2P.claim()},15e3);setInterval(()=>{if(sheet==='mkt'&&sTab==='p2p'&&!document.hidden)P2P.refresh()},20e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.upload(false);else P2P.claim()});$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
+$('#hc').innerHTML=COIN;Profile.load();hudAv();Cloud.init();setInterval(()=>Cloud.upload(false),60e3);setInterval(()=>{if(!document.hidden)P2P.claim()},15e3);setInterval(()=>{if(sheet==='mkt'&&sTab==='shop'&&!document.hidden)P2P.refresh()},20e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.upload(false);else P2P.claim()});$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
 $('#sheet').addEventListener('change',e=>{if(e.target.id==='pPhoto')setPhoto(e.target.files[0]);if(e.target.id==='pName'){const v=e.target.value.trim().slice(0,18);if(v){Profile.d.name=v;Profile.save();Cloud.pushProfile().catch(()=>{});hudAv();toast('Nombre guardado')}else e.target.value=Profile.d.name}});
 $('#sheet').addEventListener('keydown',e=>{if(e.target.id==='pName'&&e.key==='Enter')e.target.blur()});
 $('#bFs').innerHTML=FS;
