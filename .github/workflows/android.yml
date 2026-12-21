@@ -36,6 +36,9 @@ jobs:
       - name: Icono adaptativo a pantalla completa
         run: cp -r android-res/. android/app/src/main/res/
 
+      - name: Pantalla completa (sin barra de estado)
+        run: cp android-src/MainActivity.java android/app/src/main/java/com/albertopoty/cornville/MainActivity.java
+
       - name: Enlace de vuelta del inicio de sesión
         run: |
           python3 - <<'PY'
@@ -91,6 +94,8 @@ jobs:
           path: Cornville.apk
 
       - name: Publicar en Releases
+        # solo desde main: compilar otra rama sirve para probar, sin publicar para los testers
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
