@@ -263,7 +263,7 @@ body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{di
 .fp .sell svg{width:22px;height:22px}
 .fp .btn.fgo{background:#e2483a;box-shadow:0 3px 0 #a02a20}
 .fp .fhold{min-height:58px;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.fp .fhold.on{transform:translateY(3px);box-shadow:0 0 0 #2e7d32;filter:brightness(1.08)}
-.fp .lnk{align-self:stretch;text-align:center}
+.fhd>span:first-child{flex:1}.fx{width:36px;height:36px;border-radius:10px;background:#fffaf0;box-shadow:0 2px 0 #c9ad78;display:grid;place-items:center;flex:none}.fx svg{width:18px;height:18px}
 .fmeter{display:flex;gap:8px;justify-content:center;height:min(170px,36vh);flex:none}
 .fbar{position:relative;width:48px;background:linear-gradient(#6cc3ee,#2e6f99);border-radius:10px;border:3px solid #4b2e16;overflow:hidden}
 .fz{position:absolute;left:0;right:0;background:#7ed95799;border:2px solid #e8ffd8;border-radius:6px}
@@ -272,9 +272,20 @@ body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{di
 .ff svg{width:100%;height:100%;display:block}
 .fcd{position:absolute;inset:0;display:grid;place-items:center;font:400 34px/1 'Lilita One',sans-serif;color:#fff;text-shadow:0 2px 0 #4b2e16,0 0 6px #4b2e16;pointer-events:none}.fcd:empty{display:none}
 .fprog{position:relative;width:14px;background:#e3d2ae;border-radius:7px;border:2px solid #4b2e16;overflow:hidden}
-.fprog i{position:absolute;left:0;right:0;bottom:0;background:#f6c64a}
+.fprog i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ff9d2e,#f26a0c)}
 .fres{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.fres .ics svg{width:72px;height:72px}.fres b{font:400 20px/1.1 'Lilita One',sans-serif}.fres .nr{color:#2e7d32;font-weight:900}
-.tile.unk{opacity:.55}.tile.unk svg{filter:brightness(0) opacity(.45)}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* fish collection: rustic wooden frames hung on a plank wall; better fish get a silver or gold inner trim */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:20px 12px;padding:22px 12px 16px;border-radius:12px;border:3px solid #3f2612;box-shadow:inset 0 0 26px #0007;background:repeating-linear-gradient(0deg,#0000 0 41px,#2c190a 41px 43px,#ffffff14 43px 44px),linear-gradient(90deg,#6e4626,#7d5230 30%,#6a4324 62%,#77502e)}
+.frm{position:relative;display:flex;flex-direction:column;border:9px solid;border-color:#c08a52 #8a5a30 #6b4423 #a8743f;border-radius:4px;background:#3f2612;outline:2px solid #3f2612;box-shadow:0 7px 10px #0008;text-align:center;min-width:0}
+.frm:before{content:"";position:absolute;left:50%;top:-20px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#b07a10 60%,#5c3d08);box-shadow:0 2px 2px #0008}
+.frm:after{content:"";position:absolute;inset:-7px;pointer-events:none;background:radial-gradient(circle at 2.5px 2.5px,#e9c97a 0 1.6px,#0000 2.2px) 0 0/calc(100% - 5px) calc(100% - 5px)}
+.fpic{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:74px;padding:7px 4px 5px;border:2px solid #8a5a30;background:radial-gradient(circle at 50% 38%,#fffdf3,#f0dfb4 75%,#dcc288);box-shadow:inset 0 2px 7px #6b442388}
+.frm.r2 .fpic{border-color:#c9d2d8}.frm.r3 .fpic{border-color:#f2c038;box-shadow:inset 0 2px 7px #6b442388,0 0 8px #ffd34d88}
+.fpic .ics svg{width:52px;height:52px}.fpic .ics i svg{width:16px;height:16px}.fpic .st{font-size:14px}
+.fplq{margin:4px 5px 5px;padding:4px 3px;border-radius:3px;background:linear-gradient(#f7dc8c,#d9a93c 55%,#b98420);box-shadow:inset 0 1px 0 #fff6,0 1px 2px #0008;color:#3b2615;font:400 13px/1.1 'Lilita One',sans-serif}
+.fplq small{display:block;margin-top:2px;font:800 11px/1 Nunito,sans-serif;color:#4b2e16}
+.frm.unk .fpic{background:radial-gradient(circle at 50% 38%,#cdb88c,#a58b5c)}.frm.unk .fpic svg{filter:brightness(0) opacity(.4)}.frm.unk .fplq{background:linear-gradient(#a9957033,#0003),#8d7650;color:#e9dcbc;box-shadow:inset 0 1px 0 #fff3}
 #rot{position:fixed;inset:0;background:var(--wood);color:#fff;display:none;place-items:center;text-align:center;z-index:20;padding:30px}
 #rot p{font:400 26px/1.15 'Lilita One',sans-serif;color:var(--corn);margin:16px 0 6px}
 #rot svg{width:110px;animation:turn 2s ease-in-out infinite}
@@ -946,13 +957,12 @@ const Fish=(()=>{
  const R=()=>RODS[Math.max(1,S.fs.rod)];
  const seaFish=()=>FISHL.filter(c=>c.se===season()),nowOk=c=>!c.tm||c.tm===(DayNight.on()?2:1),nowFish=()=>seaFish().filter(nowOk);
  function buyBait(n,btn){const c=n*BAITP;if(!S.fs.rod||S.coins<c)return;S.coins-=c;S.fs.bait+=n;if(btn){const[x,y]=ctr(btn);float(x,y,`+${n} ${BAITI}`)}snd(700,.05,'triangle');hud();rSheet();save();rp()}
- function rp(){if(!on)return;const r=R();let h=`<div class="fhd"><span>${r.n}</span><span class="fbait" title="Cebos">${BAITI}×${S.fs.bait}</span></div>`;
+ function rp(){if(!on)return;const r=R();let h=`<div class="fhd"><span>${r.n}</span><span class="fbait" title="Cebos">${BAITI}×${S.fs.bait}</span>${st==='reel'?'':'<button class="fx" data-fa="exit" aria-label="Salir"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="#e02d1f" stroke-width="4" stroke-linecap="round"/></svg></button>'}</div>`;
   if(st==='idle')h+=`<p>${S.fs.bait?'Lanza el anzuelo y espera a que el corcho se hunda del todo.':`No te queda cebo. Cómpralo aquí o en la Tienda (${BAITP} monedas cada uno).`}</p><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar</button>`+
    `<button class="sell" data-fa="bait" data-n="5"${S.coins<5*BAITP?' disabled':''}>5 ${BAITI} ${COIN}${5*BAITP}</button>`;
   else if(st==='wait'||st==='bite')h+=`<p class="fbig${st==='bite'?' fgo':''}">${st==='bite'?'¡Ha picado! ¡Toca ya!':'Espera… Toca cuando el corcho se hunda del todo.'}</p><button class="btn${st==='bite'?' fgo':''}" data-fa="pull">¡Tirar!</button>`;
   else if(st==='reel')h+=`<div class="fmeter"><div class="fbar"><i class="fz"></i><span class="ff">${FSIL}</span><b class="fcd"></b></div><div class="fprog"><i></i></div></div><p class="fmsg">¡Prepárate!</p><button class="btn fhold" data-fa="hold">Mantén pulsado</button>`;
   else h+=res;
-  if(st!=='reel')h+=`<button class="lnk alt" data-fa="exit">Salir</button>`;
   pan0.innerHTML=h;el={z:pan0.querySelector('.fz'),f:pan0.querySelector('.ff'),p:pan0.querySelector('.fprog i'),cd:pan0.querySelector('.fcd'),m:pan0.querySelector('.fmsg')};if(st==='reel')draw()}
  function camTo(b){tw={t:performance.now(),a:{zm,px:pan.x,py:pan.y},b}}
  function focus(){const zt=Math.min(2.8,Math.max(zm,2.4)),q=new T.Vector3(-8.3,0,4.6).applyMatrix4(cam.matrixWorldInverse),hw=base.hw/zt,hh=base.hh/zt;return{zm:zt,px:q.x+hw*.5-base.cx,py:q.y-base.cy+hh*.08}}
@@ -1007,7 +1017,7 @@ const Fish=(()=>{
   const sub=!own?(lk?'Se desbloquea en el nivel '+r.lv:`Para pescar en el lago · trae caña y ${GIFT} cebos`):!r?`${RODS[3].n}: tienes la mejor`:lk?`Tienes: ${R().n} · mejora en el nivel ${r.lv}`:`${r.n}: zona verde más grande y más peces raros`;
   return `<div class="row${lk&&!own?' lkr':''}">${DOCKI}<b>Muelle<small>${sub}</small></b>${!r||(own&&lk)?'<em>Tuyo</em>':lk?`<em>Nivel ${r.lv}</em>`:`<button class="sell" data-rod="${k}"${S.coins<r.cost?' disabled':''}>${own?'Mejorar':'Comprar'} ${COIN}${r.cost}</button>`}</div>`}
  // "Colección" tab of the inventory: every fish, the ones not caught yet as silhouettes
- function album(){return `<h3 class="sec">Peces (${FISHL.filter(c=>S.fs.rec[c.id]).length}/${FISHL.length})</h3>${S.fs.rod?'':`<p class="note">Compra el Muelle en Mejoras (nivel ${RODS[1].lv}) para pescar en el lago y completar la colección.</p>`}<div class="tiles">${FISHL.map(c=>{const r=S.fs.rec[c.id];return r?`<div class="tile">${ICS(c.id)}<span>${c.n}</span><small>Récord ${r} cm · <i class="st">${stars(c.r)}</i></small></div>`:`<div class="tile unk"><span class="ics">${ICON[c.id]}</span><span>???</span><small>&nbsp;</small></div>`}).join('')}</div>`}
+ function album(){return `<h3 class="sec">Peces (${FISHL.filter(c=>S.fs.rec[c.id]).length}/${FISHL.length})</h3>${S.fs.rod?'':`<p class="note">Compra el Muelle en Mejoras (nivel ${RODS[1].lv}) para pescar en el lago y completar la colección.</p>`}<div class="wall">${FISHL.map(c=>{const r=S.fs.rec[c.id];return r?`<div class="frm r${c.r}"><div class="fpic">${ICS(c.id)}<i class="st">${stars(c.r)}</i></div><div class="fplq">${c.n}<small>Récord ${r} cm</small></div></div>`:`<div class="frm unk"><div class="fpic"><span class="ics">${ICON[c.id]}</span></div><div class="fplq">???</div></div>`}).join('')}</div>`}
  return{open,exit,anim,buy,buyBait,addTo,prods,row,album,bp:BAITP,on:()=>on,rodLv:RODS[1].lv}})();
 
 // rescue (Alberto: testers ran out of money): with no coins for any seed, ★ seeds are free so nobody gets stuck
@@ -1179,8 +1189,7 @@ const P2P={list:[],mine:[],loaded:0,busy:false,act:false,err:'',sel:null,q:1,p:0
   if(!Cloud.user)return H+`<p class="note">Aquí compras y vendes cosechas a otros granjeros. Para usarlo, inicia sesión con Google en tu perfil${NATIVE||!FRAMED?'':' desde la página web del juego o la app de Android'}.</p>`+(NATIVE||!FRAMED?'<div class="p2pact"><button class="sell buy" data-go="prof">Ir a mi perfil</button></div>':'');
   if(!this.loaded&&!this.err){if(!this.busy)setTimeout(()=>this.refresh(),0);return H+'<p class="note">Cargando ofertas…</p>'}
   const nd=this.needs(),L=[...this.list].sort((a,b)=>(nd[b.crop]||0)-(nd[a.crop]||0));
-  return H+(this.err?`<p class="note" style="color:#c0392b">${this.err}</p>`:'')+(L.length?L.map(o=>{const c=CM[o.crop];return `<div class="srow r${c.r}" title="${c.n} de ${esc(o.seller_name)}">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i><small>${nd[c.id]?'<span class="need">Lo piden tus pedidos</span>':ago(o.created_at)}</small></b><span class="stk">×${o.qty}</span><span class="who2">${PERS}<span>${esc(o.seller_name)}</span></span><button class="sell buy" data-pb="${o.id}"${S.coins<o.price||this.act?' disabled':''}>Comprar ${COIN}${num(o.price)}</button></div>`}).join(''):'<p class="note">Todavía no hay ofertas de otros granjeros. ¡Publica tú la primera!</p>')+
-   `<div class="p2pact"><button class="sell" data-pr="1"${this.busy?' disabled':''}>${this.busy?'Actualizando…':'Actualizar'}</button></div>`},
+  return `<div class="sech">${H}<button class="sell" data-pr="1"${this.busy?' disabled':''}>${this.busy?'Actualizando…':'Actualizar'}</button></div>`+(this.err?`<p class="note" style="color:#c0392b">${this.err}</p>`:'')+(L.length?L.map(o=>{const c=CM[o.crop];return `<div class="srow r${c.r}" title="${c.n} de ${esc(o.seller_name)}">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i><small>${nd[c.id]?'<span class="need">Lo piden tus pedidos</span>':ago(o.created_at)}</small></b><span class="stk">×${o.qty}</span><span class="who2">${PERS}<span>${esc(o.seller_name)}</span></span><button class="sell buy" data-pb="${o.id}"${S.coins<o.price||this.act?' disabled':''}>Comprar ${COIN}${num(o.price)}</button></div>`}).join(''):'<p class="note">Todavía no hay ofertas de otros granjeros. ¡Publica tú la primera!</p>')},
  sellPart(){if(!Cloud.sb||!Cloud.user||!this.loaded)return '';let h='<h3 class="sec">Vender</h3>';
   h+=`<h3 class="sub">Tus ofertas (${this.mine.length}/${MAXOFF})</h3>`+(this.mine.length?this.mine.map(o=>{const c=CM[o.crop];return c?`<div class="row r${c.r}">${ICS(c.id)}<b>${o.qty} × ${c.n}<small>A la venta por ${COIN}${o.price} · ${ago(o.created_at)}</small></b><button class="sell" data-pc="${o.id}"${this.act?' disabled':''}>Retirar</button></div>`:''}).join(''):'<p class="note">Cuando alguien compre una de tus ofertas, recibirás las monedas automáticamente.</p>');
   if(this.mine.length<MAXOFF){const inv=invAll();h+='<h3 class="sub">Poner algo a la venta</h3>';
