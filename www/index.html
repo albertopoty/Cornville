@@ -986,8 +986,7 @@ const Fish=(()=>{
   (r?`<div class="row${S.lv<r.lv?' lkr':''}">${RODI}<b>${r.n}<small>${S.lv<r.lv?'Se desbloquea en el nivel '+r.lv:k===1?'Para pescar en el lago · trae '+GIFT+' cebos':'Zona verde más grande y más peces raros'}</small></b>${S.lv>=r.lv?`<button class="sell" data-rod="${k}"${S.coins<r.cost?' disabled':''}>Comprar ${COIN}${r.cost}</button>`:''}</div>`
    :`<div class="row">${RODI}<b>${RODS[3].n}<small>Tienes la mejor caña</small></b><em>Completo</em></div>`)}
  function barn(){if(!S.fs.rod)return '';const se=season(),inv=FISHL.filter(c=>(S.inv[c.id]||0)>0);
-  return (inv.length?`<h3 class="sec">Peces</h3><div class="tiles">${inv.map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${num(S.inv[c.id])}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`).join('')}</div>`:'')+
-   `<h3 class="sec">Álbum de peces (${FISHL.filter(c=>S.fs.rec[c.id]).length}/${FISHL.length})</h3><div class="tiles">${FISHL.map(c=>{const r=S.fs.rec[c.id];return r?`<div class="tile">${ICS(c.id)}<span>${c.n}</span><small>Récord ${r} cm · <i class="st">${stars(c.r)}</i></small></div>`:`<div class="tile unk"><span class="ics">${ICON[c.id]}</span><span>???</span><small>&nbsp;</small></div>`}).join('')}</div>`}
+  return `<h3 class="sec">Álbum de peces (${FISHL.filter(c=>S.fs.rec[c.id]).length}/${FISHL.length})</h3><div class="tiles">${FISHL.map(c=>{const r=S.fs.rec[c.id];return r?`<div class="tile">${ICS(c.id)}<span>${c.n}</span><small>Récord ${r} cm · <i class="st">${stars(c.r)}</i></small></div>`:`<div class="tile unk"><span class="ics">${ICON[c.id]}</span><span>???</span><small>&nbsp;</small></div>`}).join('')}</div>`}
  return{open,exit,anim,buy,buyBait,addTo,prods,shop,barn,bp:BAITP,on:()=>on}})();
 
 // rescue (Alberto: testers ran out of money): with no coins for any seed, ★ seeds are free so nobody gets stuck
@@ -1223,14 +1222,13 @@ function shopBuy(k,b){const it=shopItems().find(x=>x.k===k);if(!it||it.lk)return
  if(k==='fert'){S.fert+=q;const[x,y]=ctr(b);float(x,y,`+${q}${FERT}`)}
  else{const c=it.c;if(!inSeason(c.id)||stockLeft(c)<q||noRoom(q))return;S.mk.b[c.id]=(S.mk.b[c.id]||0)+q;S.inv[c.id]=(S.inv[c.id]||0)+q;const[x,y]=ctr(b);float(x,y,`+${q} ${ICON[c.id]}`)}
  S.coins-=cost;shQ[k]=1;snd(600,.05,'triangle');hud();rSeeds();rPanel();save()}
-function barnHTML(){let tot=0,val=0;const PR=Object.values(CM).filter(c=>c.prod&&(S.inv[c.id]||0)>0);[...C,...PR].forEach(c=>{const q=S.inv[c.id]||0;tot+=q;val+=q*c.sell});const opened=nOpen();
+// inventory (Alberto): only Cultivos, Productos (fruit, animal, fish), Objetos; empty sections hidden, no coins
+function barnHTML(){const PR=Object.values(CM).filter(c=>c.prod&&(S.inv[c.id]||0)>0).sort((a,b)=>(a.fish?1:0)-(b.fish?1:0)||a.r-b.r);
  const tile=c=>`<div class="tile r${c.r}${own(c.id)?' mine':''}">${ICS(c.id)}<b>×${num(S.inv[c.id])}</b><span>${c.n}</span><small><i class="st">${stars(c.r)}</i></small></div>`;
  const HV=invList().sort((a,b)=>a.r-b.r||a.n.localeCompare(b.n,'es'));
- return capBar()+`<h3 class="sec">Cosechas</h3>`+(HV.length?`<div class="tiles">${HV.map(tile).join('')}</div>`:'')+(PR.some(c=>!c.fish)?`<h3 class="sec">Huerto y animales</h3><div class="tiles">${PR.filter(c=>!c.fish).map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${num(S.inv[c.id])}</b><span>${c.n}</span><small>&nbsp;</small></div>`).join('')}</div>`:'')+`
- ${Fish.barn()}<p class="note">${tot?`Tienes ${tot} ${tot===1?'producto':'productos'}, valorados en ${num(val)} monedas. Entrégalos en los pedidos del mercado.`:'Aún no tienes cosechas. Siembra en el campo y aquí verás lo que guardas.'}</p>
- <h3 class="sec">Objetos</h3><div class="tiles"><div class="tile${S.fert?'':' zero'}">${FERT.replace('<svg','<svg class="p"')}<b>×${num(S.fert)}</b><span>Abono</span><small>Crece el doble</small></div>${S.fs.rod?`<div class="tile${S.fs.bait?'':' zero'}">${BAITI}<b>×${num(S.fs.bait)}</b><span>Cebo</span><small>Para pescar</small></div>`:''}<div class="tile">${COIN.replace('<svg','<svg class="p"')}<b>${num(S.coins)}</b><span>Monedas</span><small>&nbsp;</small></div></div>
- <h3 class="sec">Tu granja</h3><div class="stats"><div><b>${S.lv}</b>nivel (${S.xp}/${need(S.lv)} exp.)</div><div><b>${S.done}</b>pedidos entregados</div><div><b>${opened}/${nMax()}</b>parcelas</div><div><b>${S.slots}/${MAXSLOT}</b>clientes en el mercado</div></div>
- <div class="btns" style="justify-content:flex-start;margin-top:4px"><button class="lnk" data-go="p2p">Mercado online</button><button class="lnk alt" data-go="shop">Ir a la tienda</button></div>`}
+ const OB=(S.fert?`<div class="tile">${FERT.replace('<svg','<svg class="p"')}<b>×${num(S.fert)}</b><span>Abono</span><small>Crece el doble</small></div>`:'')+(S.fs.rod&&S.fs.bait?`<div class="tile">${BAITI}<b>×${num(S.fs.bait)}</b><span>Cebo</span><small>Para pescar</small></div>`:'');
+ return capBar()+(HV.length?`<h3 class="sec">Cultivos</h3><div class="tiles">${HV.map(tile).join('')}</div>`:'')+(PR.length?`<h3 class="sec">Productos</h3><div class="tiles">${PR.map(c=>`<div class="tile r${c.r}">${ICS(c.id)}<b>×${num(S.inv[c.id])}</b><span>${c.n}</span><small>${c.fish?`<i class="st">${stars(c.r)}</i>`:'&nbsp;'}</small></div>`).join('')}</div>`:'')+(OB?`<h3 class="sec">Objetos</h3><div class="tiles">${OB}</div>`:'')+
+  (HV.length||PR.length||OB?'':'<p class="note">Aún no tienes nada guardado. Siembra en el campo y aquí verás tus cosechas.</p>')+Fish.barn()}
 let sheet=null,sTab='ord',sheetAt=0;
 function openSheet(w,keep){sheet=w;sheetAt=performance.now();if(w==='mkt'&&!keep&&(nReady()||!invAll().length))sTab='ord';$('#sheet').hidden=false;snd(520,.05);rSheet()}
 function closeSheet(){sheet=null;$('#sheet').hidden=true}
