@@ -1430,7 +1430,7 @@ const Upd={api:'https://api.github.com/repos/albertopoty/Cornville/releases/late
  go(){try{save()}catch(e){}if(NATIVE){Capacitor.nativePromise('Browser','open',{url:this.apk}).catch(()=>window.open(this.apk,'_blank'));toast('Instala la APK descargada encima: no pierdes la partida',true)}else location.replace(location.pathname+'?v='+encodeURIComponent(this.v))},
  init(){$('#updGo').onclick=()=>{audioInit();this.go()};$('#updX').onclick=()=>this.hide();$('#sheet').addEventListener('click',e=>{if(e.target.closest('#setUpd'))this.go()});setTimeout(()=>this.check(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.check()})}};
 Upd.init();
-const CAP=window.Capacitor;if(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()){$('#bFs').style.display='none';try{CAP.Plugins.StatusBar.hide().catch(()=>{})}catch(_){}}
+const CAP=window.Capacitor;if(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()){$('#bFs').style.display='none';try{(CAP.Plugins.SystemBars||CAP.Plugins.StatusBar).hide().catch(()=>{})}catch(_){}}
 sndIc();rSeeds();uPlots();Ex.update();rPanel();hud();fit();frame();
 if(S.__refund){const r=S.__refund;delete S.__refund;save();setTimeout(()=>toast(`El campo ahora es de 4x3: te devolvemos ${r} monedas por las parcelas que no caben`,true),1200)}
 if(pendingTier())askPick();else if(!S.tut){S.tut=1;help();save()}
