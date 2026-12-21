@@ -183,6 +183,9 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 #toast{position:fixed;left:50%;bottom:22%;transform:translate(-50%,20px);background:#3b2615ee;color:#fff;padding:10px 18px;border-radius:14px;font-weight:800;opacity:0;transition:.25s;z-index:10;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast.big{background:var(--corn);color:var(--ink);font-size:18px;box-shadow:0 4px 0 #c9961d}
+#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-140%);transition:transform .35s;z-index:30;display:flex;align-items:center;gap:10px;background:var(--cream);color:var(--ink);border:3px solid var(--wood);border-radius:16px;padding:8px 8px 8px 14px;box-shadow:0 5px 0 #0004;max-width:94vw}
+#upd.on{transform:translate(-50%,0)}#upd b{font-family:'Lilita One',system-ui;font-weight:400;font-size:17px;display:block}#upd small{font-weight:800;opacity:.75}
+#upd .btn{min-height:40px;padding:8px 14px;white-space:nowrap}#upd .x{background:#0000;font-size:20px;font-weight:900;width:36px;height:40px;opacity:.6}
 #modal{position:fixed;inset:0;background:#2a1a0c99;display:grid;place-items:center;z-index:8;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
 #modal[hidden]{display:none}
 .card{background:var(--cream);border-radius:20px;padding:18px 22px;max-width:540px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 6px 0 #4b2e16;border:4px solid #4b2e16;touch-action:pan-y}
@@ -306,6 +309,7 @@ body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{di
 <div id="sheet" hidden><div class="sh"><div class="shh"><h2 id="shT"></h2><button class="x" id="shX" aria-label="Cerrar">×</button></div><div class="tabs" id="shTabs"></div><div class="pane" id="shB"></div></div></div>
 <div id="fx"></div>
 <div id="toast"></div>
+<div id="upd" hidden><div><b>¡Nueva versión!</b><small id="updV"></small></div><button class="btn" id="updGo"></button><button class="x" id="updX" aria-label="Cerrar">✕</button></div>
 <div id="modal" hidden><div class="card" id="mcard"></div></div>
 <div id="rot"><div><svg viewBox="0 0 60 100"><rect x="5" y="5" width="50" height="90" rx="9" fill="none" stroke="#f6c64a" stroke-width="5"/><circle cx="30" cy="84" r="4" fill="#f6c64a"/></svg><p>Gira tu móvil</p>Cornville se juega en horizontal.</div></div>
 <script src="three.min.js"></script>
@@ -323,7 +327,7 @@ const SND_ON='<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4
 const FS='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 
 // shown in Ajustes (Alberto). Number = APK build of this release; bump it on each publish
-const VERSION='v.beta.2026.40';
+const VERSION='v.beta.2026.41';
 const SEAS=['Primavera','Verano','Otoño','Invierno'];
 // each rarity spreads its 8 crops from lo to hi seconds (geometric steps); every season gets one fast and one slow crop.
 // pay and XP grow slower than time, so fast crops earn more per minute and slow ones more per harvest.
@@ -1230,7 +1234,7 @@ function rSheet(){if(!sheet)return;
  tickWait()}
 const NOTE='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#6b4423" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#e2483a"/><circle cx="17.5" cy="16" r="3" fill="#e2483a"/></svg>',SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#6b4423"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="#e0a92a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',MUTE='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#6b4423"/><path d="M16 9l5 6M21 9l-5 6" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/></svg>';
 function setHTML(){const row=(id,ic,n,v)=>`<div class="vol">${ic}<b>${n}</b><input type="range" id="${id}" min="0" max="100" step="5" value="${Math.round(v*100)}" aria-label="Volumen de ${n.toLowerCase()}"><output id="${id}o">${Math.round(v*100)}%</output><button data-mute="${id}" aria-label="${v?'Silenciar':'Activar'} ${n.toLowerCase()}">${v?SPK:MUTE}</button></div>`;
- return `<h3 class="sec">Sonido</h3>`+row('vSfx',SPK,'Efectos',SET.sfx)+row('vMus',NOTE,'Música',SET.mus)+`<p class="note">La música ambiente cambia con cada estación. Estos ajustes se guardan en este dispositivo.</p><h3 class="sec">Versión</h3><p class="note"><b>${VERSION}</b> · Cornville está en fase Beta: puede haber cambios y algún fallo. ¡Gracias por probarlo!</p>`}
+ return `<h3 class="sec">Sonido</h3>`+row('vSfx',SPK,'Efectos',SET.sfx)+row('vMus',NOTE,'Música',SET.mus)+`<p class="note">La música ambiente cambia con cada estación. Estos ajustes se guardan en este dispositivo.</p><h3 class="sec">Versión</h3><p class="note"><b>${VERSION}</b> · Cornville está en fase Beta: puede haber cambios y algún fallo. ¡Gracias por probarlo!</p>`+(Upd.v?`<p class="note">Hay una versión nueva: <b>${Upd.v}</b></p><div class="btns"><button class="btn" id="setUpd">${NATIVE?'Descargar':'Actualizar'}</button></div>`:'')}
 let lastVol={vSfx:.8,vMus:.5};
 function setVol(id,v,end){v=Math.max(0,Math.min(1,v));if(id==='vSfx')SET.sfx=v;else SET.mus=v;applyVol();Music.sync();const o=$('#'+id+'o');if(o)o.textContent=Math.round(v*100)+'%';if(end){SET.save();if(id==='vSfx')snd(660,.06,'triangle');if(document.activeElement&&document.activeElement.type!=='range')rSheet()}}
 $('#sheet').addEventListener('input',e=>{if(e.target.id==='vSfx'||e.target.id==='vMus'){audioInit();setVol(e.target.id,e.target.value/100)}});
@@ -1382,6 +1386,16 @@ function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();Day
  cropM.forEach((m,i)=>{if(m&&m.userData.ready){const s=Math.max(0,Math.sin(t*4+i));m.position.y=s*.08;m.scale.set(1,1+s*.05,1)}});
  if(vilMesh)vilMesh.position.y=DayNight.on()?0:Math.abs(Math.sin(t*3))*.05;
  renderer.render(scene,cam)}
+// Aviso de nueva versión: mira la última publicación del repo (su nombre lleva el v.beta) y la compara con VERSION
+const Upd={api:'https://api.github.com/repos/albertopoty/Cornville/releases/latest',apk:'https://github.com/albertopoty/Cornville/releases/latest/download/Cornville.apk',v:null,at:0,shut:false,
+ num(v){return(String(v).match(/\d+/g)||[]).map(Number)},
+ newer(a,b){a=this.num(a);b=this.num(b);for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x>y}return false},
+ async check(){if(Date.now()-this.at<20*60e3)return;this.at=Date.now();try{const r=await fetch(this.api,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});if(!r.ok)return;const j=await r.json();const m=String(j.name||'').match(/v\.beta\.[\d.]*\d/);if(!m||!this.newer(m[0],VERSION))return;const fresh=m[0]!==this.v;this.v=m[0];if(fresh)this.shut=false;this.show();if(sheet==='set')rSheet()}catch(e){}},
+ show(){if(!this.v||this.shut)return;const b=$('#upd');$('#updV').textContent=`${this.v} · tienes ${VERSION}`;$('#updGo').textContent=NATIVE?'Descargar':'Actualizar';b.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')))},
+ hide(){this.shut=true;const b=$('#upd');b.classList.remove('on');setTimeout(()=>b.hidden=true,400)},
+ go(){try{save()}catch(e){}if(NATIVE){Capacitor.nativePromise('Browser','open',{url:this.apk}).catch(()=>window.open(this.apk,'_blank'));toast('Instala la APK descargada encima: no pierdes la partida',true)}else location.replace(location.pathname+'?v='+encodeURIComponent(this.v))},
+ init(){$('#updGo').onclick=()=>{audioInit();this.go()};$('#updX').onclick=()=>this.hide();$('#sheet').addEventListener('click',e=>{if(e.target.closest('#setUpd'))this.go()});setTimeout(()=>this.check(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.check()})}};
+Upd.init();
 const CAP=window.Capacitor;if(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()){$('#bFs').style.display='none';try{CAP.Plugins.StatusBar.hide().catch(()=>{})}catch(_){}}
 sndIc();rSeeds();uPlots();Ex.update();rPanel();hud();fit();frame();
 if(S.__refund){const r=S.__refund;delete S.__refund;save();setTimeout(()=>toast(`El campo ahora es de 4x3: te devolvemos ${r} monedas por las parcelas que no caben`,true),1200)}
