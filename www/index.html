@@ -342,7 +342,7 @@ const SND_ON='<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4
 const FS='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 
 // shown in Ajustes (Alberto). Number = APK build of this release; bump it on each publish
-const VERSION='v.beta.2026.44';
+const VERSION='v.beta.2026.45';
 const SEAS=['Primavera','Verano','Otoño','Invierno'];
 // each rarity spreads its 8 crops from lo to hi seconds (geometric steps); every season gets one fast and one slow crop.
 // pay and XP grow slower than time, so fast crops earn more per minute and slow ones more per harvest.
@@ -387,16 +387,17 @@ const FISH=[
 const FR=[null,{sell:15,xp:4,t:150,q:3},{sell:45,xp:12,t:600,q:2},{sell:150,xp:35,t:2400,q:1}];
 FISH.forEach(([id,n,pl,se,r,lo,hi,c,p,tm])=>CM[id]=Object.assign({id,n,pl,se,r,lo,hi,c,p,tm,lv:0,prod:1,fish:1},FR[r]));
 const FISHL=FISH.map(f=>CM[f[0]]);
-// map v36 (Alberto): lake lv6 (fishing), sheep lv8 bottom right, fruit lv10 left of the lake + 'Campo grande' (12 more plots) lv10,
-// hens lv12, trees (2nd orchard) lv14, pigs lv16, cows lv18. Pens are one strip past the right edge, split by fences; orchards past the left edge
+// layout (Alberto 2026-12-22): every lot touches the farm. Pens in a 2x2 block right of the field, first orchard left of the lake,
+// second one between the barn and the lake. Unbought lots only have low bushes, so nothing hides the field or a bought lot
 const EXL=[
- {id:'ove',k:'pen',n:'Redil',an:'Ovejas',p:'lana',lv:5,cost:250,x0:17,x1:24,z0:9,z1:15,sx:16.4,sz:12.5},
- {id:'h1',k:'orch',n:'Huerto',lv:7,cost:450,x0:-23,x1:-16,z0:7,z1:15,sx:-14.6,sz:11.5},
+ {id:'ove',k:'pen',n:'Redil',an:'Ovejas',p:'lana',lv:5,cost:250,x0:7,x1:13,z0:-1,z1:4,sx:7.7,sz:2},
+ {id:'h1',k:'orch',n:'Huerto',lv:7,cost:450,x0:-23,x1:-17,z0:1,z1:9,sx:-16.7,sz:5.5},
  {id:'campo',k:'field',n:'Campo grande',lv:11,cost:1000,x0:-4,x1:4,z0:7,z1:13,sx:.9,sz:9.6,rz:1},
- {id:'gal',k:'pen',n:'Gallinero',an:'Gallinas',p:'huevo',lv:13,cost:1000,x0:17,x1:24,z0:2,z1:8,sx:16.4,sz:5.5},
- {id:'h2',k:'orch',n:'Segundo huerto',lv:15,cost:1500,x0:-23,x1:-16,z0:-2,z1:6,sx:-14.6,sz:.5},
- {id:'cer',k:'pen',n:'Pocilga',an:'Cerdos',p:'chuleta',lv:17,cost:2200,x0:17,x1:24,z0:-5,z1:1,sx:16.4,sz:-1.5},
- {id:'vac',k:'pen',n:'Establo',an:'Vacas',p:'leche',lv:19,cost:3200,x0:17,x1:24,z0:-12,z1:-6,sx:16.4,sz:-8.5}];
+ {id:'gal',k:'pen',n:'Gallinero',an:'Gallinas',p:'huevo',lv:13,cost:1000,x0:7,x1:13,z0:5,z1:10,sx:7.7,sz:8},
+ {id:'h2',k:'orch',n:'Segundo huerto',lv:15,cost:1500,x0:-18,x1:-11,z0:-10,z1:-2,sx:-12.5,sz:-1.7},
+ {id:'cer',k:'pen',n:'Pocilga',an:'Cerdos',p:'chuleta',lv:17,cost:2200,x0:14,x1:20,z0:-1,z1:4,sx:14.7,sz:2},
+ {id:'vac',k:'pen',n:'Establo',an:'Vacas',p:'leche',lv:19,cost:3200,x0:14,x1:20,z0:5,z1:10,sx:14.7,sz:8}];
+const PENM=1.4,inLot=(x,z,m=0)=>EXL.some(L=>L.k!=='field'&&x>L.x0-m&&x<L.x1+1+m&&z>L.z0-m&&z<L.z1+1+m);
 // animals only produce after eating: 5 units of one of their two crops (one ★, one ★★)
 // each animal eats ONE ★ crop (Alberto 2026-12-21); levels 1-4 give these four for free (GIFT), so every farm can feed every animal
 // one ★ crop per season (Alberto 2026-12-21): hens lettuce (spring), cows corn (summer), pigs potato (autumn), sheep cabbage (winter)
@@ -626,19 +627,19 @@ const STALLS=[[6.2,-10.2,'#e2483a'],[6.2,-7.3,'#3a7ad8'],[6.2,-4.4,'#f5c030']];
 const L=[];const b=(x,y,z,sx,sy,sz,c,m)=>L.push(m?[x,y,z,sx,sy,sz,c,m]:[x,y,z,sx,sy,sz,c]);
 const pathT=new Set();for(let x=-6;x<=11;x++)pathT.add(x+',-3');pathT.add('0,-2');pathT.add('1,-2');for(let z=-6;z<=-4;z++)pathT.add('11,'+z);for(let z=-12;z<=-4;z++)pathT.add('0,'+z);
 // lake on the left of the map: water inside the ellipse, beach ring around it (sand in summer, grass/snow other seasons)
-// lake (Alberto v36: bigger). lkT maps a point placed for the old lake [-9.4,5.4,3.1,2.6] onto this one
+// lake (Alberto: bigger in v36 and again on 2026-12-22). lkT maps a point placed for the old lake [-9.4,5.4,3.1,2.6] onto this one
 // the jetty ("Muelle", Alberto) is the lake's expansion: it shows up when bought (Fish)
 const DOCK=()=>{const A=[],d=(x,y,z,sx,sy,sz,c)=>A.push([LK[0]+(x+10)*LK[2]/3.4,y,LK[1]+(z-6.5)*LK[3]/2.8,sx*LK[2]/3.4,sy,sz*LK[3]/2.8,c]);
  for(let k=0;k<4;k++)d(-7.35+k*.5,-.14,5.3,.48,.1,.8,k&1?'#a8743f':'#b8844f');[[-7.6,4.95],[-7.6,5.65],[-6.1,4.95],[-6.1,5.65]].forEach(([x,z])=>d(x,-.6,z,.12,.6,.12,'#6b4423'));return A};
-const LK=[-10.2,5.2,3.9,3.2],lkT=(x,z)=>[LK[0]+(x+9.4)*LK[2]/3.1,LK[1]+(z-5.4)*LK[3]/2.6],lakeE=(x,z)=>((x-LK[0])/LK[2])**2+((z-LK[1])/LK[3])**2,pond=(x,z)=>lakeE(x+.5,z+.5)<1,beach=(x,z)=>lakeE(x+.5,z+.5)<1.8;
+const LK=[-11,5.2,4.5,3.7],lkT=(x,z)=>[LK[0]+(x+9.4)*LK[2]/3.1,LK[1]+(z-5.4)*LK[3]/2.6],lakeE=(x,z)=>((x-LK[0])/LK[2])**2+((z-LK[1])/LK[3])**2,pond=(x,z)=>lakeE(x+.5,z+.5)<1,beach=(x,z)=>lakeE(x+.5,z+.5)<1.8;
 // island v36 (Alberto: a bit bigger): cells x -15..16, z -12..15
 // v36b (Alberto): the whole map is one rectangle: the expansion lots are already ground (bought = contents rise), empty corners are woods
-const IX0=-23,IX1=24,IZ0=-12,IZ1=15;
+const IX0=-23,IX1=21,IZ0=-12,IZ1=15;
 for(let x=IX0;x<=IX1;x++)for(let z=IZ0;z<=IZ1;z++){const cx=x+.5,cz=z+.5;
  const edge=x===IX0||x===IX1||z===IZ1;
  b(cx,-2.2,cz,1,1.9,1,(x+z)&1?'#9a6a3e':'#8e6038');
  const e=lakeE(cx,cz);if(e<1){b(cx,-.6,cz,1,.3,1,'#4fa6d8');b(cx,-.32,cz,1,.08,1,e>.6?'#8fdcf5':'#6cc3ee');continue}
- if(e<1.8){b(cx,-.3,cz,1,.28,1,(x+z)&1?'#f0dca0':'#e8d294');continue}
+ if(e<1.8&&!inLot(cx,cz)){b(cx,-.3,cz,1,.28,1,(x+z)&1?'#f0dca0':'#e8d294');continue}
  const g=pathT.has(x+','+z)?((x+z)&1?'#e6cf96':'#dcc285'):((x+z)&1?'#7fc24c':'#76b945');
  b(cx,-.3,cz,1,.3,1,g);if(edge&&rnd()<.4){const ox=x===IX0?-.03:x===IX1?.03:0,oz=z===IZ0?-.03:z===IZ1?.03:0;b(cx+ox,-.74,cz+oz,1+Math.abs(ox)*2,.44,1+Math.abs(oz)*2,'#6aa83f')}}
 {const SP=[0,1],SU=[1],WI=[3],bL=(x,y,z,sx,sy,sz,...r)=>b(LK[0]+(x+10)*LK[2]/3.4,y,LK[1]+(z-6.5)*LK[3]/2.8,sx*LK[2]/3.4,sy,sz*LK[3]/2.8,...r);
@@ -676,8 +677,8 @@ STALLS.forEach(([x,z,c],k)=>{const w=2.5,h=w/2;b(x-1,0,z,.3,2.5,w,'#8a5a30');b(x
 b(4.4,0,-2.9,.7,.7,.7,'#c08a52');b(4.4,.7,-2.9,.5,.2,.5,'#f39a3d');b(4.3,0,-11.6,.7,.6,.7,'#c08a52');
 // trees, rocks, flowers
 const tree=(x,z,h)=>{b(x,0,z,.45,h,.45,'#7a4f2a');b(x,h-.2,z,1.7,1.2,1.7,'#4e9a33');b(x,h+1,z,1.15,.75,1.15,'#5fae3f');b(x+.35,h+.1,z+.55,.8,.7,.8,'#5aa335');b(x-.5,h+.3,z-.3,.6,.6,.6,'#4a922f')};
-[[-10,-7,1.3],[-10.1,-3.6,1.6],[-1,-7.1,1.5],[1.9,-7.2,1.2],[-10.2,-.4,1.2],[-7.4,1.2,1.5]].forEach(a=>tree(...a));
-[[-13.5,-10.5,1.4],[-9,-10.8,1.2],[-4.5,-10.6,1.6],[-2.6,-10.9,1.3],[13.4,-11,1.2],[15.6,-11.2,1.4],[15.4,-4.8,1.3],[15.5,3.2,1.5],[15.6,10.4,1.2],[11.5,12.8,1.4],[13.8,14.6,1.5],[-12,10.3,1.3],[-8.5,14.4,1.2],[-13.6,-1.5,1.2],[-13.5,-4.5,1.5],[-12.6,-8,1.2],[13.4,7.8,1.1],[11.8,3.4,1.3]].forEach(a=>tree(...a));
+// only where they don't hide the field, the lake or a lot from the camera (it looks from +x +z)
+[[-1,-7.1,1.5],[1.9,-7.2,1.2],[-9,-10.8,1.2],[-4.5,-10.6,1.6],[-2.6,-10.9,1.3],[13.4,-11,1.2],[15.6,-11.2,1.4],[15.4,-4.8,1.3],[-21.6,14.4,1.3],[-18.4,14.7,1.1],[-12.8,14.5,1.3],[-8.5,14.4,1.2]].forEach(a=>tree(...a));
 
 // forest behind the farm (Alberto): a strip of woods past the back edge with a dirt path in; a fox sits at its entrance. Tap = "Próximamente.."
 const FOR={x0:IX0,x1:IX1,z0:-20,z1:-13},FOXP=[.5,-12.75];
@@ -692,8 +693,8 @@ const FOR={x0:IX0,x1:IX1,z0:-20,z1:-13},FOXP=[.5,-12.75];
  for(let gx=FOR.x0+.9;gx<FOR.x1+1;gx+=1.75)for(let gz=FOR.z1+.4;gz>FOR.z0;gz-=1.7){const x=gx+(fr()-.5)*.8,z=gz-(fr()*.6)-(gz>FOR.z1?0:.0);
   if(x<FOR.x0+.5||x>FOR.x1+.5||z<FOR.z0+.6||near(x,z,1.25))continue;const back=z<FOR.z1-1.5,h=(back?1.9:1.3)+fr()*1.1;
   if(fr()<.55)pine(x,z,h+.6);else tree(x,z,h)}
- // woods in the corner left of the barn, above the second orchard (x -23..-16, z -12..-3)
- for(let gx=-22.2;gx<-15.6;gx+=1.75)for(let gz=-11.3;gz<-3;gz+=1.7){const x=gx+(fr()-.5)*.8,z=gz+(fr()-.5)*.6,h=1.4+fr()*1.3;if(fr()<.55)pine(x,z,h+.6);else tree(x,z,h)}
+ // woods in the two back corners: left of the second orchard and behind the pens
+ [[-22.2,-18.9,-11.3,.2],[17.4,21,-11.3,-3]].forEach(([x0,x1,z0,z1])=>{for(let gx=x0;gx<x1;gx+=1.75)for(let gz=z0;gz<z1;gz+=1.7){const x=gx+(fr()-.5)*.6,z=gz+(fr()-.5)*.6,h=1.4+fr()*1.3;if(fr()<.55)pine(x,z,h+.6);else tree(x,z,h)}});
  [[-5.2,-13.1],[4.6,-13.3],[-10.5,-13.2],[9.7,-13.2],[-1.3,-14.4]].forEach(([x,z])=>{b(x,0,z,.8,.45,.8,'#4e9a33');b(x+.15,.3,z-.1,.5,.35,.5,'#5aa335')});
  [[-1.6,-13.3],[2.1,-14.1],[-.9,-15.6],[2.6,-17.2]].forEach(([x,z],k)=>{b(x,0,z,.09,.16,.09,'#f3ead6');b(x,.16,z,.26,.1,.26,k&1?'#c0392b':'#d9a066');if(!(k&1))return;b(x+.06,.26,z,.06,.02,.06,'#fffaf0')});
  b(-2.2,0,-12.9,1.4,.36,.36,'#7a4f2a');b(-2.92,0,-12.9,.06,.36,.36,'#c69a63');b(-1.4,.2,-12.75,.12,.24,.08,'#5aa335');
@@ -702,11 +703,11 @@ const FOR={x0:IX0,x1:IX1,z0:-20,z1:-13},FOXP=[.5,-12.75];
 {const[x,z]=CLK;b(x,0,z,1.8,.3,1.8,'#a3a8ad');b(x,.3,z,1.4,.3,1.4,'#b8bdc2');b(x,.6,z,.8,3.4,.8,'#cfd3d6');[1.4,2.6].forEach(y=>b(x,y,z,.9,.12,.9,'#a3a8ad'));
  b(x,4,z,1.5,1.5,1.5,'#8e3326');b(x+.76,4.2,z,.04,1.1,1.1,'#fffaf0');b(x,4.2,z+.76,1.1,1.1,.04,'#fffaf0');[[0,.42],[0,-.42],[.42,0],[-.42,0]].forEach(([u,v])=>{b(x+.79,4.71+v,z+u,.03,.1,.1,'#3b2615');b(x+u,4.71+v,z+.79,.1,.1,.03,'#3b2615')});b(x,5.5,z,1.7,.2,1.7,'#7a2a20');b(x,5.7,z,1.2,.3,1.2,'#8e3326');b(x,6,z,.6,.3,.6,'#7a2a20');b(x,6.3,z,.12,.5,.12,'#f5c842');
  [[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]].forEach(([dx,dz])=>{b(x+dx,0,z+dz,.18,.9,.18,'#6b4423');b(x+dx,.9,z+dz,.3,.25,.3,'#f5c842')})}
-[[-14.6,8.6],[13.8,-8],[-6.4,12.6],[11.8,8],[-12.8,-11],[14.6,12.2]].forEach(([x,z])=>{b(x,0,z,.6,.35,.5,'#a3a8ad');b(x+.15,.35,z,.3,.2,.3,'#b8bdc2')});
-[[-5.6,1],[3.4,-5.2],[-2,-5.6],[9.8,1.5],[-6,7]].forEach(([x,z])=>{b(x,0,z,.6,.35,.5,'#a3a8ad');b(x+.15,.35,z,.3,.2,.3,'#b8bdc2')});
-const busy=(x,z)=>(x>fx1-.4&&x<fx2+.4&&z>fz1-.4&&z<FZ2MAX+.4)||(x>-10&&x<-2&&z>-8&&z<-2)||(x>3.5&&x<10.5&&z>-12&&z<-2.6)||(Math.abs(x-.9)<1&&Math.abs(z-9.6)<1)||(Math.abs(x-CLK[0])<1.8&&Math.abs(z-CLK[1])<1.8)||pathT.has(Math.floor(x)+','+Math.floor(z))||beach(Math.floor(x),Math.floor(z));
-for(let k=0;k<190;k++){const x=-14.6+rnd()*31,z=-11.6+rnd()*27;if(busy(x,z))continue;const c=['#ffe27a','#fff','#f7a3c0','#b58cff','#ff8a5c'][k%5];b(x,0,z,.06,.2,.06,'#4f9a2e');b(x,.2,z,.16,.14,.16,c)}
-for(let k=0;k<140;k++){const x=-14.6+rnd()*31,z=-11.6+rnd()*27;if(busy(x,z))continue;b(x,0,z,.12,.16+rnd()*.12,.12,'#5aa335')}
+[[-15.6,11.4],[13.8,-8],[-6.4,12.6],[11.8,13.4],[-12.8,-11],[14.6,12.2]].forEach(([x,z])=>{b(x,0,z,.6,.35,.5,'#a3a8ad');b(x+.15,.35,z,.3,.2,.3,'#b8bdc2')});
+[[-5.6,1],[3.4,-5.2],[-2,-5.6],[17.6,12.8],[-6,7]].forEach(([x,z])=>{b(x,0,z,.6,.35,.5,'#a3a8ad');b(x+.15,.35,z,.3,.2,.3,'#b8bdc2')});
+const busy=(x,z)=>(x>fx1-.4&&x<fx2+.4&&z>fz1-.4&&z<FZ2MAX+.4)||(x>-10&&x<-2&&z>-8&&z<-2)||(x>3.5&&x<10.5&&z>-12&&z<-2.6)||(Math.abs(x-.9)<1&&Math.abs(z-9.6)<1)||(Math.abs(x-CLK[0])<1.8&&Math.abs(z-CLK[1])<1.8)||pathT.has(Math.floor(x)+','+Math.floor(z))||beach(Math.floor(x),Math.floor(z))||inLot(x,z,.2);
+for(let k=0;k<270;k++){const x=-22.6+rnd()*44,z=-11.6+rnd()*27;if(busy(x,z))continue;const c=['#ffe27a','#fff','#f7a3c0','#b58cff','#ff8a5c'][k%5];b(x,0,z,.06,.2,.06,'#4f9a2e');b(x,.2,z,.16,.14,.16,c)}
+for(let k=0;k<200;k++){const x=-22.6+rnd()*44,z=-11.6+rnd()*27;if(busy(x,z))continue;b(x,0,z,.12,.16+rnd()*.12,.12,'#5aa335')}
 const PAL=[
  {'#6fb042':'#80c650','#68a83e':'#78bd48','#3f8a3a':'#4f9e45','#f0dca0':'#8fd25a','#e8d294':'#86c950','#7fc24c':'#8fd25a','#76b945':'#86c950','#6aa83f':'#7cbc4a','#5fae3f':'#f7b8d0','#4e9a33':'#6cbf45','#5aa335':'#7cc65a','#4a922f':'#f2a6c2'},
  {},
@@ -836,18 +837,21 @@ Ex=(()=>{const WD={},RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
   [.25,.52].forEach(y=>A.push(at(0,y,hd,w,.1,.08,'#c08a52'),at(0,y,-hd,w,.1,.08,'#c08a52'),at(-hw,y,0,.08,.1,d,'#c08a52'),at(hw,y,0,.08,.1,d,'#c08a52')))};
  // the new land: same voxels as the island (dirt below, grass on top), a few flowers outside the fences
  function land(L){const A=[],r=lcg(Math.abs(L.x0*131+L.z0*17)+999);
-  const fw=L.k==='pen'?L.w-2.4:L.w-1,fd=L.k==='pen'?L.d-2.4:L.d-1;
+  const fw=L.k==='pen'?L.w-PENM:L.w-1,fd=L.k==='pen'?L.d-PENM:L.d-1;
   for(let k=0;k<40;k++){const x=(r()-.5)*(L.w-.4),z=(r()-.5)*(L.d-.4);if(Math.abs(x)<fw/2+.3&&Math.abs(z)<fd/2+.3)continue;
    if(k%3)A.push(at(x,0,z,.12,.16+r()*.12,.12,'#5aa335'));else A.push(at(x,0,z,.06,.2,.06,'#4f9a2e'),at(x,.2,z,.16,.14,.16,['#ffe27a','#fff','#f7a3c0','#b58cff','#ff8a5c'][k%5]))}
   if(L.k==='orch'){fence(A,fw,fd);ORT(L).forEach(([x,z])=>A.push(at(x,-.02,z,1.6,.05,1.6,'#8a5a36'),at(x,0,z,.45,1.4,.45,'#7a4f2a'),at(x,1.2,z,1.7,1.2,1.7,'#4e9a33'),at(x,2.4,z,1.15,.75,1.15,'#5fae3f'),at(x+.35,1.5,z+.55,.8,.7,.8,'#5aa335'),at(x-.5,1.7,z-.3,.6,.6,.6,'#4a922f')))}
   else{const gr={huevo:'#d8bf7a',chuleta:'#8a6a4a'}[L.p];if(gr)A.push(at(0,-.02,0,fw-.2,.04,fd-.2,gr));if(L.p==='chuleta')A.push(at(1,-.01,1.2,1.8,.05,1.4,'#6b4a30'));fence(A,fw,fd);
    A.push(at(fw/2-.7,0,.6,.4,.32,1.4,'#8a5a30'),at(fw/2-.7,.3,.6,.3,.03,1.3,'#4a2c18'))}
   return A}
- // trees on a lot that isn't bought yet (Alberto: so the area doesn't look empty); they go away when it's bought
- function woods(L){const A=[],r=lcg(Math.abs(L.x0*71+L.z0*13)+5);for(let gx=-L.w/2+1;gx<L.w/2-.5;gx+=2.3)for(let gz=-L.d/2+1;gz<L.d/2-.5;gz+=2.2){if(r()<.18)continue;const x=gx+(r()-.5)*.7,z=gz+(r()-.5)*.7,h=1.1+r()*.8;
-  if(r()<.4){A.push(at(x,0,z,.4,h*.4,.4,'#6b4423'));[[1.9,.9],[1.45,.8],[1,.7],[.55,.6]].forEach(([w,t],k)=>{const y=h*.3+k*h*.2;A.push(at(x,y,z,w,t,w,'#3f8a3a'))})}
-  else A.push(at(x,0,z,.45,h,.45,'#7a4f2a'),at(x,h-.2,z,1.7,1.2,1.7,'#4e9a33'),at(x,h+1,z,1.15,.75,1.15,'#5fae3f'),at(x+.35,h+.1,z+.55,.8,.7,.8,'#5aa335'),at(x-.5,h+.3,z-.3,.6,.6,.6,'#4a922f'))}
-  for(let k=0;k<14;k++)A.push(at((r()-.5)*(L.w-.6),0,(r()-.5)*(L.d-.6),.7,.4,.7,'#4e9a33'));return A}
+ // low scrub on a lot that isn't bought yet (so it doesn't look empty); it goes away when it's bought
+ function scrub(L){const A=[],r=lcg(Math.abs(L.x0*71+L.z0*13)+5),free=(x,z)=>Math.hypot(x+L.x-L.sx,z+L.z-L.sz)>1.5;
+  for(let gx=-L.w/2+1;gx<L.w/2-.4;gx+=1.9)for(let gz=-L.d/2+1;gz<L.d/2-.4;gz+=1.9){const x=gx+(r()-.5)*.8,z=gz+(r()-.5)*.8,q=r();if(!free(x,z))continue;
+   if(q<.55){const w=.8+r()*.5;A.push(at(x,0,z,w,.5,w,'#4e9a33'),at(x+.12,.4,z-.1,w*.6,.32,w*.6,'#5aa335'))}
+   else if(q<.7)A.push(at(x,0,z,.6,.35,.5,'#a3a8ad'),at(x+.15,.35,z,.3,.2,.3,'#b8bdc2'));
+   else if(q<.8)A.push(at(x,0,z,.55,.35,.55,'#7a4f2a'),at(x,.35,z,.45,.03,.45,'#c69a63'));
+   else for(let k=0;k<3;k++){const a=x+(r()-.5),c=z+(r()-.5);A.push(at(a,0,c,.06,.2,.06,'#4f9a2e'),at(a,.2,c,.16,.14,.16,['#ffe27a','#fff','#f7a3c0'][k]))}}
+  return A}
  const ORT=L=>[-1,1].flatMap(zz=>[-1,0,1].map(xx=>[xx*(L.w-1)/3.2,zz*(L.d-1)/4.2]));
  const FRC={manzana:'#e2483a',pera:'#d6d84a',naranja:'#f08a24',melocoton:'#f7a072'};
  const FP=[[.9,1.5,.3],[-.9,1.8,-.2],[.3,1.4,.9],[-.4,1.9,.9],[.5,2,-.9],[.9,2,-.4],[-.9,1.4,.4],[.3,3.1,.3],[-.25,3.1,-.2]];
@@ -860,8 +864,8 @@ Ex=(()=>{const WD={},RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
   case 'lana':A.push(at(0,0,0,1.2,.8,.85,'#8e6038'),at(0,.8,0,1.35,.12,1,'#6b4423'),at(0,.1,.44,.5,.55,.04,'#3b2615'),at(1.05,0,0,.7,.5,.5,'#e8c66a'),at(1.05,.5,0,.6,.4,.45,'#f0d27e'));break;
   default:A.push(at(0,0,0,1.6,1.05,1,'#c0392b'),at(0,1.05,0,1.7,.14,1.1,'#f4efe4'));for(let k=0;k<3;k++)A.push(at(0,1.19+k*.2,0,1.6-k*.5,.2,1.15,k%2?'#7a2a20':'#8e3326'));A.push(at(0,0,.51,.6,.8,.04,'#8e2a20'),at(0,.8,.52,.7,.08,.04,'#f4efe4'),at(1.2,0,0,.6,.5,.6,'#e8c66a'))}
   return A}
- const HS=1.6,hpos=L=>[-(L.w-2.4)/2+1.3,-(L.d-2.4)/2+1];
- function goods(L,s){const A=[];if(!s.hungry&&s.f<1&&s.e.fed&&CM[s.e.fed]){const c=CM[s.e.fed];for(let k=0;k<5;k++)A.push(at((L.w-2.4)/2-.7+(k%2?.06:-.06),.33,.6-.5+k*.25,.16,.1,.16,k%2?c.b:c.a))}if(s.f<1)return A;const x=(L.w-2.4)/2-.7,z=(L.d-2.4)/2-.6;switch(L.p){
+ const HS=1.6,hpos=L=>[-(L.w-PENM)/2+1.3,-(L.d-PENM)/2+1];
+ function goods(L,s){const A=[];if(!s.hungry&&s.f<1&&s.e.fed&&CM[s.e.fed]){const c=CM[s.e.fed];for(let k=0;k<5;k++)A.push(at((L.w-PENM)/2-.7+(k%2?.06:-.06),.33,.6-.5+k*.25,.16,.1,.16,k%2?c.b:c.a))}if(s.f<1)return A;const x=(L.w-PENM)/2-.7,z=(L.d-PENM)/2-.6;switch(L.p){
   case 'huevo':A.push(at(x,0,z,.7,.1,.7,'#e8c66a'));[[-.16,-.1],[.16,-.08],[0,.16],[-.1,.12],[.14,.14],[0,-.18]].forEach(([dx,dz])=>A.push(at(x+dx,.1,z+dz,.14,.18,.14,'#fff6e6')));break;
   case 'chuleta':A.push(at(x,0,z,.6,.36,.5,'#a8743f'),at(x-.12,.36,z,.26,.08,.2,'#e88a8a'),at(x+.14,.36,z+.05,.22,.08,.18,'#f0a0a0'));break;
   case 'lana':A.push(at(x,0,z,.6,.42,.46,'#fffaf0'),at(x+.1,.42,z,.44,.34,.36,'#f4efe4'),at(x,.14,z,.62,.06,.48,'#c08a52'));break;
@@ -876,7 +880,7 @@ Ex=(()=>{const WD={},RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
   else{[[-.18,.3],[.18,.3],[-.18,-.3],[.18,-.3]].forEach(([x,z])=>bx(g,.12,.32,.12,'#f4f0e6',x,0,z));bx(g,.56,.46,.92,'#fffaf0',0,.32,0);bx(g,.3,.2,.02,'#2a2420',.1,.5,.465);bx(g,.04,.22,.36,'#2a2420',.285,.45,-.1);bx(g,.04,.18,.26,'#2a2420',-.285,.52,.15);bx(g,.2,.14,.26,'#f7b8c0',0,.22,.1);
    h.position.set(0,.5,.5);bx(h,.34,.34,.3,'#fffaf0',0,0,0);bx(h,.3,.14,.08,'#f7b8c0',0,.02,.17);[-.2,.2].forEach(x=>{bx(h,.08,.06,.06,'#f4efe4',x,.32,-.04);bx(h,.04,.05,.02,'#3b2615',x*.55,.22,.155)})}
   g.scale.setScalar(1.3);return{g,h,s}}
- function herd(L){const a=AN[L.id]=[],hw=(L.w-2.4)/2-.5,hd=(L.d-2.4)/2-.5,[hx,hz]=hpos(L),free=(x,z)=>!(x<hx+1.6&&z<hz+1.3)&&!(x>hw-.6&&z>.6-1&&z<.6+1);
+ function herd(L){const a=AN[L.id]=[],hw=(L.w-PENM)/2-.5,hd=(L.d-PENM)/2-.5,[hx,hz]=hpos(L),free=(x,z)=>!(x<hx+1.6&&z<hz+1.3)&&!(x>hw-.6&&z>.6-1&&z<.6+1);
   const pickPt=()=>{let x,z,k=0;do{x=(Math.random()*2-1)*hw;z=(Math.random()*2-1)*hd}while(!free(x,z)&&++k<20);return[x,z]};
   for(let k=0;k<CM[L.p].q;k++){const m=animal(L.p),[x,z]=pickPt();m.g.position.set(x,0,z);m.g.rotation.y=k*1.7;RT[L.id].add(m.g);a.push({m,x,z,tx:x,tz:z,pause:1+Math.random()*3,pickPt,sp:L.p==='huevo'?.4:.28})}}
  function anim(t,dt){dt=Math.min(dt,.1);
@@ -892,7 +896,7 @@ Ex=(()=>{const WD={},RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
  function build(L){const s=L.k==='field'?null:st(L),se=season();
   if(L.k==='field'&&S.ex[L.id]){if(SG[L.id]){scene.remove(SG[L.id]);SG[L.id]=null}HB[L.id].position.set(0,-99,0);return}
   if(!s){const k='L'+(S.lv>=L.lv?1:0)+se;if(key[L.id]===k)return;key[L.id]=k;if(SG[L.id])scene.remove(SG[L.id]);const m=mesh(sign(L));m.position.set(L.sx,0,L.sz);scene.add(m);SG[L.id]=m;
-   if(L.k!=='field'){if(WD[L.id])scene.remove(WD[L.id]);const w=mesh(woods(L));w.position.set(L.x,0,L.z);scene.add(w);WD[L.id]=w}return}
+   if(L.k!=='field'){if(WD[L.id])scene.remove(WD[L.id]);const w=mesh(scrub(L));w.position.set(L.x,0,L.z);scene.add(w);WD[L.id]=w}return}
   if(SG[L.id]){scene.remove(SG[L.id]);SG[L.id]=null}if(WD[L.id]){scene.remove(WD[L.id]);WD[L.id]=null}
   if(!RT[L.id]){const r=new T.Group();r.position.set(L.x,0,L.z);scene.add(r);RT[L.id]=r;[[L.x0,L.z0],[L.x1+1,L.z1+1],[L.x0,L.z1+1],[L.x1+1,L.z0]].forEach(([x,z])=>[-2.2,0].forEach(y=>isl.push(new T.Vector3(x,y,z))));fit();
    const h=HB[L.id];h.position.set(L.x,1.4,L.z);h.scale.set(L.w-.6,2.8,L.d-.6)}
@@ -965,7 +969,7 @@ const Fish=(()=>{
   else h+=res;
   pan0.innerHTML=h;el={z:pan0.querySelector('.fz'),f:pan0.querySelector('.ff'),p:pan0.querySelector('.fprog i'),cd:pan0.querySelector('.fcd'),m:pan0.querySelector('.fmsg')};if(st==='reel')draw()}
  function camTo(b){tw={t:performance.now(),a:{zm,px:pan.x,py:pan.y},b}}
- function focus(){const zt=Math.min(2.8,Math.max(zm,2.4)),q=new T.Vector3(-8.3,0,4.6).applyMatrix4(cam.matrixWorldInverse),hw=base.hw/zt,hh=base.hh/zt;return{zm:zt,px:q.x+hw*.5-base.cx,py:q.y-base.cy+hh*.08}}
+ function focus(){const zt=Math.min(2.8,Math.max(zm,2.4)),q=new T.Vector3(LK[0]+2.1,0,LK[1]-.6).applyMatrix4(cam.matrixWorldInverse),hw=base.hw/zt,hh=base.hh/zt;return{zm:zt,px:q.x+hw*.5-base.cx,py:q.y-base.cy+hh*.08}}
  function ask(){const r=RODS[1];if(S.lv<r.lv){toast(`La pesca se desbloquea en el nivel ${r.lv}`);snd(420,.04);return}
   lockM=false;modal(`<h2>Muelle</h2><div class="exi"><span class="ics">${DOCKI}</span><p class="small">Un muelle para pescar en el lago. Trae una caña y ${GIFT} cebos de regalo. Cada lanzamiento gasta un cebo.</p></div><div class="btns"><button class="btn alt" data-close>Ahora no</button><button class="btn" data-rod="1" data-go2="1"${S.coins<r.cost?' disabled':''}>Comprar ${COIN}${r.cost}</button></div>`)}
  function buy(k,go){const r=RODS[k];if(!r||k!==S.fs.rod+1||S.lv<r.lv||S.coins<r.cost)return;S.coins-=r.cost;S.fs.rod=k;if(k===1)S.fs.bait+=GIFT;jingle();toast(k===1?`¡Ya tienes muelle! Toca el lago para pescar`:`¡${r.n}! La zona verde es más grande`,true);closeModal();hud();rSheet();save();if(go){if(sheet)closeSheet();open()}}
@@ -1024,7 +1028,7 @@ const Fish=(()=>{
 const broke=()=>{const pl=plantable();return pl.length>0&&!pl.some(c=>c.seed<=S.coins)};
 const seedCost=c=>c.r===1&&broke()?0:c.seed;
 function plant(i){const c=CM[S.sel];if(!c||!canPlant(c.id)){toast('Elige una semilla abajo');return false}const sc=seedCost(c);if(S.coins<sc){toast(broke()?'Sin monedas: elige una semilla ★, te sale gratis':`No tienes monedas para ${c.n.toLowerCase()} (${c.seed})`);return false}
- S.coins-=sc;Object.assign(S.plots[i],{c:c.id,p:0,w:false});uPlot(i);const[x,y]=plotScr(i);float(x,y,sc?`-${sc}${COIN}`:'Gratis',sc?'bad':'');snd(330,.06);hud();tutEv('plant');return true}
+ S.coins-=sc;Object.assign(S.plots[i],{c:c.id,p:0,w:false});uPlot(i);const[x,y]=plotScr(i);if(sc)float(x,y,`-${sc}${COIN}`,'bad');snd(330,.06);hud();tutEv('plant');return true}
 function water(i){if(S.fert<1){toast('No te queda abono. Cómpralo en la tienda del mercado');return false}S.fert--;S.plots[i].w=true;uPlot(i);const[x,y]=plotScr(i);float(x,y,FERT);snd(880,.05,'triangle');rSeeds();rSheet();tutEv('fert');return true}
 function harvest(i){const P=S.plots[i],c=CM[P.c];if(noRoom(1))return false;S.inv[c.id]=(S.inv[c.id]||0)+1;P.c=null;P.p=0;P.w=false;uPlot(i);const[x,y]=plotScr(i);float(x,y,`+1 ${ICON[c.id]}`);snd(600,.07,'triangle');gain(c.xp);rPanel();tutEv('harvest');return true}
 function gain(x){S.xp+=x;let up=false;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;up=true}
@@ -1369,8 +1373,8 @@ const Walk=(()=>{const mats={},M=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial(
  const W=[
   {m:person({pants:'#3b4a6b',shirt:'#e2483a',skin:'#f1c27d',hair:'#5a3825',hat:'#e8c66a'}),path:[[-5.4,-2.4],[10.6,-2.4],[10.6,-5.6]],sp:.85,mode:'pp',wait:2.5},
   {m:person({pants:'#5a4632',shirt:'#3aa0e0',skin:'#c68642',hair:'#2a1a10'}),path:[[-5.35,-2.2],[6.3,-2.2],[6.3,14.2],[-5.4,14.2]],sp:.75,mode:'loop'},
-  {m:dog({c:'#c98a4a',m:'#f3e3c8',e:'#8a5a30'}),follow:1,lag:1.3},
-  {m:cat({c:'#f08a3a',s:'#fff6e6'}),path:[[-8.2,1.6],[-6.3,2.6],[-7.6,3.2]],sp:.45,mode:'pp',wait:4}];
+  {m:dog({c:'#c98a4a',m:'#f3e3c8',e:'#8a5a30'}),follow:1,lag:1.3,bed:[-1.9,-4.1,.7]},
+  {m:cat({c:'#f08a3a',s:'#fff6e6'}),path:[[-8.2,.9],[-6.2,1.9],[-6,3]],sp:.45,mode:'pp',wait:4,bed:[-6.3,2.2,.9]}];
  W.forEach(w=>{scene.add(w.m.g);w.d=0;w.pause=0;w.dir=1;
   if(w.path){w.seg=[];let tot=0;const P=w.mode==='loop'?[...w.path,w.path[0]]:w.path;for(let i=0;i<P.length-1;i++){const[a,b]=[P[i],P[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);w.seg.push([a,b,tot,l]);tot+=l}w.len=tot}});
  W[0].d=4;W[1].d=10;
@@ -1378,7 +1382,8 @@ const Walk=(()=>{const mats={},M=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial(
  const pose=(w,x,z,dx,dz,t,moving)=>{const g=w.m.g;g.position.set(x,0,z);const ry=Math.atan2(dx,dz);let df=ry-g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));g.rotation.y+=df*.2;
   const sw=moving?Math.sin(t*9)*.6:0;w.m.legs.forEach((l,i)=>l.rotation.x=(i%2?sw:-sw)*(i>1?-1:1));w.m.arms.forEach((a,i)=>a.rotation.x=i?-sw*.7:sw*.7);
   g.position.y=moving?Math.abs(Math.sin(t*9))*w.m.bob:0;if(w.m.tail)w.m.tail.rotation.y=Math.sin(t*(moving?10:3))*.5};
- return{tick(t,dt){dt=Math.min(dt,.1);const nt=DayNight.on();W.forEach(w=>{const g=w.m.g;if(w.m.arms.length)g.visible=!nt;if(nt){if(!w.m.arms.length){g.scale.y=.75;g.position.y=0;w.m.legs.forEach(l=>l.rotation.x=0);if(w.m.tail)w.m.tail.rotation.y=.6}return}g.scale.y=1;if(w.follow!==undefined){const L=W[w.follow],p=at(L,L.mode==='loop'?L.d-w.lag:L.d-w.lag*L.dir);const q=at(L,L.mode==='loop'?L.d-w.lag-.05:L.d-(w.lag+.05)*L.dir);pose(w,p[0],p[1],p[0]-q[0]||p[2],p[1]-q[1]||p[3],t,L.pause<=0);return}
+ // at night the villagers go home and the dog and the cat sleep in their own spot (bed), by the barn and by the lake: never on the field (Alberto)
+ return{tick(t,dt){dt=Math.min(dt,.1);const nt=DayNight.on();W.forEach(w=>{const g=w.m.g;if(w.m.arms.length)g.visible=!nt;if(nt){if(!w.m.arms.length){g.scale.y=.75;g.position.set(w.bed[0],0,w.bed[1]);g.rotation.y=w.bed[2];w.m.legs.forEach(l=>l.rotation.x=0);if(w.m.tail)w.m.tail.rotation.y=.6}return}g.scale.y=1;if(w.follow!==undefined){const L=W[w.follow],p=at(L,L.mode==='loop'?L.d-w.lag:L.d-w.lag*L.dir);const q=at(L,L.mode==='loop'?L.d-w.lag-.05:L.d-(w.lag+.05)*L.dir);pose(w,p[0],p[1],p[0]-q[0]||p[2],p[1]-q[1]||p[3],t,L.pause<=0);return}
    let moving=true;if(w.pause>0){w.pause-=dt;moving=false}else{w.d+=w.sp*dt*w.dir;if(w.mode==='pp'&&(w.d>=w.len||w.d<=0)){w.d=Math.max(0,Math.min(w.len,w.d));w.dir*=-1;w.pause=w.wait||1}}
    const p=at(w,w.d);pose(w,p[0],p[1],p[2]*w.dir,p[3]*w.dir,t,moving)})}}})();
 // ---------- fox sitting at the forest path (decorative; the forest hit box handles the tap) ----------
@@ -1431,7 +1436,7 @@ const DayNight=(()=>{let k=isNight()?1:0,want=k,last=-1;const cD=new T.Color(0xf
 let lastT0=0;
 function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();DayNight.tick(Math.min(.1,t-lastT0));DayNight.anim(t);Walk.tick(t,t-lastT0);Ex.anim(t,t-lastT0);Fish.anim(t,t-lastT0);Fox.tick(t,t-lastT0);lastT0=t;
  cropM.forEach((m,i)=>{if(m&&m.userData.ready){const s=Math.max(0,Math.sin(t*4+i));m.position.y=s*.08;m.scale.set(1,1+s*.05,1)}});
- if(vilMesh)vilMesh.position.y=DayNight.on()?0:Math.abs(Math.sin(t*3))*.05;
+ if(vilMesh){vilMesh.visible=!DayNight.on();vilMesh.position.y=Math.abs(Math.sin(t*3))*.05}
  renderer.render(scene,cam)}
 // Aviso de nueva versión: mira la última publicación del repo (su nombre lleva el v.beta) y la compara con VERSION
 const Upd={api:'https://api.github.com/repos/albertopoty/Cornville/releases/latest',apk:'https://github.com/albertopoty/Cornville/releases/latest/download/Cornville.apk',v:null,at:0,shut:false,
