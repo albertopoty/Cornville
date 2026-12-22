@@ -342,7 +342,7 @@ const SND_ON='<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4
 const FS='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 
 // shown in Ajustes (Alberto). Number = APK build of this release; bump it on each publish
-const VERSION='v.beta.2026.45';
+const VERSION='v.beta.2026.46';
 const SEAS=['Primavera','Verano','Otoño','Invierno'];
 // each rarity spreads its 8 crops from lo to hi seconds (geometric steps); every season gets one fast and one slow crop.
 // pay and XP grow slower than time, so fast crops earn more per minute and slow ones more per harvest.
@@ -1410,7 +1410,7 @@ const Fox=(()=>{const g=new T.Group(),mats={},M=c=>mats[c]||(mats[c]=new T.MeshL
  return{poke(){hop=1},tick(t,dt){const nt=DayNight.on();tail.rotation.y=Math.sin(t*(nt?.8:1.6))*.25;head.rotation.y=Math.sin(t*.37)*.35;head.rotation.x=nt?.25:0;
   if(hop>0){hop=Math.max(0,hop-dt*2.2);g.position.y=Math.sin((1-hop)*Math.PI)*.35}else g.position.y=0}}})();
 // ---------- day / night: moonlight, dark sky with stars, villagers at home, animals asleep ----------
-const DayNight=(()=>{let k=isNight()?1:0,want=k,last=-1;const cD=new T.Color(0xfff3dd),cN=new T.Color(0x9fb4ff),hD=new T.Color(0xffffff),hN=new T.Color(0x8fa2e0);
+const DayNight=(()=>{let k=isNight()?1:0,want=k,last=-1,fl=0;const fC=new T.Color(),cD=new T.Color(0xfff3dd),cN=new T.Color(0x9fb4ff),hD=new T.Color(0xffffff),hN=new T.Color(0x8fa2e0);
  // night lights (Alberto): street lamps, lanterns at the barn and the market, fireflies over the lake. Decorative only: never in hitB
  const gc=document.createElement('canvas');gc.width=gc.height=64;{const g=gc.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,240,190,1)');r.addColorStop(.25,'rgba(255,214,120,.55)');r.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
  const GT=new T.CanvasTexture(gc),halo=(sc,op)=>{const m=new T.Sprite(new T.SpriteMaterial({map:GT,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0}));m.scale.set(sc,sc,1);m.userData.op=op;m.visible=false;scene.add(m);return m};
@@ -1437,12 +1437,76 @@ const DayNight=(()=>{let k=isNight()?1:0,want=k,last=-1;const cD=new T.Color(0xf
   FF.forEach(f=>{const a=f.a+Math.sin(t*f.sp+f.ph)*.5;f.m.position.set(LK[0]+Math.cos(a)*LK[2]*f.r,f.y+Math.sin(t*1.3+f.ph)*.18,LK[1]+Math.sin(a)*LK[3]*f.r);
    const tw=Math.max(0,Math.sin(t*2.2+f.ph*3));f.m.material.opacity=k*f.m.userData.op*tw;f.m.visible=tw>.02})}
  function lightsTo(k){faces.forEach(m=>m.color.copy(faceOff).lerp(faceOn,k));caps.forEach(m=>m.color.copy(capOff).lerp(headOn,k));bulbs.forEach(m=>m.color.copy(headOff).lerp(headOn,k));halos.forEach(h=>{h.material.opacity=k*h.userData.op;h.visible=k>.02});lights.forEach(L=>L.intensity=k*1.3)}
- function tick(dt){want=isNight()?1:0;if(k!==want)k=want>k?Math.min(want,k+dt/2.5):Math.max(want,k-dt/2.5);if(k===last)return;last=k;
-  sun.intensity=.78-.42*k;sun.color.copy(cD).lerp(cN,k);hemi.intensity=.62-.22*k;lightsTo(k);hemi.color.copy(hD).lerp(hN,k);
+ function tick(dt){want=isNight()?1:0;if(k!==want)k=want>k?Math.min(want,k+dt/2.5):Math.max(want,k-dt/2.5);if(k===last&&fl<=0)return;last=k;fl=Math.max(0,fl-dt*1.1);
+  sun.intensity=.78-.42*k;sun.color.copy(cD).lerp(cN,k);hemi.intensity=.62-.22*k;lightsTo(k);hemi.color.copy(hD).lerp(hN,k);if(fl>0){hemi.intensity+=fl;hemi.color.lerp(fC,Math.min(1,fl*1.6))}
   const n=k>.5;if(document.body.dataset.night!==(n?'1':'0')){document.body.dataset.night=n?'1':'0';if(typeof hud==='function')hud()}}
- return{tick,anim,on:()=>k>.5}})();
+ // a firework lights the farm up for a moment
+ return{tick,anim,on:()=>k>.5,flash(c,a){fC.copy(c);fl=Math.max(fl,a)}}})();
+// ---------- New Year's Eve fireworks (Alberto): all through the night of 31 Dec to 1 Jan on the player's own clock, grand finale with the year at 00:00 ----------
+// Decorative only: never in hitB. Each spark is a point whose whole flight is computed in the shader, so it costs almost nothing on phones
+const Fireworks=(()=>{const TEST=['2026-12-22'];// trial nights (date on which the night starts)
+ const MAX=6000,geo=new T.BufferGeometry(),at={};let head=0,until=-1,now=0,wait=1.5,bout=25,yearIn=0,cheer=false;const booms=[];
+ [['position',3],['vel',3],['tint',3],['a',4],['b',2]].forEach(([n,k])=>{at[n]=new T.BufferAttribute(new Float32Array(MAX*k),k);at[n].setUsage(T.DynamicDrawUsage);geo.setAttribute(n,at[n])});
+ const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+ // a = birth, life, size, drag · b = gravity, twinkle
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{now:{value:0},px:{value:20}},
+  vertexShader:`attribute vec3 vel,tint;attribute vec4 a;attribute vec2 b;uniform float now,px;varying vec3 vC;varying float vA;
+   void main(){float t=now-a.x,q=t/a.y;if(a.y<=0.||t<0.||q>=1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vA=0.;vC=vec3(0.);return;}
+   vec3 p=position+vel*(1.-exp(-a.w*t))/a.w;p.y-=b.x*t*t;
+   vA=(1.-q*q)*(b.y>0.?mix(1.,step(0.,sin(now*34.+b.y*50.)),smoothstep(.25,.5,q)):1.);vC=mix(vec3(1.),tint,smoothstep(0.,.1,q)*.8+.2);
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=max(2.,a.z*px*(1.-.45*q))*3.;}`,
+  // voxel look: a solid square core (keeps its colour over grass and roofs) with a soft light glow around it
+  fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 d=abs(gl_PointCoord-.5)*2.;float m=max(d.x,d.y),g=max(0.,1.-length(d));float s=step(m,.42);gl_FragColor=vec4(vC*vA*mix(g*g*.7,1.,s),vA*s);}`});
+ const pts=new T.Points(geo,mat);pts.frustumCulled=false;pts.visible=false;scene.add(pts);
+ function add(o,v,c,born,life,size,drag,grav,tw){const i=head;head=(head+1)%MAX;at.position.setXYZ(i,o.x,o.y,o.z);at.vel.setXYZ(i,v.x,v.y,v.z);at.tint.setXYZ(i,c.r,c.g,c.b);at.a.setXYZW(i,born,life,size,drag);at.b.setXY(i,grav,tw);until=Math.max(until,born+life)}
+ const flush=()=>{for(const n in at)at[n].needsUpdate=true};
+ // a star and the tail it leaves: the same flight again, a little later and smaller each time
+ function star(o,v,c,born,life,size,drag,grav,tail,tw=0){for(let k=0;k<=tail;k++)add(o,v,c,born+k*.045,life,size*(1-k/(tail+1.5)),drag,grav,tw)}
+ const PAL=['#ff2b45','#ffc21a','#25b4ff','#4dff5c','#ff4fd2','#9a5cff','#ff7a1a','#fff2c4'].map(c=>new T.Color(c)),GOLD=new T.Color('#ffbe4d'),any=()=>PAL[Math.floor(Math.random()*PAL.length)];
+ const right=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0),up=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,1),v=new T.Vector3();
+ const ball=s=>{const y=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-y*y);return v.set(Math.cos(a)*r*s,y*s,Math.sin(a)*r*s)},flat=(x,y)=>v.copy(right).multiplyScalar(x).addScaledVector(up,y);
+ const DIG=['01110 10001 10001 10001 10001 10001 01110','00100 01100 00100 00100 00100 00100 01110','01110 10001 00001 00110 01000 10000 11111','11110 00001 00001 01110 00001 00001 11110','00010 00110 01010 10010 11111 00010 00010','11111 10000 11110 00001 00001 10001 01110','00110 01000 10000 11110 10001 10001 01110','11111 00001 00010 00100 01000 01000 01000','01110 10001 10001 01110 10001 10001 01110','01110 10001 10001 01111 00001 00010 01100'].map(s=>s.split(' '));
+ const KIND={
+  ball(o,t,R){const c=any(),d=any();for(let i=0;i<64;i++)star(o,ball(R*2.4*(.85+Math.random()*.2)),i%3?c:d,t,1.5+Math.random()*.5,.17,2.4,.28,4)},
+  double(o,t,R){const c=any(),d=any();for(let i=0;i<48;i++)star(o,ball(R*2.4),c,t,1.8,.17,2.4,.25,3);for(let i=0;i<26;i++)star(o,ball(R*1.15),d,t,1.7,.2,2.4,.25,2)},
+  ring(o,t,R){const c=any(),d=any(),k=.35+Math.random()*.4,w=Math.random()*3;for(let i=0;i<36;i++){const a=i/36*Math.PI*2,x=Math.cos(a)*R*2.4,y=Math.sin(a)*R*2.4*k;star(o,flat(x*Math.cos(w)-y*Math.sin(w),x*Math.sin(w)+y*Math.cos(w)),c,t,1.8,.18,2.4,.2,4)}for(let i=0;i<20;i++)star(o,ball(R*.9),d,t,1.5,.18,2.4,.2,2)},
+  willow(o,t,R){for(let i=0;i<46;i++)star(o,ball(R*2.1),GOLD,t,2.6+Math.random()*.7,.14,2,.42,8)},
+  sparkle(o,t,R){const c=any();for(let i=0;i<80;i++)star(o,ball(R*2.4*(.35+Math.random()*.7)),i%2?c:PAL[7],t,2+Math.random()*.7,.17,2.4,.22,1,.1+Math.random())},
+  heart(o,t,R){for(let i=0;i<40;i++){const a=i/40*Math.PI*2,x=16*Math.sin(a)**3,y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);star(o,flat(x/17*R*2.4,y/17*R*2.4),PAL[i%2?0:4],t,2.1,.19,2.4,.12,3)}},
+  year(o,t,R,txt){const s=R*2.3/(txt.length*6-1),w=(txt.length*6-1)/2;[...txt].forEach((ch,n)=>{const c=[PAL[1],PAL[0],PAL[2],PAL[4]][n%4];DIG[+ch].forEach((row,y)=>[...row].forEach((b,x)=>{if(b==='1')star(o,flat((n*6+x-w)*s*3,(3-y)*s*3),c,t,4.6,s*.62,3,.015,2)}))});
+   for(let i=0;i<50;i++)star(o,ball(R*3.6),GOLD,t,2,.12,2.4,.3,3)}};
+ const NAMES=['ball','ball','double','ring','willow','willow','sparkle','heart'];
+ // launch spots around the farm: behind the forest and by the lake. Of those, one whose burst falls inside what the player is looking at
+ const SITES=[[-19,-15],[-14,-17],[-9,-16],[-4,-17],[2,-17],[7,-16],[12,-17],[17,-15],[-17,-7],[-13,-1],[-18,3]];
+ const E=up.y,gp=new T.Vector3();
+ function aim(R,mid){const hw=(cam.right-cam.left)/2,hh=(cam.top-cam.bottom)/2,cx=(cam.right+cam.left)/2,cy=(cam.top+cam.bottom)/2,ty=cy+hh*(mid?.42:.1+Math.random()*.6),ok=[];
+  if(!mid)SITES.forEach(([x,z])=>{gp.set(x+Math.random()*2-1,0,z+Math.random()*2-1).applyMatrix4(cam.matrixWorldInverse);const h=(ty-gp.y)/E;if(Math.abs(gp.x-cx)<hw-R*.5&&h>4&&h<13)ok.push([x,z,h])});
+  if(ok.length)return ok[Math.floor(Math.random()*ok.length)];
+  // zoomed in on the field, or the year: straight under the chosen point of the screen
+  const h=mid?9:7,sx=cx+(mid?0:(Math.random()*1.5-.75)*hw),k=(ty-h*E)/(1-E*E);
+  return[right.x*sx+up.x*k,right.z*sx+up.z*k,h]}
+ function launch(kind,txt){const hh=(cam.top-cam.bottom)/2,hw=(cam.right-cam.left)/2,R=txt?Math.min(hw*.5,hh*.8):Math.min(4.6,hh*.42)*(.8+Math.random()*.35),[x,z,h]=aim(R,!!txt),fly=.75+h*.05,k=1.6,o=new T.Vector3(x,.3,z),c=txt?GOLD:any(),sp=new T.Vector3(0,(h-.3)*k/(1-Math.exp(-k*fly)),0);
+  for(let i=0;i<12;i++)add(o,sp,i?GOLD:c,now+i*.022,fly-i*.022+i*.012,.2*(1-i/15),k,0,0);
+  const top=new T.Vector3(x,h,z);KIND[kind](top,now+fly,R,txt);flush();booms.push({t:now+fly,k:kind,c,big:!!txt});whistle(fly)}
+ // sound: soft and always under the effects volume
+ let noise=null;const canSnd=()=>AC&&AC.state==='running'&&S.snd!==false&&SET.sfx;
+ function hiss(t,d,vol,f0,f1){if(!noise){noise=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const b=noise.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;f.type='lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(SFX);s.start(t,Math.random()*.3,d);s.stop(t+d)}
+ function whistle(d){if(!canSnd())return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(1300+Math.random()*500,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.008,t+d*.3);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(SFX);o.start(t);o.stop(t+d)}catch(e){}}
+ function boom(b){if(!canSnd())return;try{const t=AC.currentTime+.03;hiss(t,.65,(b.big?.3:.16)*(.7+Math.random()*.5),900,70);if(b.k==='sparkle'||b.k==='willow'||b.big)for(let i=0;i<14;i++)hiss(t+.5+Math.random()*1.2,.035,.03,6000,2500)}catch(e){}}
+ // 0 = no fireworks, 1 = New Year's Eve, 2 = trial night. The night belongs to the day it starts on, so go back the 8 hours after midnight
+ function party(){if(!isNight())return 0;const d=new Date(Date.now()-8*36e5),m=d.getMonth()+1,n=d.getDate();return m===12&&n===31?1:TEST.includes(`${d.getFullYear()}-${m}-${n}`)?2:0}
+ function tick(t,dt){dt=Math.min(dt,.1);now=t;mat.uniforms.now.value=t;mat.uniforms.px.value=renderer.domElement.height/(cam.top-cam.bottom);
+  const p=DayNight.on()?party():0;
+  if(p){const d=new Date(Date.now()),fin=d.getHours()===0&&d.getMinutes()<5;
+   if(fin){yearIn-=dt;if(p===1&&!cheer){cheer=true;toast(`¡Feliz ${d.getFullYear()}!`,true)}if(yearIn<=0){yearIn=16;wait=Math.max(wait,3.6);launch('year',String(d.getFullYear()+(d.getMonth()===11?1:0)))}}
+   bout-=dt;wait-=dt;if(bout<=0){bout=25+Math.random()*15;if(!fin)wait=10+Math.random()*12}
+   if(wait<=0){launch(NAMES[Math.floor(Math.random()*NAMES.length)]);wait=(fin?.35+Math.random()*.5:.8+Math.random()*1.5)*(calm?2:1)}}
+  for(let i=booms.length-1;i>=0;i--)if(t>=booms[i].t){const b=booms.splice(i,1)[0];boom(b);if(!calm)DayNight.flash(b.c,b.big?.5:.28)}
+  pts.visible=t<until}
+ return{tick}})();
 let lastT0=0;
-function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();DayNight.tick(Math.min(.1,t-lastT0));DayNight.anim(t);Walk.tick(t,t-lastT0);Ex.anim(t,t-lastT0);Fish.anim(t,t-lastT0);Fox.tick(t,t-lastT0);lastT0=t;
+function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();DayNight.tick(Math.min(.1,t-lastT0));DayNight.anim(t);Walk.tick(t,t-lastT0);Ex.anim(t,t-lastT0);Fish.anim(t,t-lastT0);Fox.tick(t,t-lastT0);Fireworks.tick(t,t-lastT0);lastT0=t;
  cropM.forEach((m,i)=>{if(m&&m.userData.ready){const s=Math.max(0,Math.sin(t*4+i));m.position.y=s*.08;m.scale.set(1,1+s*.05,1)}});
  if(vilMesh){vilMesh.visible=!DayNight.on();vilMesh.position.y=Math.abs(Math.sin(t*3))*.05}
  renderer.render(scene,cam)}
