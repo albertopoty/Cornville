@@ -388,7 +388,7 @@ const FR=[null,{sell:15,xp:4,t:150,q:3},{sell:45,xp:12,t:600,q:2},{sell:150,xp:3
 FISH.forEach(([id,n,pl,se,r,lo,hi,c,p,tm])=>CM[id]=Object.assign({id,n,pl,se,r,lo,hi,c,p,tm,lv:0,prod:1,fish:1},FR[r]));
 const FISHL=FISH.map(f=>CM[f[0]]);
 // layout (Alberto 2026-12-22): every lot touches the farm. Pens in a 2x2 block right of the field, first orchard left of the lake,
-// second one between the barn and the lake. Unbought lots only have low bushes, so nothing hides the field or a bought lot
+// second one between the barn and the lake. Unbought lots have small trees (Alberto), low enough not to hide the field or a bought lot
 const EXL=[
  {id:'ove',k:'pen',n:'Redil',an:'Ovejas',p:'lana',lv:5,cost:250,x0:7,x1:13,z0:-1,z1:4,sx:7.7,sz:2},
  {id:'h1',k:'orch',n:'Huerto',lv:7,cost:450,x0:-23,x1:-17,z0:1,z1:9,sx:-16.7,sz:5.5},
@@ -676,7 +676,16 @@ STALLS.forEach(([x,z,c],k)=>{const w=2.5,h=w/2;b(x-1,0,z,.3,2.5,w,'#8a5a30');b(x
  b(x+.2,2.82,z,.5,.5,.06,c);b(x+.2,2.82,z,.06,.5,.5,c)});
 b(4.4,0,-2.9,.7,.7,.7,'#c08a52');b(4.4,.7,-2.9,.5,.2,.5,'#f39a3d');b(4.3,0,-11.6,.7,.6,.7,'#c08a52');
 // trees, rocks, flowers
-const tree=(x,z,h)=>{b(x,0,z,.45,h,.45,'#7a4f2a');b(x,h-.2,z,1.7,1.2,1.7,'#4e9a33');b(x,h+1,z,1.15,.75,1.15,'#5fae3f');b(x+.35,h+.1,z+.55,.8,.7,.8,'#5aa335');b(x-.5,h+.3,z-.3,.6,.6,.6,'#4a922f')};
+// autumn (Alberto 2026-12-22): each tree gets its own colour from its position (orange, brown, red, gold, dark brown) and some lose their leaves.
+// voxel item: [x,y,z,sx,sy,sz,color,seasons it shows in,autumn colours]; tint() turns a list into the colours of a season
+const crown=(top,main,side,low)=>({'#5fae3f':top,'#4e9a33':main,'#5aa335':side,'#4a922f':low});
+const AUT=[null,crown('#a8743c','#8a5a30','#7a4c28','#b98246'),crown('#c9482e','#a83a28','#8e3022','#d9663a'),crown('#f2c53d','#d9a02c','#c48a24','#f7d565'),crown('#8a6238','#6e4a2a','#7d5530','#a87a48'),'bare'];
+const treeV=(x,z,h,k=1)=>{const n=Math.abs(Math.round(x*37+z*91+h*53)),a=AUT[[0,1,5,2,3,0,4,1,5,3][n%10]],bare=a==='bare',A=[],v=(dx,y,dz,sx,sy,sz,c,m)=>A.push([x+dx*k,y*k,z+dz*k,sx*k,sy*k,sz*k,c,m,bare?null:a]),lm=bare?[0,1,3]:undefined;
+ v(0,0,0,.45,h,.45,'#7a4f2a');v(0,h-.2,0,1.7,1.2,1.7,'#4e9a33',lm);v(0,h+1,0,1.15,.75,1.15,'#5fae3f',lm);v(.35,h+.1,.55,.8,.7,.8,'#5aa335',lm);v(-.5,h+.3,-.3,.6,.6,.6,'#4a922f',lm);
+ if(bare){const w='#6b4a30',B=[2];v(0,h,0,.3,1.1,.3,w,B);v(.4,h+.1,0,.7,.16,.16,w,B);v(.7,h+.1,0,.16,.7,.16,w,B);v(-.35,h+.4,0,.6,.16,.16,w,B);v(-.6,h+.4,0,.16,.6,.16,w,B);v(0,h+.25,.4,.16,.16,.7,w,B);v(0,h+.25,.7,.16,.6,.16,w,B);v(0,h+.65,-.3,.14,.14,.5,w,B);v(0,h+.65,-.5,.14,.5,.14,w,B)}
+ return A};
+const tint=(A,se)=>A.filter(x=>!x[7]||x[7].includes(se)).map(x=>{const c=(se===2&&x[8]&&x[8][x[6]])||PAL[se][x[6]];return c?[...x.slice(0,6),c]:x});
+const tree=(x,z,h)=>L.push(...treeV(x,z,h));
 // only where they don't hide the field, the lake or a lot from the camera (it looks from +x +z)
 [[-1,-7.1,1.5],[1.9,-7.2,1.2],[-9,-10.8,1.2],[-4.5,-10.6,1.6],[-2.6,-10.9,1.3],[13.4,-11,1.2],[15.6,-11.2,1.4],[15.4,-4.8,1.3],[-21.6,14.4,1.3],[-18.4,14.7,1.1],[-12.8,14.5,1.3],[-8.5,14.4,1.2]].forEach(a=>tree(...a));
 
@@ -713,7 +722,7 @@ const PAL=[
  {},
  {'#6fb042':'#a5a842','#68a83e':'#9a9e3e','#3f8a3a':'#3f7a3a','#f0dca0':'#b5b84a','#e8d294':'#aab045','#8fdcf5':'#7cbfdf','#7fc24c':'#b5b84a','#76b945':'#aab045','#6aa83f':'#9a9a3e','#5fae3f':'#e8962a','#4e9a33':'#d0702a','#5aa335':'#c0582a','#4a922f':'#e8b23a','#6cc3ee':'#5aa7d0'},
  {'#6fb042':'#e6edf1','#68a83e':'#dde6ea','#3f8a3a':'#2f5e40','#f0dca0':'#eef3f6','#e8d294':'#e3ebef','#8fdcf5':'#bfe2f5','#7fc24c':'#eef3f6','#76b945':'#e3ebef','#6aa83f':'#d9e3e8','#5fae3f':'#f4f8fa','#4e9a33':'#3f6a4a','#5aa335':'#e6eef2','#4a922f':'#355c40','#6cc3ee':'#a6d6f0','#4fa6d8':'#a8d4ec','#e6cf96':'#e0d7c0','#dcc285':'#d6ccb2'}];
-let world=null,worldSe=-1;function reseason(){const se=season();if(se===worldSe)return;worldSe=se;if(world)scene.remove(world);seed=7;const P=PAL[se];world=inst(L.filter(x=>!x[7]||x[7].includes(se)).map(x=>P[x[6]]?[...x.slice(0,6),P[x[6]]]:x));scene.add(world);document.body.dataset.season=se;buildFence()}
+let world=null,worldSe=-1;function reseason(){const se=season();if(se===worldSe)return;worldSe=se;if(world)scene.remove(world);seed=7;world=inst(tint(L,se));scene.add(world);document.body.dataset.season=se;buildFence()}
 let fenceM=null;function buildFence(){if(fenceM)scene.remove(fenceM);seed=9;const P=PAL[season()];fenceM=inst(fenceVox(fRows()).map(x=>P[x[6]]?[...x.slice(0,6),P[x[6]]]:x));scene.add(fenceM)}
 reseason();
 
@@ -828,7 +837,7 @@ const uPlots=()=>{for(let i=0;i<N;i++)uPlot(i)};
 // lots live on free ground: orchards below the field, pens on the right. Producing needs nothing: tap when ready to collect.
 Ex=(()=>{const WD={},RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
  const at=(x,y,z,sx,sy,sz,c)=>[x,y,z,sx,sy,sz,c];
- const mesh=A=>{const P=PAL[season()];return inst(A.map(x=>P[x[6]]?[...x.slice(0,6),P[x[6]]]:x))};
+ const mesh=A=>inst(tint(A,season()));
  const st=L=>{const e=S.ex[L.id];if(!e)return null;const p=CM[L.k==='orch'?e.f:L.p];if(!p)return null;if(L.k==='pen'&&!e.at)return{e,p,hungry:true,f:0,left:p.t};const el=(Date.now()-e.at)/1000;return{e,p,f:Math.min(1,Math.max(0,el/p.t)),left:p.t-el}};
  const lcg=n=>{let v=n;return()=>(v=(v*16807)%2147483647)/2147483647};
  const fence=(A,w,d)=>{const hw=w/2,hd=d/2,n=Math.max(2,Math.round(w/.8)),m=Math.max(2,Math.round(d/.8));
@@ -844,13 +853,12 @@ Ex=(()=>{const WD={},RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
   else{const gr={huevo:'#d8bf7a',chuleta:'#8a6a4a'}[L.p];if(gr)A.push(at(0,-.02,0,fw-.2,.04,fd-.2,gr));if(L.p==='chuleta')A.push(at(1,-.01,1.2,1.8,.05,1.4,'#6b4a30'));fence(A,fw,fd);
    A.push(at(fw/2-.7,0,.6,.4,.32,1.4,'#8a5a30'),at(fw/2-.7,.3,.6,.3,.03,1.3,'#4a2c18'))}
   return A}
- // low scrub on a lot that isn't bought yet (so it doesn't look empty); it goes away when it's bought
- function scrub(L){const A=[],r=lcg(Math.abs(L.x0*71+L.z0*13)+5),free=(x,z)=>Math.hypot(x+L.x-L.sx,z+L.z-L.sz)>1.5;
-  for(let gx=-L.w/2+1;gx<L.w/2-.4;gx+=1.9)for(let gz=-L.d/2+1;gz<L.d/2-.4;gz+=1.9){const x=gx+(r()-.5)*.8,z=gz+(r()-.5)*.8,q=r();if(!free(x,z))continue;
-   if(q<.55){const w=.8+r()*.5;A.push(at(x,0,z,w,.5,w,'#4e9a33'),at(x+.12,.4,z-.1,w*.6,.32,w*.6,'#5aa335'))}
-   else if(q<.7)A.push(at(x,0,z,.6,.35,.5,'#a3a8ad'),at(x+.15,.35,z,.3,.2,.3,'#b8bdc2'));
-   else if(q<.8)A.push(at(x,0,z,.55,.35,.55,'#7a4f2a'),at(x,.35,z,.45,.03,.45,'#c69a63'));
-   else for(let k=0;k<3;k++){const a=x+(r()-.5),c=z+(r()-.5);A.push(at(a,0,c,.06,.2,.06,'#4f9a2e'),at(a,.2,c,.16,.14,.16,['#ffe27a','#fff','#f7a3c0'][k]))}}
+ // small trees and bushes on a lot that isn't bought yet (Alberto: so it doesn't look empty); they go away when it's bought
+ function woods(L){const A=[],r=lcg(Math.abs(L.x0*71+L.z0*13)+5),free=(x,z)=>Math.hypot(x+L.x-L.sx,z+L.z-L.sz)>1.7;
+  for(let gx=-L.w/2+1.2;gx<L.w/2-.6;gx+=2.2)for(let gz=-L.d/2+1.2;gz<L.d/2-.6;gz+=2.1){const x=gx+(r()-.5)*.5,z=gz+(r()-.5)*.5,h=.8+r()*.5,q=r();if(!free(x,z))continue;
+   if(q<.28){const k=.8,t=h+.3;A.push(at(x,0,z,.4*k,t*.4,.4*k,'#6b4423'));[[1.9,.9],[1.45,.8],[1,.7],[.55,.6]].forEach(([w,e],i)=>A.push(at(x,t*.3+i*t*.2,z,w*k,e*k,w*k,'#3f8a3a')))}
+   else A.push(...treeV(x+L.x,z+L.z,h,.8).map(v=>[v[0]-L.x,v[1],v[2]-L.z,...v.slice(3)]))}
+  for(let k=0;k<12;k++){const x=(r()-.5)*(L.w-1),z=(r()-.5)*(L.d-1);if(free(x,z))A.push(at(x,0,z,.6,.35,.6,'#4e9a33'))}
   return A}
  const ORT=L=>[-1,1].flatMap(zz=>[-1,0,1].map(xx=>[xx*(L.w-1)/3.2,zz*(L.d-1)/4.2]));
  const FRC={manzana:'#e2483a',pera:'#d6d84a',naranja:'#f08a24',melocoton:'#f7a072'};
@@ -896,7 +904,7 @@ Ex=(()=>{const WD={},RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
  function build(L){const s=L.k==='field'?null:st(L),se=season();
   if(L.k==='field'&&S.ex[L.id]){if(SG[L.id]){scene.remove(SG[L.id]);SG[L.id]=null}HB[L.id].position.set(0,-99,0);return}
   if(!s){const k='L'+(S.lv>=L.lv?1:0)+se;if(key[L.id]===k)return;key[L.id]=k;if(SG[L.id])scene.remove(SG[L.id]);const m=mesh(sign(L));m.position.set(L.sx,0,L.sz);scene.add(m);SG[L.id]=m;
-   if(L.k!=='field'){if(WD[L.id])scene.remove(WD[L.id]);const w=mesh(scrub(L));w.position.set(L.x,0,L.z);scene.add(w);WD[L.id]=w}return}
+   if(L.k!=='field'){if(WD[L.id])scene.remove(WD[L.id]);const w=mesh(woods(L));w.position.set(L.x,0,L.z);scene.add(w);WD[L.id]=w}return}
   if(SG[L.id]){scene.remove(SG[L.id]);SG[L.id]=null}if(WD[L.id]){scene.remove(WD[L.id]);WD[L.id]=null}
   if(!RT[L.id]){const r=new T.Group();r.position.set(L.x,0,L.z);scene.add(r);RT[L.id]=r;[[L.x0,L.z0],[L.x1+1,L.z1+1],[L.x0,L.z1+1],[L.x1+1,L.z0]].forEach(([x,z])=>[-2.2,0].forEach(y=>isl.push(new T.Vector3(x,y,z))));fit();
    const h=HB[L.id];h.position.set(L.x,1.4,L.z);h.scale.set(L.w-.6,2.8,L.d-.6)}
