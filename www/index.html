@@ -347,7 +347,7 @@ const SND_ON='<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4
 const FS='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 
 // shown in Ajustes (Alberto). Number = APK build of this release; bump it on each publish
-const VERSION='v.beta.2026.47';
+const VERSION='v.beta.2026.48';
 const SEAS=['Primavera','Verano','Otoño','Invierno'];
 // each rarity spreads its 8 crops from lo to hi seconds (geometric steps); every season gets one fast and one slow crop.
 // pay and XP grow slower than time, so fast crops earn more per minute and slow ones more per harvest.
@@ -682,14 +682,15 @@ STALLS.forEach(([x,z,c],k)=>{const w=2.5,h=w/2;b(x-1,0,z,.3,2.5,w,'#8a5a30');b(x
 b(4.4,0,-2.9,.7,.7,.7,'#c08a52');b(4.4,.7,-2.9,.5,.2,.5,'#f39a3d');b(4.3,0,-11.6,.7,.6,.7,'#c08a52');
 // trees, rocks, flowers
 // autumn (Alberto 2026-12-22): each tree gets its own colour from its position (orange, brown, red, gold, dark brown) and some lose their leaves.
-// voxel item: [x,y,z,sx,sy,sz,color,seasons it shows in,autumn colours]; tint() turns a list into the colours of a season
+// voxel item: [x,y,z,sx,sy,sz,color,seasons it shows in,autumn colours or KEEP]; tint() turns a list into the colours of a season (KEEP = same colour all year)
 const crown=(top,main,side,low)=>({'#5fae3f':top,'#4e9a33':main,'#5aa335':side,'#4a922f':low});
 const AUT=[null,crown('#a8743c','#8a5a30','#7a4c28','#b98246'),crown('#c9482e','#a83a28','#8e3022','#d9663a'),crown('#f2c53d','#d9a02c','#c48a24','#f7d565'),crown('#8a6238','#6e4a2a','#7d5530','#a87a48'),'bare'];
 const treeV=(x,z,h,k=1)=>{const n=Math.abs(Math.round(x*37+z*91+h*53)),a=AUT[[0,1,5,2,3,0,4,1,5,3][n%10]],bare=a==='bare',A=[],v=(dx,y,dz,sx,sy,sz,c,m)=>A.push([x+dx*k,y*k,z+dz*k,sx*k,sy*k,sz*k,c,m,bare?null:a]),lm=bare?[0,1,3]:undefined;
  v(0,0,0,.45,h,.45,'#7a4f2a');v(0,h-.2,0,1.7,1.2,1.7,'#4e9a33',lm);v(0,h+1,0,1.15,.75,1.15,'#5fae3f',lm);v(.35,h+.1,.55,.8,.7,.8,'#5aa335',lm);v(-.5,h+.3,-.3,.6,.6,.6,'#4a922f',lm);
  if(bare){const w='#6b4a30',B=[2];v(0,h,0,.3,1.1,.3,w,B);v(.4,h+.1,0,.7,.16,.16,w,B);v(.7,h+.1,0,.16,.7,.16,w,B);v(-.35,h+.4,0,.6,.16,.16,w,B);v(-.6,h+.4,0,.16,.6,.16,w,B);v(0,h+.25,.4,.16,.16,.7,w,B);v(0,h+.25,.7,.16,.6,.16,w,B);v(0,h+.65,-.3,.14,.14,.5,w,B);v(0,h+.65,-.5,.14,.5,.14,w,B)}
  return A};
-const tint=(A,se)=>A.filter(x=>!x[7]||x[7].includes(se)).map(x=>{const c=(se===2&&x[8]&&x[8][x[6]])||PAL[se][x[6]];return c?[...x.slice(0,6),c]:x});
+const KEEP='keep';
+const tint=(A,se)=>A.filter(x=>!x[7]||x[7].includes(se)).map(x=>{if(x[8]===KEEP)return x;const c=(se===2&&x[8]&&x[8][x[6]])||PAL[se][x[6]];return c?[...x.slice(0,6),c]:x});
 const tree=(x,z,h)=>L.push(...treeV(x,z,h));
 // only where they don't hide the field, the lake or a lot from the camera (it looks from +x +z)
 [[-1,-7.1,1.5],[1.9,-7.2,1.2],[-9,-10.8,1.2],[-4.5,-10.6,1.6],[-2.6,-10.9,1.3],[13.4,-11,1.2],[15.6,-11.2,1.4],[15.4,-4.8,1.3],[-21.6,14.4,1.3],[-18.4,14.7,1.1],[-12.8,14.5,1.3],[-8.5,14.4,1.2]].forEach(a=>tree(...a));
@@ -841,7 +842,7 @@ const uPlots=()=>{for(let i=0;i<N;i++)uPlot(i)};
 // ---------- farm expansions: orchard (fruit trees, level 10 and 20) and animal pens (levels 15-30), bought with coins ----------
 // lots live on free ground: orchards below the field, pens on the right. Producing needs nothing: tap when ready to collect.
 Ex=(()=>{const WD={},RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
- const at=(x,y,z,sx,sy,sz,c)=>[x,y,z,sx,sy,sz,c];
+ const at=(x,y,z,sx,sy,sz,c,m,a)=>[x,y,z,sx,sy,sz,c,m,a];
  const mesh=A=>inst(tint(A,season()));
  const st=L=>{const e=S.ex[L.id];if(!e)return null;const p=CM[L.k==='orch'?e.f:L.p];if(!p)return null;if(L.k==='pen'&&!e.at)return{e,p,hungry:true,f:0,left:p.t};const el=(Date.now()-e.at)/1000;return{e,p,f:Math.min(1,Math.max(0,el/p.t)),left:p.t-el}};
  const lcg=n=>{let v=n;return()=>(v=(v*16807)%2147483647)/2147483647};
@@ -854,7 +855,7 @@ Ex=(()=>{const WD={},RT={},LM={},VM={},SG={},MK={},AN={},key={},HB={},rise={};
   const fw=L.k==='pen'?L.w-PENM:L.w-1,fd=L.k==='pen'?L.d-PENM:L.d-1;
   for(let k=0;k<40;k++){const x=(r()-.5)*(L.w-.4),z=(r()-.5)*(L.d-.4);if(Math.abs(x)<fw/2+.3&&Math.abs(z)<fd/2+.3)continue;
    if(k%3)A.push(at(x,0,z,.12,.16+r()*.12,.12,'#5aa335'));else A.push(at(x,0,z,.06,.2,.06,'#4f9a2e'),at(x,.2,z,.16,.14,.16,['#ffe27a','#fff','#f7a3c0','#b58cff','#ff8a5c'][k%5]))}
-  if(L.k==='orch'){fence(A,fw,fd);ORT(L).forEach(([x,z])=>A.push(at(x,-.02,z,1.6,.05,1.6,'#8a5a36'),at(x,0,z,.45,1.4,.45,'#7a4f2a'),at(x,1.2,z,1.7,1.2,1.7,'#4e9a33'),at(x,2.4,z,1.15,.75,1.15,'#5fae3f'),at(x+.35,1.5,z+.55,.8,.7,.8,'#5aa335'),at(x-.5,1.7,z-.3,.6,.6,.6,'#4a922f')))}
+  if(L.k==='orch'){/* fruit trees stay green all year (Alberto 2026-12-26) */fence(A,fw,fd);ORT(L).forEach(([x,z])=>A.push(at(x,-.02,z,1.6,.05,1.6,'#8a5a36'),at(x,0,z,.45,1.4,.45,'#7a4f2a'),at(x,1.2,z,1.7,1.2,1.7,'#4e9a33',undefined,KEEP),at(x,2.4,z,1.15,.75,1.15,'#5fae3f',undefined,KEEP),at(x+.35,1.5,z+.55,.8,.7,.8,'#5aa335',undefined,KEEP),at(x-.5,1.7,z-.3,.6,.6,.6,'#4a922f',undefined,KEEP)))}
   else{const gr={huevo:'#d8bf7a',chuleta:'#8a6a4a'}[L.p];if(gr)A.push(at(0,-.02,0,fw-.2,.04,fd-.2,gr));if(L.p==='chuleta')A.push(at(1,-.01,1.2,1.8,.05,1.4,'#6b4a30'));fence(A,fw,fd);
    A.push(at(fw/2-.7,0,.6,.4,.32,1.4,'#8a5a30'),at(fw/2-.7,.3,.6,.3,.03,1.3,'#4a2c18'))}
   return A}
