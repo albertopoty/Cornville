@@ -254,7 +254,6 @@ body[data-night="1"] #stage{background:radial-gradient(circle at 18% 22%,#fff 0 
 /* the moon hangs in the top left corner, the piece of sky the map leaves free. It is drawn over the canvas so that the map never covers it when zoomed in (Alberto) */
 #moon{--d:clamp(38px,11vh,64px);display:none;position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(52px + env(safe-area-inset-top));width:var(--d);height:var(--d);border-radius:50%;pointer-events:none}
 #moon svg{display:block;width:100%;height:100%}body[data-night="1"] #moon{display:block}
-#dn{display:none;width:18px;height:18px}#dn svg{width:100%;height:100%}body[data-night="1"] #dn{display:inline-flex}
 .capb{display:flex;align-items:center;gap:10px;background:#fffaf0;border-radius:12px;padding:8px 10px;box-shadow:0 2px 0 #d9c08e;margin-bottom:4px}.capb>div{flex:1;display:flex;flex-direction:column;gap:4px}.capb b{font-weight:900}.capb span{display:block;height:10px;border-radius:5px;background:#e3d2ae;overflow:hidden}.capb i{display:block;height:100%;background:#58b947;border-radius:5px}.capb.full b{color:#c0392b}.capb.full i{background:#e2483a}.capb .lnk{align-self:center}
 .btns .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px}.btns .btn svg{width:18px;height:18px;flex:none}
 #fish{position:absolute;inset:0;z-index:1;touch-action:none;display:flex;align-items:center;justify-content:center;padding:calc(60px + env(safe-area-inset-top)) 10px 12px}
@@ -309,7 +308,7 @@ body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{di
   <header>
     <div class="logo">Cornville</div>
     <div class="pill" title="Monedas"><span id="hc"></span><b id="coins">0</b></div>
-    <div class="pill" id="sep" title="Estación"><span id="sic"></span><b id="sen"></b><small id="sel"></small><span id="dn" title="Es de noche"><svg viewBox="0 0 20 20"><path d="M13 2a8 8 0 1 0 5 13A7 7 0 0 1 13 2z" fill="#f6e7a0"/></svg></span></div>
+    <div class="pill" id="sep" title="Estación"><span id="sic"></span><b id="sen"></b><small id="sel"></small></div>
     <div class="sp"></div>
     <div class="hr">
      <div class="pill" id="lvp" title="Perfil" role="button"><span id="hs"></span><b id="lv">1</b><div class="xpbar"><i id="xpf"></i></div></div>
@@ -350,7 +349,7 @@ const SND_ON='<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4
 const FS='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 
 // shown in Ajustes (Alberto). Number = APK build of this release; bump it on each publish
-const VERSION='v.beta.2026.50';
+const VERSION='v.beta.2026.49';
 const SEAS=['Primavera','Verano','Otoño','Invierno'];
 // each rarity spreads its 8 crops from lo to hi seconds (geometric steps); every season gets one fast and one slow crop.
 // pay and XP grow slower than time, so fast crops earn more per minute and slow ones more per harvest.
@@ -1468,16 +1467,14 @@ const Fox=(()=>{const g=new T.Group(),mats={},M=c=>mats[c]||(mats[c]=new T.MeshL
  let hop=0;
  return{poke(){hop=1},tick(t,dt){const nt=DayNight.on();tail.rotation.y=Math.sin(t*(nt?.8:1.6))*.25;head.rotation.y=Math.sin(t*.37)*.35;head.rotation.x=nt?.25:0;
   if(hop>0){hop=Math.max(0,hop-dt*2.2);g.position.y=Math.sin((1-hop)*Math.PI)*.35}else g.position.y=0}}})();
-// ---------- moon: tonight's phase in the sky and in the season pill ----------
+// ---------- moon: tonight's phase, only over the map, never in the top bar (Alberto) ----------
 const Moon=(()=>{const el=document.createElement('div');el.id='moon';renderer.domElement.after(el);let age=-1;
  // lit part: half a circle on the lit side (right while growing, left while shrinking) closed by the terminator
  const lit=(a,R)=>{const c=Math.cos(a/MOONN*Math.PI*2),sd=a<MOONN/2?-1:1,P=[];for(let i=0;i<=24;i++){const w=(i/24-.5)*Math.PI;P.push([sd*Math.cos(w)*R,Math.sin(w)*R])}for(let i=24;i>=0;i--){const w=(i/24-.5)*Math.PI;P.push([-sd*c*Math.cos(w)*R,Math.sin(w)*R])}return'M'+P.map(p=>p.map(n=>n.toFixed(2)).join(' ')).join('L')+'z'};
- const NAME=['Luna llena','Luna menguante','Luna menguante','Luna menguante','Luna menguante','Luna nueva','Luna creciente','Luna creciente','Luna creciente','Luna creciente'];
  const glow=()=>(1+Math.cos(age/MOONN*Math.PI*2))/2;
  function tick(){const a=moonAge();if(a===age)return;age=a;const g=glow();
   el.innerHTML=`<svg viewBox="-20 -20 40 40"><defs><clipPath id="mclip"><path d="${lit(a,19)}"/></clipPath></defs><circle r="19" fill="#2b3a66" fill-opacity=".8"/><g clip-path="url(#mclip)"><circle r="19" fill="#f4f1dc"/><g fill="#d9d6c3"><circle cx="-7" cy="-6" r="4.6"/><circle cx="6" cy="-10" r="2.6"/><circle cx="8" cy="4" r="5"/><circle cx="-4" cy="9" r="3.2"/><circle cx="-13" cy="4" r="2"/></g></g></svg>`;
-  el.style.boxShadow=g>.05?`0 0 ${Math.round(10+22*g)}px ${Math.round(2+7*g)}px rgba(226,234,255,${(.12+.4*g).toFixed(2)})`:'none';
-  $('#dn').innerHTML=`<svg viewBox="-10 -10 20 20"><circle r="8.5" fill="#5a5560"/><path d="${lit(a,8.5)}" fill="#f6e7a0"/></svg>`;$('#dn').title=NAME[a]}
+  el.style.boxShadow=g>.05?`0 0 ${Math.round(10+22*g)}px ${Math.round(2+7*g)}px rgba(226,234,255,${(.12+.4*g).toFixed(2)})`:'none';}
  tick();
  return{tick,full:()=>age===0,glow}})();
 // ---------- wolf pack in the forest on full moon nights (Alberto). Decorative, never in hitB; built the first night it is needed ----------
