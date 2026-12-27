@@ -1295,8 +1295,8 @@ function spHTML(){if(tutOn())return '';const o=S.sp.o;if(!o&&spLeft()<1)return `
  return `<div class="ord c spo${ok?' ok':''}" title="Pedido especial de ${v.n}"><span class="avw">${avatar(v)}<i>${STAR}</i></span><div class="items">${o.items.map(([id,q])=>{const h=S.inv[id]||0;return `<span class="it${h>=q?' got':''}" title="${CM[id].n}">${ICS(id)}${Math.min(h,q)}/${q}</span>`}).join('')}</div><div class="rw2"><span>${COIN}${num(o.coins)}</span><span>${STAR}${o.xp}</span></div><button class="go" data-spd="1"${ok?'':' disabled'}>Entregar</button><button class="x" data-spq="1" aria-label="Quitar pedido especial" title="Quitar (cuenta como uno de los ${SPDAY} de hoy)">×</button></div>`}
 function deliverSp(btn){const o=S.sp.o;if(!canDo(o))return;o.items.forEach(([id,q])=>S.inv[id]-=q);S.coins+=o.coins;const[x,y]=ctr(btn);float(x,y-10,`+${o.coins}${COIN}`);setTimeout(()=>float(x,y-10,`+${o.xp}${STAR}`),250);
  S.sp={o:null,at:Date.now()+SPW};spd().n++;S.done++;jingle();gain(o.xp);rSeeds();rPanel();save();tutEv('deliver')}
-// active orders on top, then the ones on their way, soonest first (Alberto 2026-12-27); "no more specials today" goes last
-function ordersHTML(){const act=[],way=[];if(S.sp.o)act.push(spHTML());else way.push([spLeft()<1?Infinity:S.sp.at,spHTML()]);
+// the special order always first, also while waiting; then active orders, then the ones on their way, soonest first (Alberto 2026-12-27)
+function ordersHTML(){const act=[spHTML()],way=[];
  S.orders.forEach((o,k)=>o?act.push(ordHTML(o,k)):way.push([S.wait[k],`<div class="ord empty"><div>Un vecino viene de camino<b data-w="${k}"></b></div></div>`]));
  return act.concat(way.sort((a,b)=>a[0]-b[0]).map(w=>w[1])).join('')}
 function ordHTML(o,k){
