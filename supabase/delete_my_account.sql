@@ -8,9 +8,8 @@ as $$
 declare uid uuid := auth.uid();
 begin
   if uid is null then raise exception 'not signed in'; end if;
-  delete from public.offers where seller = uid and status = 'open';
   update public.offers set buyer = null, buyer_name = null where buyer = uid;
-  -- ventas ya cerradas de este vendedor: se quitan (el comprador ya recibió el cultivo)
+  -- sus ofertas (abiertas o ya vendidas): se quitan; el comprador ya recibió el cultivo
   delete from public.offers where seller = uid;
   delete from public.saves where user_id = uid;
   delete from public.profiles where id = uid;

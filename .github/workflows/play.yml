@@ -40,6 +40,15 @@ jobs:
       - name: Icono adaptativo a pantalla completa
         run: cp -r android-res/. android/app/src/main/res/
 
+      - name: Pantalla completa (sin barra de estado)
+        run: cp android-src/MainActivity.java android/app/src/main/java/com/albertopoty/cornville/MainActivity.java
+
+      - name: Marcar la versión de Google Play
+        # sin aviso de "descarga la APK nueva": en Play las actualizaciones llegan por la tienda
+        run: |
+          sed -i 's#<head>#<head><script>window.CORNVILLE_STORE="play"</script>#' www/index.html
+          grep -c CORNVILLE_STORE www/index.html
+
       - name: Enlace de vuelta del inicio de sesión
         run: |
           python3 - <<'PY'
