@@ -12,7 +12,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/play.yml']
+    # cada versión publicada del juego deja también su AAB para Google Play
+    paths: ['.github/workflows/play.yml', 'www/index.html']
 
 permissions:
   contents: write
