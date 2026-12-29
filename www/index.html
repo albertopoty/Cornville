@@ -399,15 +399,15 @@ FISH.forEach(([id,n,pl,se,r,lo,hi,c,p,tm])=>CM[id]=Object.assign({id,n,pl,se,r,l
 const FISHL=FISH.map(f=>CM[f[0]]);
 // layout (Alberto 2026-12-22): every lot touches the farm. Pens in a 2x2 block right of the field, first orchard left of the lake,
 // second one between the barn and the lake. Unbought lots have small trees (Alberto), low enough not to hide the field or a bought lot
-// prices rise with the level that unlocks each one (Alberto 2026-12-27), set with a simulation up to level 20
+// prices rise with the level that unlocks each one (Alberto 2026-12-27), raised again 2026-12-29 to match the savings of the slower levels, with a simulation up to level 20
 const EXL=[
  {id:'ove',k:'pen',n:'Redil',an:'Ovejas',p:'lana',lv:5,cost:150,x0:7,x1:13,z0:-1,z1:4,sx:7.7,sz:2},
- {id:'h1',k:'orch',n:'Huerto',lv:7,cost:500,x0:-23,x1:-17,z0:1,z1:9,sx:-16.7,sz:5.5},
- {id:'campo',k:'field',n:'Campo grande',lv:11,cost:2500,x0:-4,x1:4,z0:7,z1:13,sx:.9,sz:9.6,rz:1},
- {id:'gal',k:'pen',n:'Gallinero',an:'Gallinas',p:'huevo',lv:13,cost:3500,x0:7,x1:13,z0:5,z1:10,sx:7.7,sz:8},
- {id:'h2',k:'orch',n:'Segundo huerto',lv:15,cost:5500,x0:-18,x1:-11,z0:-10,z1:-2,sx:-12.5,sz:-1.7},
- {id:'cer',k:'pen',n:'Pocilga',an:'Cerdos',p:'chuleta',lv:17,cost:8000,x0:14,x1:20,z0:-1,z1:4,sx:14.7,sz:2},
- {id:'vac',k:'pen',n:'Establo',an:'Vacas',p:'leche',lv:19,cost:12000,x0:14,x1:20,z0:5,z1:10,sx:14.7,sz:8}];
+ {id:'h1',k:'orch',n:'Huerto',lv:7,cost:700,x0:-23,x1:-17,z0:1,z1:9,sx:-16.7,sz:5.5},
+ {id:'campo',k:'field',n:'Campo grande',lv:11,cost:4500,x0:-4,x1:4,z0:7,z1:13,sx:.9,sz:9.6,rz:1},
+ {id:'gal',k:'pen',n:'Gallinero',an:'Gallinas',p:'huevo',lv:13,cost:5500,x0:7,x1:13,z0:5,z1:10,sx:7.7,sz:8},
+ {id:'h2',k:'orch',n:'Segundo huerto',lv:15,cost:8000,x0:-18,x1:-11,z0:-10,z1:-2,sx:-12.5,sz:-1.7},
+ {id:'cer',k:'pen',n:'Pocilga',an:'Cerdos',p:'chuleta',lv:17,cost:13000,x0:14,x1:20,z0:-1,z1:4,sx:14.7,sz:2},
+ {id:'vac',k:'pen',n:'Establo',an:'Vacas',p:'leche',lv:19,cost:19000,x0:14,x1:20,z0:5,z1:10,sx:14.7,sz:8}];
 const PENM=1.4,inLot=(x,z,m=0)=>EXL.some(L=>L.k!=='field'&&x>L.x0-m&&x<L.x1+1+m&&z>L.z0-m&&z<L.z1+1+m);
 // animals only produce after eating: 5 units of one of their two crops (one ★, one ★★)
 // each animal eats ONE ★ crop (Alberto 2026-12-21); levels 1-4 give these four for free (GIFT), so every farm can feed every animal
@@ -539,7 +539,7 @@ const ORDER=[0,1,2,4,5,6,3,7,8,9,10,11];
 const nOpen=()=>S.plots.filter(P=>P.u).length,bigField=()=>!!(S.ex&&S.ex.campo),nMax=()=>bigField()?N:NB,fRows=()=>bigField()?6:3;
 const plotCost=()=>nOpen()<6?15:50+(nOpen()-6)*35;
 // market stall (Alberto 2026-12-20): level 1 = 3 orders, level 2 = 6, level 3 = 9; the special order is extra
-const SLOTSTEP=3,MAXSLOT=9,stallLv=()=>Math.ceil(S.slots/SLOTSTEP),slotCost=n=>[0,0,150,2000][n];
+const SLOTSTEP=3,MAXSLOT=9,stallLv=()=>Math.ceil(S.slots/SLOTSTEP),slotCost=n=>[0,0,150,3500][n];
 const FP=[[1,6],[5,25],[12,54]];
 const fresh=()=>({coins:40,xp:0,lv:1,inv:{},plots:Array.from({length:N},(_,i)=>({u:ORDER.indexOf(i)>=0&&ORDER.indexOf(i)<START,c:null,p:0,w:false})),orders:[null,null,null],wait:[0,2500,5000].map(d=>Date.now()+d),slots:3,sel:'trigo',done:0,snd:true,t:Date.now(),tut:0,fert:3,own:[],no:[],offer:null,sp:{o:null,at:0},tut2:1,ex:{}});
 let S=null;
@@ -1006,7 +1006,7 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-exb]');
 // ---------- fishing in the lake: cast, wait for the float to sink, tap, then keep the fish inside the green zone ----------
 // each cast spends 1 bait, bought in the shop at 20 coins each (Alberto). The jetty (first rod, level 9) and better rods are bought in Mejoras
 const Fish=(()=>{
- const RODS=[null,{n:'Caña',lv:9,cost:800,z:.3,o:[.68,.26,.06]},{n:'Caña buena',lv:14,cost:4000,z:.36,o:[.58,.31,.11]},{n:'Caña de experto',lv:22,cost:15000,z:.42,o:[.5,.34,.16]}];
+ const RODS=[null,{n:'Caña',lv:9,cost:1200,z:.3,o:[.68,.26,.06]},{n:'Caña buena',lv:14,cost:5000,z:.36,o:[.58,.31,.11]},{n:'Caña de experto',lv:22,cost:28000,z:.42,o:[.5,.34,.16]}];
  const GRACE=1.5,BAITP=20,GIFT=5,SPD=[0,.3,.48,.7],box=$('#fish'),pan0=box.querySelector('.fp');
  let on=false,st='idle',t0=0,biteAt=0,biteEnd=0,nib=[],cur=null,z=0,zv=0,f=.5,ft=.5,ftT=0,prog=0,gr=0,held=false,hold=false,saved=null,tw=null,res='',el={},pSe=-1,tick=0,gt=0;
  const mats={},MM=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
