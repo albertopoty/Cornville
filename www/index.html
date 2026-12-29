@@ -261,7 +261,7 @@ body[data-night="1"] #stage{background:radial-gradient(circle at 18% 22%,#fff 0 
 body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{display:none}
 .fp{position:relative;max-height:100%;width:min(250px,40vw);background:var(--cream);border:3px solid #4b2e16;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;box-shadow:0 4px 0 #4b2e16}
 .fhd{display:flex;justify-content:space-between;align-items:center;gap:6px;font:400 18px/1.1 'Lilita One',sans-serif}
-.fbait{display:flex;align-items:center;gap:2px;font:900 15px Nunito,sans-serif}.fbait svg{width:24px;height:24px}
+.fbait{display:flex;align-items:center;gap:2px;font:900 15px Nunito,sans-serif}.fbait svg{width:24px;height:24px}.fcast{display:flex;align-items:center;gap:8px}.fcast .btn{flex:1;width:auto}.fcast .fbait{flex:none}
 .fp p{margin:0;font-weight:800;font-size:14px}
 .fp .fbig{font:400 19px/1.15 'Lilita One',sans-serif}
 .fp .fbig.fgo{color:#c0392b;animation:fpul .35s infinite alternate}
@@ -350,7 +350,7 @@ const SND_ON='<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4
 const FS='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 
 // shown in Ajustes (Alberto). Number = APK build of this release; bump it on each publish
-const VERSION='v.beta.2026.49';
+const VERSION='v.beta.2026.52';
 const SEAS=['Primavera','Verano','Otoño','Invierno'];
 // each rarity spreads its 8 crops from lo to hi seconds (geometric steps); every season gets one fast and one slow crop.
 // pay and XP grow slower than time, so fast crops earn more per minute and slow ones more per harvest.
@@ -1020,8 +1020,8 @@ const Fish=(()=>{
  const R=()=>RODS[Math.max(1,S.fs.rod)];
  const seaFish=()=>FISHL.filter(c=>c.se===season()),nowOk=c=>!c.tm||c.tm===(DayNight.on()?2:1),nowFish=()=>seaFish().filter(nowOk);
  function buyBait(n,btn){const c=n*BAITP;if(!S.fs.rod||S.coins<c)return;S.coins-=c;S.fs.bait+=n;if(btn){const[x,y]=ctr(btn);float(x,y,`+${n} ${BAITI}`)}snd(700,.05,'triangle');hud();rSheet();save();rp()}
- function rp(){if(!on)return;const r=R();let h=`<div class="fhd"><span>${r.n}</span><span class="fbait" title="Cebos">${BAITI}×${S.fs.bait}</span>${st==='reel'?'':'<button class="fx" data-fa="exit" aria-label="Salir"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="#e02d1f" stroke-width="4" stroke-linecap="round"/></svg></button>'}</div>`;
-  if(st==='idle')h+=`<p>${S.fs.bait?'Lanza el anzuelo y espera a que el corcho se hunda del todo.':`No te queda cebo. Cómpralo aquí o en la Tienda (${BAITP} monedas cada uno).`}</p><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar</button>`+
+ function rp(){if(!on)return;const r=R();let h=`<div class="fhd"><span>${r.n}</span>${st==='reel'?'':'<button class="fx" data-fa="exit" aria-label="Cerrar"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="#e02d1f" stroke-width="4" stroke-linecap="round"/></svg></button>'}</div>`;
+  if(st==='idle')h+=`<p>${S.fs.bait?'Lanza el anzuelo y espera a que el corcho se hunda del todo.':`No te queda cebo. Cómpralo aquí o en la Tienda (${BAITP} monedas cada uno).`}</p><div class="fcast"><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar</button><span class="fbait" title="Cebos">${BAITI}×${S.fs.bait}</span></div>`+
    `<button class="sell" data-fa="bait" data-n="5"${S.coins<5*BAITP?' disabled':''}>5 ${BAITI} ${COIN}${5*BAITP}</button>`;
   else if(st==='wait'||st==='bite')h+=`<p class="fbig${st==='bite'?' fgo':''}">${st==='bite'?'¡Ha picado! ¡Toca ya!':'Espera… Toca cuando el corcho se hunda del todo.'}</p><button class="btn${st==='bite'?' fgo':''}" data-fa="pull">¡Tirar!</button>`;
   else if(st==='reel')h+=`<div class="fmeter"><div class="fbar"><i class="fz"></i><span class="ff">${FSIL}</span><b class="fcd"></b></div><div class="fprog"><i></i></div></div><p class="fmsg">¡Prepárate!</p><button class="btn fhold" data-fa="hold">Mantén pulsado</button>`;
@@ -1033,18 +1033,20 @@ const Fish=(()=>{
   lockM=false;modal(`<h2>Muelle</h2><div class="exi"><span class="ics">${DOCKI}</span><p class="small">Un muelle para pescar en el lago. Trae una caña y ${GIFT} cebos de regalo. Cada lanzamiento gasta un cebo.</p></div><div class="btns"><button class="btn alt" data-close>Ahora no</button><button class="btn" data-rod="1" data-go2="1"${S.coins<r.cost?' disabled':''}>Comprar ${COIN}${r.cost}</button></div>`)}
  function buy(k,go){const r=RODS[k];if(!r||k!==S.fs.rod+1||S.lv<r.lv||S.coins<r.cost)return;S.coins-=r.cost;S.fs.rod=k;if(k===1)S.fs.bait+=GIFT;jingle();toast(k===1?`¡Ya tienes muelle! Toca el lago para pescar`:`¡${r.n}! La zona verde es más grande`,true);closeModal();hud();rSheet();save();if(go){if(sheet)closeSheet();open()}}
  function open(){if(!S.fs.rod){ask();return}if(on)return;on=true;st='idle';document.body.classList.add('fishing');box.hidden=false;place3d();saved={zm,px:pan.x,py:pan.y};camTo(focus());snd(520,.05);rp()}
+ // closing the result of a cast goes back to the jetty menu, closing the menu leaves (Alberto)
+ function back(){if(st!=='res'){exit();return}st='idle';snd(420,.04);rp()}
  function exit(){if(!on)return;if(st==='wait'){S.fs.bait++;save()}on=false;st='idle';hold=false;box.hidden=true;document.body.classList.remove('fishing');fl.visible=line.visible=false;if(saved)camTo(saved);snd(420,.04)}
- function cast(){if(st!=='idle'&&st!=='res')return;if(noRoom(1))return;if(S.fs.bait<1){st='idle';rp();return}S.fs.bait--;save();st='wait';t0=gt;const w=2600+Math.random()*4800;biteAt=t0+w;
+ function cast(){if(st!=='idle')return;if(noRoom(1))return;if(S.fs.bait<1){st='idle';rp();return}S.fs.bait--;save();st='wait';t0=gt;const w=2600+Math.random()*4800;biteAt=t0+w;
   nib=[];const k=Math.floor(Math.random()*3);for(let i=0;i<k;i++)nib.push({at:t0+900+Math.random()*(w-1500),s:0});snd(260,.12,'triangle');rp()}
  function pickFish(){const o=R().o,x=Math.random(),r=x<o[0]?1:x<o[0]+o[1]?2:3;return nowFish().find(c=>c.r===r)}
  function bite(){st='bite';cur=pickFish();biteEnd=gt+(cur.r===3?800:1000);const s=spot();splash(s.f[0],s.f[2]);snd(880,.06,'square');try{navigator.vibrate&&navigator.vibrate(90)}catch(_){}rp()}
  function reel(){st='reel';z=.3;zv=0;f=.5;ft=.5;ftT=.4;prog=.3;gr=GRACE;hold=held=false;snd(620,.05,'triangle');rp()}
  function done(html){st='res';res=html;hold=false;fl.visible=line.visible=false;rp()}
- function lost(msg){snd(200,.15,'sawtooth');done(`<p class="fbig">${msg}</p><p>Has perdido el cebo.</p><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar otra vez</button>`)}
+ function lost(msg){snd(200,.15,'sawtooth');done(`<p class="fbig">${msg}</p><p>Has perdido el cebo.</p>`)}
  function caught(){const c=cur,sz=Math.round(c.lo+(c.hi-c.lo)*Math.pow(Math.random(),1.6)),rec=S.fs.rec[c.id]||0,nw=sz>rec;if(nw)S.fs.rec[c.id]=sz;
   S.inv[c.id]=(S.inv[c.id]||0)+1;S.fs.n=(S.fs.n||0)+1;const s=spot();splash(s.f[0],s.f[2]);const[a,b]=scr(s.f[0],.6,s.f[2]),r=stage.getBoundingClientRect();float(a+r.left,b+r.top,`+1 ${ICON[c.id]}`);
   jingle();gain(c.xp+(nw&&rec?c.xp:0));rSeeds();rPanel();save();
-  done(`<div class="fres">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i></b><span>${sz} cm</span>${nw?`<span class="nr">${rec?'¡Nuevo récord!':'¡Primera captura!'}</span>`:`<span>Récord: ${rec} cm</span>`}</div><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar otra vez</button>`)}
+  done(`<div class="fres">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i></b><span>${sz} cm</span>${nw?`<span class="nr">${rec?'¡Nuevo récord!':'¡Primera captura!'}</span>`:`<span>Récord: ${rec} cm</span>`}</div>`)}
  function down(){audioInit();held=true;if(st==='wait'){lost('¡Muy pronto! El pez se ha asustado');return}if(st==='bite'){reel();return}if(st==='reel')hold=true}
  function draw(){const H=R().z;el.z.style.bottom=z*100+'%';el.z.style.height=H*100+'%';el.f.style.bottom=f*100+'%';el.p.style.height=Math.max(0,prog)*100+'%';el.z.classList.toggle('in',f>=z&&f<=z+H)}
  function step(dt){const H=R().z;if(gr>0){const n=Math.ceil(gr/.5);gr-=dt;const m=gr>0?Math.ceil(gr/.5):0;if(m!==n)snd(m?560:880,.05,'triangle');el.cd.textContent=gr>0?m:'';if(gr<=0){el.m.textContent='¡Que no se salga el pez!';hold=held}draw();return}
@@ -1068,8 +1070,8 @@ const Fish=(()=>{
  box.addEventListener('pointerdown',e=>{const hb=e.target.closest('[data-fa=hold]');if(hb){e.preventDefault();hb.classList.add('on');down();return}if(e.target.closest('button'))return;e.preventDefault();down()});
  ['pointerup','pointercancel','blur'].forEach(ev=>window.addEventListener(ev,()=>{hold=held=false;const hb=box.querySelector('.fhold');if(hb)hb.classList.remove('on')}));
  box.addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b||b.disabled)return;audioInit();const a=b.dataset.fa;
-  if(a==='cast')cast();else if(a==='bait')buyBait(+b.dataset.n,b);else if(a==='pull')down();else if(a==='exit')exit()});
- document.addEventListener('keydown',e=>{if(!on||sheet||!$('#modal').hidden)return;if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(st==='idle'||st==='res')cast();else down()}else if(e.code==='Escape')exit()});
+  if(a==='cast')cast();else if(a==='bait')buyBait(+b.dataset.n,b);else if(a==='pull')down();else if(a==='exit')back()});
+ document.addEventListener('keydown',e=>{if(!on||sheet||!$('#modal').hidden)return;if(e.code==='Space'){e.preventDefault();if(e.repeat)return;if(st==='idle')cast();else if(st==='res')back();else down()}else if(e.code==='Escape')back()});
  document.addEventListener('keyup',e=>{if(e.code==='Space')hold=held=false});
  $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-rod]');if(b&&!b.disabled){e.stopPropagation();audioInit();buy(+b.dataset.rod,!!b.dataset.go2)}});
  // orders: sometimes a ★ or ★★ fish of this season, once you own a rod. Special orders: fish you have already caught this season
