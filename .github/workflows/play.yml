@@ -6,11 +6,16 @@ name: Google Play (AAB firmado)
 #   ANDROID_KEYSTORE_PASSWORD contraseña del almacén
 #   ANDROID_KEY_ALIAS         alias de la clave (cornville)
 #   ANDROID_KEY_PASSWORD      contraseña de la clave
+# Sin secretos genera un AAB SIN FIRMAR y lo publica como prerelease play-N
+# (Cornville-sin-firmar.aab); se firma fuera con la clave de subida (jarsigner).
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/play.yml']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   aab:
@@ -74,13 +79,20 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -z "$KS_B64" ]; then echo "Faltan los secretos de firma (ANDROID_KEYSTORE_B64...)"; exit 1; fi
-          echo "$KS_B64" | base64 -d > android/app/upload.jks
           # versionCode tiene que subir en cada envío a Play: usamos el número de ejecución de este workflow
           CODE=$(( 100 + ${{ github.run_number }} ))
           NAME=$(grep -o 'v\.beta\.[0-9.]*' www/index.html | head -1 | sed 's/^v\.//')
           [ -n "$NAME" ] || NAME="1.0.$CODE"
           sed -i "s/versionCode [0-9]*/versionCode $CODE/; s/versionName \"[^\"]*\"/versionName \"$NAME\"/" android/app/build.gradle
+          echo "GAME_VERSION=$NAME" >> "$GITHUB_ENV"
+          echo "VCODE=$CODE" >> "$GITHUB_ENV"
+          if [ -z "$KS_B64" ]; then
+            echo "Sin secretos de firma: se genera el AAB sin firmar"
+            echo "SIGNED=0" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "SIGNED=1" >> "$GITHUB_ENV"
+          echo "$KS_B64" | base64 -d > android/app/upload.jks
           cat >> android/app/build.gradle <<'GRADLE'
 
           android {
@@ -119,13 +131,27 @@ jobs:
 
       - name: Preparar AAB
         run: |
-          cp android/app/build/outputs/bundle/release/app-release.aab Cornville.aab
+          if [ "$SIGNED" = 1 ]; then OUT=Cornville.aab; else OUT=Cornville-sin-firmar.aab; fi
+          cp android/app/build/outputs/bundle/release/app-release.aab "$OUT"
           rm -f android/app/upload.jks
-          ls -l Cornville.aab
+          echo "AAB_FILE=$OUT" >> "$GITHUB_ENV"
+          ls -l "$OUT"
 
       - name: Guardar AAB
         uses: actions/upload-artifact@v4
         with:
           name: Cornville-aab
-          path: Cornville.aab
+          path: ${{ env.AAB_FILE }}
           retention-days: 30
+
+      - name: Publicar AAB sin firmar
+        # prerelease y sin make_latest, para no tocar el enlace del APK de testers
+        if: env.SIGNED == '0'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: play-${{ github.run_number }}
+          name: Google Play ${{ env.GAME_VERSION }} (versionCode ${{ env.VCODE }}, sin firmar)
+          body: AAB sin firmar para Google Play. Hay que firmarlo con la clave de subida antes de subirlo.
+          files: ${{ env.AAB_FILE }}
+          prerelease: true
+          make_latest: false
