@@ -23,6 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Versión publicada
+        # el juego compara este archivo con su propia versión y se bloquea si está desactualizado
+        run: |
+          V=$(grep -o "v\.beta\.[0-9.]*[0-9]" www/index.html | head -1)
+          [ -n "$V" ]
+          echo "{\"v\":\"$V\"}" | tee www/version.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: www
