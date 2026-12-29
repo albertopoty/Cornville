@@ -261,7 +261,7 @@ body[data-night="1"] #stage{background:radial-gradient(circle at 18% 22%,#fff 0 
 body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{display:none}
 .fp{position:relative;max-height:100%;width:min(250px,40vw);background:var(--cream);border:3px solid #4b2e16;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;box-shadow:0 4px 0 #4b2e16}
 .fhd{display:flex;justify-content:space-between;align-items:center;gap:6px;font:400 18px/1.1 'Lilita One',sans-serif}
-.fbait{display:flex;align-items:center;gap:2px;font:900 15px Nunito,sans-serif}.fbait svg{width:24px;height:24px}.fcast{display:flex;align-items:center;gap:8px}.fcast .btn{flex:1;width:auto}.fcast .fbait{flex:none}
+.fbait{display:flex;align-items:center;gap:2px;font:900 15px Nunito,sans-serif}.fbait svg{width:24px;height:24px}.fcast{display:flex;align-items:center;gap:8px}.fcast .btn,.fcast .sell{flex:1;width:auto;height:44px;padding-block:0}.fcast .fbait{flex:none}
 .fp p{margin:0;font-weight:800;font-size:14px}
 .fp .fbig{font:400 19px/1.15 'Lilita One',sans-serif}
 .fp .fbig.fgo{color:#c0392b;animation:fpul .35s infinite alternate}
@@ -1021,8 +1021,7 @@ const Fish=(()=>{
  const seaFish=()=>FISHL.filter(c=>c.se===season()),nowOk=c=>!c.tm||c.tm===(DayNight.on()?2:1),nowFish=()=>seaFish().filter(nowOk);
  function buyBait(n,btn){const c=n*BAITP;if(!S.fs.rod||S.coins<c)return;S.coins-=c;S.fs.bait+=n;if(btn){const[x,y]=ctr(btn);float(x,y,`+${n} ${BAITI}`)}snd(700,.05,'triangle');hud();rSheet();save();rp()}
  function rp(){if(!on)return;const r=R();let h=`<div class="fhd"><span>${r.n}</span>${st==='reel'?'':'<button class="fx" data-fa="exit" aria-label="Cerrar"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="#e02d1f" stroke-width="4" stroke-linecap="round"/></svg></button>'}</div>`;
-  if(st==='idle')h+=`<p>${S.fs.bait?'Lanza el anzuelo y espera a que el corcho se hunda del todo.':`No te queda cebo. Cómpralo aquí o en la Tienda (${BAITP} monedas cada uno).`}</p><div class="fcast"><button class="btn" data-fa="cast"${S.fs.bait?'':' disabled'}>Lanzar</button><span class="fbait" title="Cebos">${BAITI}×${S.fs.bait}</span></div>`+
-   `<button class="sell" data-fa="bait" data-n="5"${S.coins<5*BAITP?' disabled':''}>5 ${BAITI} ${COIN}${5*BAITP}</button>`;
+  if(st==='idle')h+=`<p>${S.fs.bait?'Lanza el anzuelo y espera a que el corcho se hunda del todo.':`No te queda cebo. Cómpralo aquí o en la Tienda (${BAITP} monedas cada uno).`}</p><div class="fcast">${S.fs.bait?'<button class="btn" data-fa="cast">Lanzar</button>':`<button class="sell" data-fa="bait" data-n="5"${S.coins<5*BAITP?' disabled':''}>5 ${BAITI} ${COIN}${5*BAITP}</button>`}<span class="fbait" title="Cebos">${BAITI}×${S.fs.bait}</span></div>`;
   else if(st==='wait'||st==='bite')h+=`<p class="fbig${st==='bite'?' fgo':''}">${st==='bite'?'¡Ha picado! ¡Toca ya!':'Espera… Toca cuando el corcho se hunda del todo.'}</p><button class="btn${st==='bite'?' fgo':''}" data-fa="pull">¡Tirar!</button>`;
   else if(st==='reel')h+=`<div class="fmeter"><div class="fbar"><i class="fz"></i><span class="ff">${FSIL}</span><b class="fcd"></b></div><div class="fprog"><i></i></div></div><p class="fmsg">¡Prepárate!</p><button class="btn fhold" data-fa="hold">Mantén pulsado</button>`;
   else h+=res;
