@@ -50,7 +50,7 @@ jobs:
         run: cp android-src/MainActivity.java android/app/src/main/java/com/albertopoty/cornville/MainActivity.java
 
       - name: Marcar la versión de Google Play
-        # sin aviso de "descarga la APK nueva": en Play las actualizaciones llegan por la tienda
+        # en Play el juego pregunta a la propia tienda si hay versión nueva y nunca ofrece la APK
         run: |
           sed -i 's#<head>#<head><script>window.CORNVILLE_STORE="play"</script>#' www/index.html
           grep -c CORNVILLE_STORE www/index.html
