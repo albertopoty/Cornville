@@ -232,7 +232,7 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 @media (max-height:430px){.invb{width:44px;min-height:40px}.invb svg{width:30px;height:30px}.mktb{min-height:40px;font-size:13px}.mktb svg{width:26px;height:26px}}
 .seed.one{flex:0 0 auto;min-width:170px;max-width:240px;grid-template-columns:auto 1fr auto;padding-right:10px}.seed.one .chev{grid-row:1/3;grid-column:3;width:14px;height:14px;transition:transform .15s}.seed.one.open .chev{transform:rotate(180deg)}.seed.one.open{background:var(--corn)}
 .spop{position:absolute;left:calc(8px + env(safe-area-inset-left));bottom:calc(100% - 2px);pointer-events:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;width:min(560px,calc(100vw - 20px));max-height:min(55vh,260px);overflow:auto;background:#6b4423ee;border:3px solid #4b2e16;border-radius:14px;padding:7px;box-shadow:0 4px 0 #3b2615}
-.spop .seed.on{transform:none}.wnt{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#e2483a;color:#fff;font-size:12px;font-weight:900;line-height:19px;text-align:center;box-shadow:0 0 0 2px #fff}.spop .seed{position:relative;max-width:none;min-height:40px;padding:3px 6px}.spop .seed .ic{width:24px;height:24px}.spop .seed .nm{font-size:12px}.spop .seed .pr{font-size:11px}
+.spop .seed.on{transform:none}.hv{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#3a9a2c;color:#fff;font-size:12px;font-weight:900;line-height:19px;text-align:center;box-shadow:0 0 0 2px #fff}.hv.z{background:#9a8b78}.spop .seed{position:relative;max-width:none;min-height:40px;padding:3px 6px}.spop .seed .ic{width:24px;height:24px}.spop .seed .nm{font-size:12px}.spop .seed .pr{font-size:11px}
 
 .prow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
 .pse{display:flex;align-items:center;gap:5px;font-weight:900}
@@ -250,9 +250,6 @@ body[data-season="3"] #stage{background:linear-gradient(#a9bccb,#dbe5ec 70%,#eef
 .btn.alt{background:#e2d2ad;color:var(--ink);box-shadow:0 3px 0 #b3a582}
 .btn.danger{background:#f3d5cf;color:#a3291d;box-shadow:0 3px 0 #d9a69c;margin-right:auto}
 body[data-night="1"] #stage{background:radial-gradient(circle at 18% 22%,#fff 0 1px,transparent 2px),radial-gradient(circle at 72% 12%,#fff 0 1px,transparent 2px),radial-gradient(circle at 46% 30%,#fffbe0 0 1.5px,transparent 2.5px),radial-gradient(circle at 88% 38%,#fff 0 1px,transparent 2px),radial-gradient(circle at 30% 8%,#fff 0 1px,transparent 2px),radial-gradient(circle at 60% 52%,#fff 0 1px,transparent 2px),radial-gradient(circle at 8% 48%,#fff 0 1px,transparent 2px),linear-gradient(#0f1a3a,#23345e 65%,#34497a)}
-/* the moon hangs in the top left corner, the piece of sky the map leaves free. It is drawn over the canvas so that the map never covers it when zoomed in (Alberto) */
-#moon{--d:clamp(38px,11vh,64px);display:none;position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(52px + env(safe-area-inset-top));width:var(--d);height:var(--d);border-radius:50%;pointer-events:none}
-#moon svg{display:block;width:100%;height:100%}body[data-night="1"] #moon{display:block}
 .capb{display:flex;align-items:center;gap:10px;background:#fffaf0;border-radius:12px;padding:8px 10px;box-shadow:0 2px 0 #d9c08e;margin-bottom:4px}.capb>div{flex:1;display:flex;flex-direction:column;gap:4px}.capb b{font-weight:900}.capb span{display:block;height:10px;border-radius:5px;background:#e3d2ae;overflow:hidden}.capb i{display:block;height:100%;background:#58b947;border-radius:5px}.capb.full b{color:#c0392b}.capb.full i{background:#e2483a}.capb .lnk{align-self:center}
 .btns .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px}.btns .btn svg{width:18px;height:18px;flex:none}
 #fish{position:absolute;inset:0;z-index:1;touch-action:none;display:flex;align-items:center;justify-content:center;padding:calc(60px + env(safe-area-inset-top)) 10px 12px}
@@ -1154,14 +1151,14 @@ function act(i){const P=S.plots[i];if(!P.u)return false;const c=P.c&&CM[P.c];
 
 
 // ---------- seeds ----------
-// how many of each crop the orders still need, not counting the barn or what is already growing
-const wanted=()=>{const d={};[...S.orders,S.sp.o].forEach(o=>o&&o.items.forEach(([id,q])=>{d[id]=(d[id]||0)+q}));for(const id in d)d[id]-=(S.inv[id]||0)+S.plots.filter(P=>P.c===id).length;return d};
-function rSeeds(){marks.classList.toggle('hasf',S.fert>0);const pl=plantable();if(S.sel&&!pl.some(c=>c.id===S.sel))S.sel=pl.length?pl[0].id:null;const nx=nextPickLv(),wn=seedOpen?wanted():{};
+function rSeeds(){marks.classList.toggle('hasf',S.fert>0);const pl=plantable();if(S.sel&&!pl.some(c=>c.id===S.sel))S.sel=pl.length?pl[0].id:null;const nx=nextPickLv();
+ // number on each seed = how many of that crop are in the barn (Alberto 2026-12-30), not what the orders lack
+ const have=id=>{const q=S.inv[id]||0;return `<span class="hv${q?'':' z'}" title="Tienes ${q} en el inventario">${num(q)}</span>`};
  // one button with the chosen seed (Alberto); tapping it opens the list of seeds above it
  const tile=c=>`<span class="ic">${ICS(c.id)}</span><span class="nm">${c.n} <i>${stars(c.r)}</i></span><span class="pr">${(seedCost(c)?COIN+c.seed:'<b class="free">Gratis</b>')+' · '+fmt(c.t)}</span>`,cur=CM[S.sel];
  if(S.nseed&&!canPlant(S.nseed))S.nseed=null;const nw=S.nseed&&!seedOpen?CM[S.nseed]:null;
  $('#seeds').innerHTML=`<button class="invb" id="bInv2" aria-label="Inventario" title="Inventario">${BARNI}</button><button class="mktb" id="bMkt" aria-label="Mercado" title="Mercado">${STALLI}<span>Mercado</span><i id="bgM2"></i></button><button class="seed one${seedOpen?' open':''}${nw?' new':''}${cur&&S.coins<seedCost(cur)?' poor':''}" id="bSeed" aria-expanded="${seedOpen}">${cur?tile(cur):`<span class="ic">${STAR}</span><span class="nm">Semillas</span><span class="pr">Elige qué sembrar</span>`}<svg class="chev" viewBox="0 0 12 12"><path d="M2 8l4-4 4 4" stroke="#6b4423" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>${nw?`<span class="nbub">${ICS(nw.id)}¡Nueva semilla! Toca para cambiar</span>`:''}</button>`+
-  (seedOpen?`<div class="spop">${pl.map(c=>`<button class="seed r${c.r}${S.sel===c.id?' on':''}${S.coins<seedCost(c)?' poor':''}" data-id="${c.id}">${tile(c)}${wn[c.id]>0?`<span class="wnt" title="Faltan ${wn[c.id]} para los pedidos">${wn[c.id]}</span>`:''}</button>`).join('')+(nx?`<button class="seed lk" data-next="${nx}"><span class="ic">${STAR}</span><span class="nm">Nivel ${nx}</span><span class="pr">Cultivo nuevo</span></button>`:'')}</div>`:'');try{badges()}catch(e){}}
+  (seedOpen?`<div class="spop">${pl.map(c=>`<button class="seed r${c.r}${S.sel===c.id?' on':''}${S.coins<seedCost(c)?' poor':''}" data-id="${c.id}">${tile(c)}${have(c.id)}</button>`).join('')+(nx?`<button class="seed lk" data-next="${nx}"><span class="ic">${STAR}</span><span class="nm">Nivel ${nx}</span><span class="pr">Cultivo nuevo</span></button>`:'')}</div>`:'');try{badges()}catch(e){}}
 let seedOpen=false;const closeSeeds=()=>{if(seedOpen){seedOpen=false;rSeeds()}};
 $('#seeds').addEventListener('click',e=>{if(e.target.closest('#bInv2')){audioInit();closeSeeds();openSheet('barn');return}if(e.target.closest('#bMkt')){audioInit();closeSeeds();if(tutOn()&&S.tut2===5)sTab='up';openSheet('mkt');return}const b=e.target.closest('.seed');if(!b)return;audioInit();if(b.id==='bSeed'){seedOpen=!seedOpen;if(seedOpen&&S.nseed){S.nseed=null;save()}snd(seedOpen?560:460,.04);rSeeds();return}if(b.dataset.next){toast(`En el nivel ${b.dataset.next} eliges un cultivo nuevo`);return}const c=CM[b.dataset.id];
  if(!canPlant(c.id))return;S.sel=c.id;seedOpen=false;snd(500,.04);rSeeds();save()});
@@ -1501,15 +1498,20 @@ const Fox=(()=>{const g=new T.Group(),mats={},M=c=>mats[c]||(mats[c]=new T.MeshL
  let hop=0;
  return{poke(){hop=1},tick(t,dt){const nt=DayNight.on();tail.rotation.y=Math.sin(t*(nt?.8:1.6))*.25;head.rotation.y=Math.sin(t*.37)*.35;head.rotation.x=nt?.25:0;
   if(hop>0){hop=Math.max(0,hop-dt*2.2);g.position.y=Math.sin((1-hop)*Math.PI)*.35}else g.position.y=0}}})();
-// ---------- moon: tonight's phase, only over the map, never in the top bar (Alberto) ----------
-const Moon=(()=>{const el=document.createElement('div');el.id='moon';renderer.domElement.after(el);let age=-1;
+// ---------- moon: tonight's phase, in the sky behind the map: it moves and zooms with it and the trees cover it (Alberto 2026-12-30). Never in the top bar ----------
+const Moon=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),map=new T.CanvasTexture(c);let age=-1;
+ const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:0}));m.visible=false;m.renderOrder=-1;
+ // MX, MY = place on the camera plane, MD = diameter; far behind everything else. The disc is half of the picture, the rest is its glow
+ const MX=-20.4,MY=9.6,MD=3.2;m.scale.setScalar(MD*2);m.quaternion.copy(cam.quaternion);m.position.set(MX,MY,-280).applyMatrix4(cam.matrixWorld);scene.add(m);
  // lit part: half a circle on the lit side (right while growing, left while shrinking) closed by the terminator
- const lit=(a,R)=>{const c=Math.cos(a/MOONN*Math.PI*2),sd=a<MOONN/2?-1:1,P=[];for(let i=0;i<=24;i++){const w=(i/24-.5)*Math.PI;P.push([sd*Math.cos(w)*R,Math.sin(w)*R])}for(let i=24;i>=0;i--){const w=(i/24-.5)*Math.PI;P.push([-sd*c*Math.cos(w)*R,Math.sin(w)*R])}return'M'+P.map(p=>p.map(n=>n.toFixed(2)).join(' ')).join('L')+'z'};
+ const lit=a=>{const k=Math.cos(a/MOONN*Math.PI*2),sd=a<MOONN/2?-1:1;x.beginPath();for(let i=0;i<=48;i++){const w=(i/48-.5)*Math.PI;x.lineTo(sd*Math.cos(w)*19,Math.sin(w)*19)}for(let i=48;i>=0;i--){const w=(i/48-.5)*Math.PI;x.lineTo(-sd*k*Math.cos(w)*19,Math.sin(w)*19)}x.closePath()};
+ const disc=(X,Y,R,f)=>{x.fillStyle=f;x.beginPath();x.arc(X,Y,R,0,7);x.fill()};
  const glow=()=>(1+Math.cos(age/MOONN*Math.PI*2))/2;
- function tick(){const a=moonAge();if(a===age)return;age=a;const g=glow();
-  el.innerHTML=`<svg viewBox="-20 -20 40 40"><defs><clipPath id="mclip"><path d="${lit(a,19)}"/></clipPath></defs><circle r="19" fill="#2b3a66" fill-opacity=".8"/><g clip-path="url(#mclip)"><circle r="19" fill="#f4f1dc"/><g fill="#d9d6c3"><circle cx="-7" cy="-6" r="4.6"/><circle cx="6" cy="-10" r="2.6"/><circle cx="8" cy="4" r="5"/><circle cx="-4" cy="9" r="3.2"/><circle cx="-13" cy="4" r="2"/></g></g></svg>`;
-  el.style.boxShadow=g>.05?`0 0 ${Math.round(10+22*g)}px ${Math.round(2+7*g)}px rgba(226,234,255,${(.12+.4*g).toFixed(2)})`:'none';}
- tick();
+ function draw(){const g=glow();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,256,256);x.setTransform(64/19,0,0,64/19,128,128);
+  if(g>.05){const h=x.createRadialGradient(0,0,18,0,0,37);h.addColorStop(0,`rgba(226,234,255,${.15+.4*g})`);h.addColorStop(.4,`rgba(226,234,255,${.04+.12*g})`);h.addColorStop(1,'rgba(226,234,255,0)');disc(0,0,37,h)}
+  disc(0,0,19,'#2b3a66');x.save();lit(age);x.clip();disc(0,0,19,'#f4f1dc');[[-7,-6,4.6],[6,-10,2.6],[8,4,5],[-4,9,3.2],[-13,4,2]].forEach(([X,Y,R])=>disc(X,Y,R,'#d9d6c3'));x.restore();map.needsUpdate=true}
+ function tick(){const a=moonAge();if(a!==age){age=a;draw()}const k=DayNight.level();m.visible=k>0;m.material.opacity=k}
+ age=moonAge();draw();
  return{tick,full:()=>age===0,glow}})();
 // ---------- wolf pack in the forest on full moon nights (Alberto). Decorative, never in hitB; built the first night it is needed ----------
 const Wolves=(()=>{let G=null,on=false;const pack=[];
