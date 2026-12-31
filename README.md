@@ -47,4 +47,12 @@ Para probar la versión web, abre `www/index.html` con un servidor local, por ej
 ## Google Play
 
 - `.github/workflows/play.yml` compila `Cornville.aab` firmado (se lanza a mano en Actions). Necesita los secretos `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`.
-- Política de privacidad: `www/privacidad.html`. Borrado de cuenta: `www/borrar-cuenta.html` y la función `supabase/delete_my_account.sql` (botón «Borrar mi cuenta» en el perfil).
+- Política de privacidad: `www/privacidad.html`. Borrado de cuenta: `www/borrar-cuenta.html` (botón «Borrar mi cuenta» en el perfil, `deleteAccount` en `firebase/backend.js`).
+
+## Servidor (Firebase)
+
+- Cuentas con Google, partidas en la nube y mercado de jugadores: Firebase Authentication + Firestore, plan gratuito, sin Cloud Functions.
+- `firebase/backend.js` es el código; se empaqueta en `www/backend.js` con `npm run backend` (hazlo tras cada cambio).
+- `www/firebase-config.js` y `android-src/google-services.json` son la configuración pública del proyecto, sacada de la consola de Firebase.
+- `firestore.rules` y `firestore.indexes.json` protegen y ordenan los datos: `npx firebase-tools deploy --only firestore --project ID`.
+- `firebase/exportar.sql` y `firebase/migrar.mjs` copian los datos de Supabase una vez, conservando el id de cada jugador.
