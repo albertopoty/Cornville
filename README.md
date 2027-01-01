@@ -53,6 +53,7 @@ Para probar la versión web, abre `www/index.html` con un servidor local, por ej
 
 - Cuentas con Google, partidas en la nube y mercado de jugadores: Firebase Authentication + Firestore, plan gratuito, sin Cloud Functions.
 - `firebase/backend.js` es el código; se empaqueta en `www/backend.js` con `npm run backend` (hazlo tras cada cambio).
+- Amigos: cada jugador tiene un código (`codes`), las amistades se piden y se aceptan (`friends`) y los amigos ven una copia de la granja sin monedas ni inventario (`farms`). La visita abre el propio juego en un iframe en modo invitado (`GUEST` en `www/index.html`).
 - `www/firebase-config.js` y `android-src/google-services.json` son la configuración pública del proyecto, sacada de la consola de Firebase.
 - `firestore.rules` y `firestore.indexes.json` protegen y ordenan los datos: `npx firebase-tools deploy --only firestore --project ID`.
 - `firebase/exportar.sql` y `firebase/migrar.mjs` copian los datos de Supabase una vez, conservando el id de cada jugador.

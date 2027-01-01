@@ -1,2 +1,2 @@
 {"indexes":[{"collectionGroup":"offers","queryScope":"COLLECTION","fields":[{"fieldPath":"status","order":"ASCENDING"},{"fieldPath":"createdAt","order":"DESCENDING"}]}],
- "fieldOverrides":[{"collectionGroup":"saves","fieldPath":"json","indexes":[]},{"collectionGroup":"users","fieldPath":"photo","indexes":[]}]}
+ "fieldOverrides":[{"collectionGroup":"saves","fieldPath":"json","indexes":[]},{"collectionGroup":"users","fieldPath":"photo","indexes":[]},{"collectionGroup":"farms","fieldPath":"json","indexes":[]}]}

@@ -298,6 +298,16 @@ body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{di
 @media (max-height:430px){.ib{width:34px;height:34px}.seed{min-height:40px;padding:3px 6px}.seed .ic{width:26px;height:26px}.av{width:34px;height:34px}.who small{display:none}#zoom button{width:34px;height:34px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .tlnk{background:none;border:0;padding:0;font:inherit;color:#2e7d32;text-decoration:underline;cursor:pointer}
+.frb{pointer-events:auto;order:8;margin-left:auto;position:relative;flex:0 0 auto;width:50px;min-height:46px;display:grid;place-items:center;background:#2f7fd0;border-radius:12px;box-shadow:0 3px 0 #1c5390;padding:0}.frb svg{width:34px;height:34px}.frb+.mktb{margin-left:0}
+.frb i{position:absolute;top:-7px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font:900 12px/20px Nunito,sans-serif;padding:0 5px;box-shadow:0 0 0 2px #fff}.frb i:empty{display:none}
+.fcode{display:flex;align-items:center;gap:10px;background:#fffaf0;border-radius:14px;padding:10px 12px;box-shadow:0 2px 0 #d9c08e;flex-shrink:0}.fcode div{flex:1}.fcode small{display:block;font-weight:800;color:#8a6a4a;font-size:12px}.fcode b{font:400 28px/1.1 'Lilita One',sans-serif;letter-spacing:2px;color:#2f6fb0;-webkit-user-select:text;user-select:text}
+.fadd{display:flex;gap:8px;flex-shrink:0}.fadd input{flex:1;font:800 16px Nunito,sans-serif;padding:8px 10px;border-radius:10px;border:2px solid #e9d6ad;background:#fff;color:var(--ink);text-transform:uppercase}.fadd input::placeholder{text-transform:none;color:#a08a6c}
+.frow{flex-shrink:0}.frow .pa{width:40px;height:40px;flex:none}.frow>b{flex:1 1 90px;overflow:hidden;text-overflow:ellipsis}.fbt{display:flex;gap:6px;align-items:center;margin-left:auto}.sell.bad{background:#f3d5cf;color:#a3291d;box-shadow:0 3px 0 #d9a69c}
+#visit{position:fixed;inset:0;z-index:6;background:linear-gradient(#7cc8ee,#d8f0f7)}#visit[hidden]{display:none}#vfr,#vfr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#vfr iframe{opacity:0;transition:opacity .3s}#visit.ok iframe{opacity:1}
+#vload{position:absolute;inset:0;display:grid;place-items:center;font:400 24px 'Lilita One',sans-serif;color:#fff;text-shadow:0 2px 0 #0004}#visit.ok #vload{display:none}
+.vbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;pointer-events:none;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left))}.vbar button{pointer-events:auto}
+#vwho{display:flex;align-items:center;gap:8px;margin-right:auto;background:#3b2615c4;color:#fff;border-radius:99px;padding:4px 16px 4px 4px}#vwho .pa{width:36px;height:36px;flex:none}#vwho b{font-weight:900;font-size:15px;line-height:1.15}#vwho small{display:block;font-size:11px;opacity:.85}
+.guest header,.guest #seeds,.guest #hint,.guest #marks{display:none!important}
 </style>
 </head>
 <body>
@@ -325,6 +335,7 @@ body.fishing #seeds,body.fishing #hint,body.fishing #zoom,body.fishing #marks{di
   </main>
   <nav id="seeds"></nav>
 </div>
+<div id="visit" hidden><div id="vload">Viajando a la granja…</div><div id="vfr"></div><div class="vbar"><div id="vwho"></div><button class="sell" id="voff">Ofertas</button><button class="sell buy" id="vback">Volver a mi granja</button></div></div>
 <div id="sheet" hidden><div class="sh"><div class="shh"><h2 id="shT"></h2><button class="x" id="shX" aria-label="Cerrar">×</button></div><div class="tabs" id="shTabs"></div><div class="pane" id="shB"></div></div></div>
 <div id="fx"></div>
 <div id="toast"></div>
@@ -543,7 +554,16 @@ const SLOTSTEP=3,MAXSLOT=9,stallLv=()=>Math.ceil(S.slots/SLOTSTEP),slotCost=n=>[
 const FP=[[1,6],[5,25],[12,54]];
 const fresh=()=>({coins:40,xp:0,lv:1,inv:{},plots:Array.from({length:N},(_,i)=>({u:ORDER.indexOf(i)>=0&&ORDER.indexOf(i)<START,c:null,p:0,w:false})),orders:[null,null,null],wait:[0,2500,5000].map(d=>Date.now()+d),slots:3,sel:'trigo',done:0,snd:true,t:Date.now(),tut:0,fert:3,own:[],no:[],offer:null,sp:{o:null,at:0},tut2:1,ex:{}});
 let S=null;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+// GUEST: this page is showing a friend's farm inside the game (Friends.visit). Look only: nothing is saved, sent or played.
+// The snapshot comes from another player, so only known values are taken from it
+const GUESTK='cornville-visita:',GUEST=typeof name==='string'&&name.startsWith(GUESTK);
+function guestS(j){const R=fresh(),n=(v,d)=>Number.isFinite(v)?v:d,cr=c=>typeof c==='string'&&Object.hasOwn(CM,c);let D=null;try{D=JSON.parse(j)}catch(e){}if(!D||typeof D!=='object')D={};
+ const pl=Array.isArray(D.plots)?D.plots:[],ex=D.ex&&typeof D.ex==='object'?D.ex:{};
+ Object.assign(R,{t:Math.min(Date.now(),n(D.t,Date.now())),lv:Math.max(1,Math.floor(n(D.lv,1))),own:[...GIFT],tut:1,tut2:99,frt:1,fert:0,fs:{rod:n(D.rod,0)>0?1:0,bait:0,n:0,rec:{}},wait:[0,0,0].map(()=>Infinity),sp:{o:null,at:Infinity}});
+ R.plots=R.plots.map((_,i)=>{const P=pl[i],o=Array.isArray(P),c=o&&cr(P[0])&&!CM[P[0]].prod?P[0]:null;return{u:o,c,p:c?Math.max(0,n(P[1],0)):0,w:!!(c&&P[2])}});
+ EXL.forEach(L=>{const e=Object.hasOwn(ex,L.id)&&ex[L.id];if(!e||typeof e!=='object')return;const at=n(e.at,0);if(L.k==='orch'){if(FRUITS.includes(e.f))R.ex[L.id]={at,f:e.f}}else R.ex[L.id]={at,...(e.n===2?{n:2}:{}),...(cr(e.fed)?{fed:e.fed}:{})}});return R}
+if(GUEST){window.__noSave=true;document.body.classList.add('guest');S=guestS(name.slice(GUESTK.length))}
+else try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 // v9: field went from 5x3 (15 plots) to 4x3 (12). Keep plots in columns 0-3; plots of the old 5th column move to a free spot, or are refunded
 if(S&&Array.isArray(S.plots)&&S.plots.length===15){const old=S.plots,np=Array.from({length:N},()=>({u:false,c:null,p:0,w:false})),extra=[];
  old.forEach((P,i)=>{const r=Math.floor(i/5),c=i%5;if(c<4)np[r*4+c]=P;else if(P.u)extra.push(P)});
@@ -580,7 +600,7 @@ const nextLock=()=>{const i=ORDER.find(j=>!S.plots[j].u);return i===undefined?-1
 let AC=null,SFX=null,MUS=null,LOCK=false;/* LOCK: versión antigua, juego bloqueado (Upd) */
 // device settings (not part of the save): effects and music volume 0..1
 const SET={sfx:.8,mus:.5,load(){try{Object.assign(this,JSON.parse(localStorage.getItem('cornville-settings')||'{}'))}catch(e){}},save(){try{localStorage.setItem('cornville-settings',JSON.stringify({sfx:this.sfx,mus:this.mus}))}catch(e){}}};SET.load();
-function audioInit(){if(LOCK)return;if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)();SFX=AC.createGain();SFX.connect(AC.destination);MUS=AC.createGain();MUS.connect(AC.destination);applyVol();Music.setup()}catch(e){}if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});Music.sync()}
+function audioInit(){if(LOCK||GUEST)return;if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)();SFX=AC.createGain();SFX.connect(AC.destination);MUS=AC.createGain();MUS.connect(AC.destination);applyVol();Music.setup()}catch(e){}if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});Music.sync()}
 function applyVol(){if(!AC)return;const t=AC.currentTime;SFX.gain.setTargetAtTime(S.snd===false?0:SET.sfx*1.4,t,.03);MUS.gain.setTargetAtTime(SET.mus*SET.mus*.9,t,.08)}
 // ---------- ambient music: generated live, a gentle loop that changes with the season ----------
 const Music={on:false,next:0,step:0,timer:null,dl:null,
@@ -1128,6 +1148,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();closeSeeds(
  if(ptrs.size===2){mode='pinch';const[a,c]=[...ptrs.values()];pinch0=Math.hypot(a[0]-c[0],a[1]-c[1])||1;zoom0=zm;return}
  if(ptrs.size>2)return;
  downAt=[e.clientX,e.clientY];tapTag=null;mode=null;touched=new Set();
+ if(GUEST){mode='pan';panStart={x:pan.x,y:pan.y};return}
  const u=pick(e.clientX,e.clientY);
  if(u&&u.plot!==undefined){const i=u.plot,P=S.plots[i];touched.add(i);
   if(!P.u){mode='pan';panStart={x:pan.x,y:pan.y};return}
@@ -1158,10 +1179,10 @@ function rSeeds(){marks.classList.toggle('hasf',S.fert>0);const pl=plantable();i
  // one button with the chosen seed (Alberto); tapping it opens the list of seeds above it
  const tile=c=>`<span class="ic">${ICS(c.id)}</span><span class="nm">${c.n} <i>${stars(c.r)}</i></span><span class="pr">${(seedCost(c)?COIN+c.seed:'<b class="free">Gratis</b>')+' · '+fmt(c.t)}</span>`,cur=CM[S.sel];
  if(S.nseed&&!canPlant(S.nseed))S.nseed=null;const nw=S.nseed&&!seedOpen?CM[S.nseed]:null;
- $('#seeds').innerHTML=`<button class="invb" id="bInv2" aria-label="Inventario" title="Inventario">${BARNI}</button><button class="mktb" id="bMkt" aria-label="Mercado" title="Mercado">${STALLI}<span>Mercado</span><i id="bgM2"></i></button><button class="seed one${seedOpen?' open':''}${nw?' new':''}${cur&&S.coins<seedCost(cur)?' poor':''}" id="bSeed" aria-expanded="${seedOpen}">${cur?tile(cur):`<span class="ic">${STAR}</span><span class="nm">Semillas</span><span class="pr">Elige qué sembrar</span>`}<svg class="chev" viewBox="0 0 12 12"><path d="M2 8l4-4 4 4" stroke="#6b4423" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>${nw?`<span class="nbub">${ICS(nw.id)}¡Nueva semilla! Toca para cambiar</span>`:''}</button>`+
+ $('#seeds').innerHTML=`<button class="invb" id="bInv2" aria-label="Inventario" title="Inventario">${BARNI}</button><button class="frb" id="bFr" aria-label="Amigos" title="Amigos">${FRI}<i id="bgF"></i></button><button class="mktb" id="bMkt" aria-label="Mercado" title="Mercado">${STALLI}<span>Mercado</span><i id="bgM2"></i></button><button class="seed one${seedOpen?' open':''}${nw?' new':''}${cur&&S.coins<seedCost(cur)?' poor':''}" id="bSeed" aria-expanded="${seedOpen}">${cur?tile(cur):`<span class="ic">${STAR}</span><span class="nm">Semillas</span><span class="pr">Elige qué sembrar</span>`}<svg class="chev" viewBox="0 0 12 12"><path d="M2 8l4-4 4 4" stroke="#6b4423" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>${nw?`<span class="nbub">${ICS(nw.id)}¡Nueva semilla! Toca para cambiar</span>`:''}</button>`+
   (seedOpen?`<div class="spop">${pl.map(c=>`<button class="seed r${c.r}${S.sel===c.id?' on':''}${S.coins<seedCost(c)?' poor':''}" data-id="${c.id}">${tile(c)}${have(c.id)}</button>`).join('')+(nx?`<button class="seed lk" data-next="${nx}"><span class="ic">${STAR}</span><span class="nm">Nivel ${nx}</span><span class="pr">Cultivo nuevo</span></button>`:'')}</div>`:'');try{badges()}catch(e){}}
 let seedOpen=false;const closeSeeds=()=>{if(seedOpen){seedOpen=false;rSeeds()}};
-$('#seeds').addEventListener('click',e=>{if(e.target.closest('#bInv2')){audioInit();closeSeeds();openSheet('barn');return}if(e.target.closest('#bMkt')){audioInit();closeSeeds();if(tutOn()&&S.tut2===5)sTab='up';openSheet('mkt');return}const b=e.target.closest('.seed');if(!b)return;audioInit();if(b.id==='bSeed'){seedOpen=!seedOpen;if(seedOpen&&S.nseed){S.nseed=null;save()}snd(seedOpen?560:460,.04);rSeeds();return}if(b.dataset.next){toast(`En el nivel ${b.dataset.next} eliges un cultivo nuevo`);return}const c=CM[b.dataset.id];
+$('#seeds').addEventListener('click',e=>{if(e.target.closest('#bInv2')){audioInit();closeSeeds();openSheet('barn');return}if(e.target.closest('#bFr')){audioInit();closeSeeds();Friends.open();return}if(e.target.closest('#bMkt')){audioInit();closeSeeds();if(tutOn()&&S.tut2===5)sTab='up';openSheet('mkt');return}const b=e.target.closest('.seed');if(!b)return;audioInit();if(b.id==='bSeed'){seedOpen=!seedOpen;if(seedOpen&&S.nseed){S.nseed=null;save()}snd(seedOpen?560:460,.04);rSeeds();return}if(b.dataset.next){toast(`En el nivel ${b.dataset.next} eliges un cultivo nuevo`);return}const c=CM[b.dataset.id];
  if(!canPlant(c.id))return;S.sel=c.id;seedOpen=false;snd(500,.04);rSeeds();save()});
 
 // ---------- orders, market, barn ----------
@@ -1188,7 +1209,7 @@ const Profile={key:'cornville-profile',d:null,
  load(){try{this.d=JSON.parse(localStorage.getItem(this.key))}catch(e){}if(!this.d||typeof this.d!=='object')this.d={};const d=this.d;
   if(!d.id)d.id=(crypto.randomUUID?crypto.randomUUID():'p'+Date.now().toString(36)+Math.random().toString(36).slice(2));
   if(typeof d.name!=='string'||!d.name.trim())d.name='Granjero';if(!d.created)d.created=Date.now();if(typeof d.photo!=='string')d.photo='';this.save();return d},
- save(){this.d.updated=Date.now();try{localStorage.setItem(this.key,JSON.stringify(this.d))}catch(e){toast('No se pudo guardar el perfil')}}};
+ save(){if(GUEST)return;this.d.updated=Date.now();try{localStorage.setItem(this.key,JSON.stringify(this.d))}catch(e){toast('No se pudo guardar el perfil')}}};
 const AVDEF='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#f3d9a0"/><circle cx="32" cy="30" r="13" fill="#f0c9a0"/><path d="M12 64q2-18 20-18t20 18z" fill="#58b947"/><path d="M14 24q18-10 36 0l-3 4H17z" fill="#c9961d"/><rect x="20" y="12" width="24" height="12" rx="4" fill="#e8b84a"/><circle cx="27" cy="31" r="1.8" fill="#3b2615"/><circle cx="37" cy="31" r="1.8" fill="#3b2615"/><path d="M27 37q5 4 10 0" stroke="#3b2615" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const avImg=cls=>`<img class="pa${cls?' '+cls:''}" alt="" src="${Profile.d.photo||AVDEF}">`;
@@ -1201,9 +1222,9 @@ function profHTML(){const d=Profile.d,days=Math.max(1,Math.ceil((Date.now()-d.cr
 const FRAMED=(()=>{try{return window.top!==window}catch(e){return true}})();
 const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const Cloud={sb:null,user:null,busy:false,lastUp:0,lastT:0,err:'',synced:false,syncing:false,
- init(){try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}
+ init(){if(GUEST)return;try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}
   if(!window.Backend||!window.FB_CFG)return;try{this.sb=Backend.create(FB_CFG,{native:NATIVE?(...a)=>Capacitor.nativePromise(...a):null})}catch(e){return}
-  this.sb.onUser(u=>{const was=this.user&&this.user.id;this.user=u;if(!u||u.id!==was){this.synced=false;P2P.stop()}if(u&&u.id!==was)setTimeout(()=>this.sync(),0);if(sheet==='prof')rSheet()})},
+  this.sb.onUser(u=>{const was=this.user&&this.user.id;this.user=u;if(!u||u.id!==was){this.synced=false;P2P.stop();Friends.stop()}if(u&&u.id!==was)setTimeout(()=>this.sync(),0);if(sheet==='prof'||sheet==='fr')rSheet();badges()})},
  why(e){const c=String(e&&(e.code||e.message)||e);return /popup-closed|cancelled-popup|user-cancelled|cancel/i.test(c)?'':/popup-blocked/.test(c)?'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes y prueba otra vez.':/network|timeout|unavailable/i.test(c)?'Sin conexión con el servidor':'No se pudo conectar con Google: '+(e&&e.message||c)},
  async login(){if(!this.sb||this.busy)return;if(!NATIVE&&FRAMED){toast('Abre el juego en su página web para iniciar sesión');return}this.busy=true;this.err='';const p=this.sb.login();rSheet();
   try{await p;toast('¡Sesión iniciada!',true)}catch(e){this.err=this.why(e)}this.busy=false;rSheet()},
@@ -1225,10 +1246,10 @@ const Cloud={sb:null,user:null,busy:false,lastUp:0,lastT:0,err:'',synced:false,s
    else if(S.cu===u.id&&(S.t||0)>=(R.t||0)){if(S.t!==R.t)await this.upload(true);else this.lastT=S.t}
    else this.useCloud(R)}
   catch(e){if(this.user&&this.user.id===u.id){this.err='Sin conexión con el servidor';if(sheet==='prof')rSheet()}}
-  this.syncing=false;if(this.synced)P2P.live()},
+  this.syncing=false;if(this.synced){P2P.live();Friends.live();if(sheet==='fr')Friends.open()}},
  useCloud(R){window.__noSave=true;R.cu=this.user&&this.user.id;try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}toast('Cargando tu partida…');setTimeout(()=>location.reload(),400)},
  async pushProfile(){if(!this.user||!this.synced)return;const d=Profile.d;await this.sb.putProfile({name:d.name.slice(0,18)||'Granjero',photo:d.photo,level:S.lv,xp:S.xp})},
- async upload(force){if(!this.user||window.__noSave)return;if(!this.synced){this.sync();return}if(!force&&S.t===this.lastT)return;this.lastT=S.t;try{S.cu=this.user.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}await this.sb.putSave(S);if(force||Date.now()-this.lastUp>3e5){this.lastUp=Date.now();await this.pushProfile()}}catch(e){this.lastT=0}},
+ async upload(force){if(!this.user||window.__noSave)return;if(!this.synced){this.sync();return}if(!force&&S.t===this.lastT)return;this.lastT=S.t;try{S.cu=this.user.id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}await this.sb.putSave(S);if(force||Date.now()-this.lastUp>3e5){this.lastUp=Date.now();this.sb.putFarm(farmJSON()).catch(()=>{});await this.pushProfile()}}catch(e){this.lastT=0}},
  html(){if(!this.sb)return '<p class="note">No se pudo cargar el sistema de cuentas.</p>';
   if(this.user){const m=this.user.email||'';return `<div class="row"><b>Conectado con Google<small>${esc(m)} · tu partida se guarda en la nube</small></b><button class="sell" data-acc="out">Cerrar sesión</button></div><p class="note"><button class="tlnk" data-acc="del" style="color:#c0392b">${this.busy?'Borrando…':Date.now()-this.delAsk<8e3?'Pulsa otra vez para borrar tu cuenta y tu partida en la nube':'Borrar mi cuenta'}</button> · <button class="tlnk" data-acc="priv">Privacidad</button></p>${this.err?`<p class="note" style="color:#c0392b">${esc(this.err)}</p>`:''}`}
   if(!NATIVE&&FRAMED)return '<p class="note">Para iniciar sesión con Google, abre el juego en su página web o en la app de Android.</p>';
@@ -1259,12 +1280,12 @@ const P2P={list:[],mine:[],sold:[],off:null,offMine:null,loaded:0,busy:false,act
    this.sel=null;snd(700,.05,'triangle');toast('¡Oferta publicada!');Cloud.upload(true)}
   catch(e){S.inv[id]=(S.inv[id]||0)+q;save();toast(String(e&&e.message).includes('max_offers')?`Máximo ${MAXOFF} ofertas a la vez`:'No se pudo publicar la oferta')}
   this.act=false;rSeeds();rPanel()},
- async buy(oid,btn){const o=this.list.find(x=>x.id===oid);if(this.act||!o||S.coins<o.price||noRoom(o.qty))return;this.act=true;
+ async buy(oid,btn){const o=this.list.find(x=>x.id===oid)||(Friends.offers||[]).find(x=>x.id===oid);if(this.act||!o||S.coins<o.price||noRoom(o.qty))return;this.act=true;
   S.coins-=o.price;save();hud();rPanel();
   try{await Cloud.sb.buyOffer(o);
-   S.inv[o.crop]=(S.inv[o.crop]||0)+o.qty;this.list=this.list.filter(x=>x.id!==oid);save();Cloud.upload(true);
+   S.inv[o.crop]=(S.inv[o.crop]||0)+o.qty;this.list=this.list.filter(x=>x.id!==oid);Friends.gone(oid);save();Cloud.upload(true);
    if(btn&&btn.isConnected){const[x,y]=ctr(btn);float(x,y,`+${o.qty} ${ICON[o.crop]}`)}snd(560,.05,'triangle');toast(`Compraste ${o.qty} ${CM[o.crop].n.toLowerCase()} a ${o.seller_name}`)}
-  catch(e){S.coins+=o.price;save();this.list=this.list.filter(x=>x.id!==oid);toast('¡Vaya! Otro granjero se te adelantó')}
+  catch(e){S.coins+=o.price;save();this.list=this.list.filter(x=>x.id!==oid);Friends.gone(oid);toast('¡Vaya! Otro granjero se te adelantó')}
   this.act=false;hud();rSeeds();rPanel()},
  async cancel(oid){const o=this.mine.find(x=>x.id===oid);if(this.act||!o)return;this.act=true;rSheet();
   try{await Cloud.sb.cancelOffer(oid);S.inv[o.crop]=(S.inv[o.crop]||0)+o.qty;this.mine=this.mine.filter(x=>x.id!==oid);save();Cloud.upload(true);toast('Oferta retirada: vuelve a tu granero')}
@@ -1279,11 +1300,12 @@ const P2P={list:[],mine:[],sold:[],off:null,offMine:null,loaded:0,busy:false,act
   if(d.pp){this.p=Math.max(1,Math.min(this.base()*3,this.p+ +d.pp*this.step()));snd(520,.03);rSheet();return true}
   if(d.pub){this.publish(b);return true}
   return false},
+ row(o,nd,noWho){const c=CM[o.crop];return `<div class="srow r${c.r}" title="${c.n} de ${esc(o.seller_name)}">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i><small>${nd[c.id]?'<span class="need">Lo piden tus pedidos</span>':ago(o.created_at)}</small></b><span class="stk">×${o.qty}</span>${noWho?'':`<span class="who2">${PERS}<span>${esc(o.seller_name)}</span></span>`}<button class="sell buy" data-pb="${o.id}"${S.coins<o.price||this.act?' disabled':''}>Comprar ${COIN}${num(o.price)}</button></div>`},
  others(){const H='<h3 class="sec">Otros granjeros</h3>';if(!Cloud.sb)return H+'<p class="note">El mercado de jugadores no está disponible ahora mismo.</p>';
   if(!Cloud.user)return H+`<p class="note">Aquí compras y vendes cosechas a otros granjeros. Para usarlo, inicia sesión con Google en tu perfil${NATIVE||!FRAMED?'':' desde la página web del juego o la app de Android'}.</p>`+(NATIVE||!FRAMED?'<div class="p2pact"><button class="sell buy" data-go="prof">Ir a mi perfil</button></div>':'');
   if(!this.loaded&&!this.err){if(!this.busy)setTimeout(()=>this.refresh(),0);return H+'<p class="note">Cargando ofertas…</p>'}
   const nd=this.needs(),L=[...this.list].sort((a,b)=>(nd[b.crop]||0)-(nd[a.crop]||0));
-  return `<div class="sech">${H}<button class="sell" data-pr="1"${this.busy?' disabled':''}>${this.busy?'Actualizando…':'Actualizar'}</button></div>`+(this.err?`<p class="note" style="color:#c0392b">${this.err}</p>`:'')+(L.length?L.map(o=>{const c=CM[o.crop];return `<div class="srow r${c.r}" title="${c.n} de ${esc(o.seller_name)}">${ICS(c.id)}<b>${c.n} <i class="st">${stars(c.r)}</i><small>${nd[c.id]?'<span class="need">Lo piden tus pedidos</span>':ago(o.created_at)}</small></b><span class="stk">×${o.qty}</span><span class="who2">${PERS}<span>${esc(o.seller_name)}</span></span><button class="sell buy" data-pb="${o.id}"${S.coins<o.price||this.act?' disabled':''}>Comprar ${COIN}${num(o.price)}</button></div>`}).join(''):'<p class="note">Todavía no hay ofertas de otros granjeros. ¡Publica tú la primera!</p>')},
+  return `<div class="sech">${H}<button class="sell" data-pr="1"${this.busy?' disabled':''}>${this.busy?'Actualizando…':'Actualizar'}</button></div>`+(this.err?`<p class="note" style="color:#c0392b">${this.err}</p>`:'')+(L.length?L.map(o=>this.row(o,nd)).join(''):'<p class="note">Todavía no hay ofertas de otros granjeros. ¡Publica tú la primera!</p>')},
  sellPart(){if(!Cloud.sb||!Cloud.user||!this.loaded)return '';let h='<h3 class="sec">Vender</h3>';
   h+=`<h3 class="sub">Tus ofertas (${this.mine.length}/${MAXOFF})</h3>`+(this.mine.length?this.mine.map(o=>{const c=CM[o.crop];return c?`<div class="row r${c.r}">${ICS(c.id)}<b>${o.qty} × ${c.n}<small>A la venta por ${COIN}${o.price} · ${ago(o.created_at)}</small></b><button class="sell" data-pc="${o.id}"${this.act?' disabled':''}>Retirar</button></div>`:''}).join(''):'<p class="note">Cuando alguien compre una de tus ofertas, recibirás las monedas automáticamente.</p>');
   if(this.mine.length<MAXOFF){const inv=invAll();h+='<h3 class="sub">Poner algo a la venta</h3>';
@@ -1293,6 +1315,54 @@ const P2P={list:[],mine:[],sold:[],off:null,offMine:null,loaded:0,busy:false,act
     if(this.sel){const c=CM[this.sel];h+=`<div class="row r${c.r}">${ICS(c.id)}<b>${c.n}<small>${this.q} en el mercado valen ${COIN}${this.base()}</small></b><div class="p2pf"><div class="stpr"><label>Cantidad</label><button data-pq="-1" aria-label="Menos">−</button><span>${this.q}</span><button data-pq="1" aria-label="Más">+</button></div><div class="stpr"><label>Precio</label><button data-pp="-1" aria-label="Bajar precio">−</button><span>${COIN}${this.p}</span><button data-pp="1" aria-label="Subir precio">+</button></div></div></div><div class="p2pact"><button class="sell buy" data-pub="1"${this.act?' disabled':''}>Poner a la venta por ${COIN}${this.p}</button></div>`}
     else h+='<p class="note">Elige qué cosecha quieres vender.</p>'}}
   return h}};
+// ---------- friends (Firestore codes, friends and farms) ----------
+// a friend's farm opens in an iframe with this same page in GUEST mode, so your own game is never touched. The snapshot travels in the frame's name
+const farmJSON=()=>JSON.stringify({t:S.t,lv:S.lv,rod:S.fs.rod,ex:S.ex,plots:S.plots.map(P=>P.u?[P.c||0,Math.round(P.p),P.w?1:0]:0)});
+const FRI='<svg viewBox="0 0 40 40"><circle cx="27" cy="14" r="5.5" fill="#cfe4fb"/><path d="M18 33q0-12 9-12t10 12z" fill="#cfe4fb"/><circle cx="15" cy="13" r="7" fill="#fff" stroke="#2f7fd0" stroke-width="2"/><path d="M2.5 35q0-14 12.5-14t12.5 14z" fill="#fff" stroke="#2f7fd0" stroke-width="2" stroke-linejoin="round"/></svg>';
+const MAXFR=50,Friends={list:[],pl:{},code:'',txt:'',off:null,busy:false,err:'',view:null,offers:null,ask:null,at:null,plAt:0,
+ on(){return P2P.on()},
+ of(k){return this.list.filter(f=>k==='ok'?f.status==='ok':f.status!=='ok'&&f.mine===(k==='out'))},
+ name(id){return (this.pl[id]&&this.pl[id].name)||'Granjero'},
+ av(id){const p=this.pl[id]&&this.pl[id].photo;return `<img class="pa" alt="" src="${typeof p==='string'&&p.startsWith('data:image/')?esc(p):AVDEF}">`},
+ draw(){if(sheet==='fr')rSheet();badges()},
+ live(){if(!this.on()||this.off)return;this.off=Cloud.sb.watchFriends(L=>{this.list=L;this.err='';this.loaded=true;if(this.view&&!L.some(f=>f.id===this.view&&f.status==='ok'))this.view=null;this.players();this.draw()},()=>{this.off=null;this.err='No se pudieron cargar tus amigos. Revisa tu conexión.';this.draw()})},
+ stop(){if(this.off)this.off();this.leave();Object.assign(this,{off:null,list:[],pl:{},code:'',view:null,offers:null,err:'',loaded:false,plAt:0})},
+ async players(all){const ids=this.list.map(f=>f.id).filter(id=>all||!this.pl[id]);if(!ids.length)return;try{(await Cloud.sb.getPlayers(ids)).forEach(p=>this.pl[p.id]=p);this.draw()}catch(e){}},
+ async open(){this.view=null;this.ask=null;openSheet('fr');if(!this.on())return;this.live();if(Date.now()-this.plAt>6e4){this.plAt=Date.now();this.players(true)}
+  if(!this.code)try{this.code=await Cloud.sb.myCode();this.draw()}catch(e){this.err='No se pudo cargar tu código. Revisa tu conexión.';this.draw()}},
+ async run(f,bad){if(this.busy)return;this.busy=true;this.draw();try{await f()}catch(e){toast(bad(String(e&&e.message)))}this.busy=false;this.draw()},
+ add(){const c=this.txt.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){toast('El código tiene 6 letras y números');return}
+  if(this.of('ok').length>=MAXFR){toast(`Puedes tener hasta ${MAXFR} amigos`);return}
+  return this.run(async()=>{const r=await Cloud.sb.addFriend(c);this.txt='';snd(700,.05,'triangle');toast(r==='ok'?'¡Ya sois amigos!':'Solicitud enviada. Falta que la acepte')},m=>({no_code:'No hay ningún granjero con ese código',self:'Ese es tu propio código',already:'Ya sois amigos'})[m]||'No se pudo enviar la solicitud')},
+ async see(id){this.view=id;this.offers=null;this.offErr=false;this.draw();$('#shB').scrollTop=0;try{const L=await Cloud.sb.offersOf(id);if(this.view===id)this.offers=L.filter(o=>Object.hasOwn(CM,o.crop))}catch(e){this.offErr=true}this.draw()},
+ gone(oid){if(this.offers)this.offers=this.offers.filter(o=>o.id!==oid)},
+ async visit(id){if(this.busy)return;if(this.at===id){closeSheet();return}let j=null;await this.run(async()=>{j=await Cloud.sb.getFarm(id);if(!j)toast(`${this.name(id)} todavía no tiene la granja lista para visitas`)},()=>'No se pudo abrir la granja. Revisa tu conexión');
+  if(!j||!this.on())return;this.leave();this.at=id;this.view=null;closeSheet();const f=document.createElement('iframe');f.title='Granja de '+this.name(id);f.name=GUESTK+j;f.src='index.html?visita=1';
+  f.onload=()=>$('#visit').classList.add('ok');$('#visit').className='';$('#vfr').replaceChildren(f);$('#vwho').innerHTML=`${this.av(id)}<b>Granja de ${esc(this.name(id))}<small>Nivel ${+(this.pl[id]||{}).level||1}</small></b>`;$('#visit').hidden=false},
+ leave(){if(!this.at)return;this.at=null;$('#visit').hidden=true;$('#vfr').replaceChildren()},
+ click(b){const d=b.dataset;
+  if(d.fcopy){Promise.resolve().then(()=>navigator.clipboard.writeText(this.code)).then(()=>toast('Código copiado')).catch(()=>toast('Tu código es '+this.code));return true}
+  if(d.fadd){const i=$('#fCode');if(i)i.blur();this.add();return true}
+  if(d.fok){this.run(async()=>{await Cloud.sb.acceptFriend(d.fok);jingle();toast(`¡${this.name(d.fok)} y tú ya sois amigos!`,true)},()=>'No se pudo aceptar la solicitud');return true}
+  if(d.fno){if(this.ask!==d.fno&&d.sure){this.ask=d.fno;this.draw();return true}this.ask=null;this.run(()=>Cloud.sb.removeFriend(d.fno),()=>'No se pudo quitar');return true}
+  if(d.fof){this.see(d.fof);return true}
+  if(d.fvi){this.visit(d.fvi);return true}
+  if(d.fback){this.view=null;snd(500,.04);this.draw();return true}
+  return false},
+ row(f,btns,sub){return `<div class="row frow">${this.av(f.id)}<b>${esc(this.name(f.id))}<small>${sub||'Nivel '+(+(this.pl[f.id]||{}).level||1)}</small></b><div class="fbt">${btns}</div></div>`},
+ html(){if(!Cloud.sb)return '<p class="note">Los amigos no están disponibles ahora mismo.</p>';
+  if(!Cloud.user)return `<p class="note">Añade a tus amigos para visitar sus granjas y ver lo que venden. Para usarlo, inicia sesión con Google en tu perfil${NATIVE||!FRAMED?'':' desde la página web del juego o la app de Android'}.</p>`+(NATIVE||!FRAMED?'<div class="p2pact"><button class="sell buy" data-go="prof">Ir a mi perfil</button></div>':'');
+  const E=this.err?`<p class="note" style="color:#c0392b">${this.err}</p>`:'',dis=this.busy?' disabled':'';
+  if(this.view){const id=this.view,L=this.offers,nd=P2P.needs();return `<div class="p2pact" style="justify-content:space-between"><button class="sell all" data-fback="1">‹ Amigos</button>${this.at===id?'':`<button class="sell buy" data-fvi="${id}"${dis}>Visitar granja</button>`}</div><h3 class="sec">Ofertas de ${esc(this.name(id))}</h3>`+(this.offErr?'<p class="note" style="color:#c0392b">No se pudieron cargar sus ofertas. Revisa tu conexión.</p>':!L?'<p class="note">Cargando ofertas…</p>':L.length?L.map(o=>P2P.row(o,nd,true)).join(''):'<p class="note">Ahora mismo no tiene nada a la venta.</p>')}
+  const ok=this.of('ok').sort((a,b)=>this.name(a.id).localeCompare(this.name(b.id),'es')),inn=this.of('in'),out=this.of('out');
+  return E+`<div class="fcode"><div><small>Tu código de amigo</small><b>${this.code?this.code.slice(0,3)+'-'+this.code.slice(3):'···-···'}</b></div><button class="sell" data-fcopy="1"${this.code?'':' disabled'}>Copiar</button></div>
+  <h3 class="sec">Añadir amigo</h3><div class="fadd"><input type="text" id="fCode" maxlength="9" placeholder="Código de tu amigo" aria-label="Código de tu amigo" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(this.txt)}"><button class="sell buy" data-fadd="1"${dis}>Añadir</button></div>`+
+  (inn.length?`<h3 class="sec">Solicitudes</h3>`+inn.map(f=>this.row(f,`<button class="sell buy" data-fok="${f.id}"${dis}>Aceptar</button><button class="sell all" data-fno="${f.id}"${dis}>Rechazar</button>`,'Quiere ser tu amigo')).join(''):'')+
+  `<h3 class="sec">Tus amigos${ok.length?` (${ok.length})`:''}</h3>`+(ok.length?ok.map(f=>this.row(f,`<button class="sell buy" data-fvi="${f.id}"${dis}>Visitar</button><button class="sell" data-fof="${f.id}">Ofertas</button>`+(this.ask===f.id?`<button class="sell bad" data-fno="${f.id}"${dis}>¿Quitar?</button>`:`<button class="x" data-fno="${f.id}" data-sure="1" aria-label="Quitar a ${esc(this.name(f.id))}">×</button>`))).join(''):`<p class="note">${this.loaded||this.err?'Todavía no tienes amigos aquí. Pásales tu código o escribe el suyo.':'Cargando…'}</p>`)+
+  (out.length?`<h3 class="sub">Enviadas</h3>`+out.map(f=>this.row(f,`<button class="sell all" data-fno="${f.id}"${dis}>Cancelar</button>`,'Esperando a que acepte')).join(''):'')}};
+$('#vback').onclick=()=>{Friends.leave();snd(420,.04)};$('#voff').onclick=()=>{audioInit();const id=Friends.at;openSheet('fr');Friends.see(id)};
+$('#sheet').addEventListener('input',e=>{if(e.target.id==='fCode')Friends.txt=e.target.value});
+$('#sheet').addEventListener('keydown',e=>{if(e.target.id==='fCode'&&e.key==='Enter'){e.target.blur();Friends.add()}});
 function hudAv(){$('#hs').innerHTML=avImg();$('#lvp').title=Profile.d.name+' · Perfil'}
 // orders pay what the crops cost in the market, from -5% to +10%
 const payOf=val=>Math.max(1,Math.min(Math.floor(val*1.1),Math.max(Math.ceil(val*.95),Math.round(val*(.95+Math.random()*.15)))));
@@ -1371,10 +1441,11 @@ function closeSheet(){sheet=null;$('#sheet').hidden=true}
 function rSheet(){if(!sheet)return;
  if(sheet==='set'){if(document.activeElement&&document.activeElement.type==='range')return;$('#shT').textContent='Ajustes';$('#shTabs').innerHTML='';$('#shB').innerHTML=setHTML()}
  else if(sheet==='prof'){if(document.activeElement&&document.activeElement.id==='pName')return;$('#shT').textContent='Perfil';$('#shTabs').innerHTML='';$('#shB').innerHTML=profHTML()}
+ else if(sheet==='fr'){const i=document.activeElement;if(i&&i.id==='fCode')return;$('#shT').textContent='Amigos';$('#shTabs').innerHTML='';$('#shB').innerHTML=Friends.html()}
  else if(sheet==='barn'){$('#shT').textContent='Inventario';$('#shTabs').innerHTML=`<button data-i="inv" class="${iTab==='inv'?'on':''}">Granero</button><button data-i="col" class="${iTab==='col'?'on':''}">Colección</button>`;$('#shB').innerHTML=iTab==='col'?Fish.album():barnHTML()}
  else{$('#shT').textContent='Mercado';const tn=sTab==='shop'||sTab==='p2p';$('#shTabs').innerHTML=`<button data-t="ord" class="${sTab==='ord'?'on':''}">Pedidos</button><button data-t="shop" class="${tn?'on':''}">Tienda</button><button data-t="up" class="${sTab==='up'?'on':''}">Mejoras</button>`;
   $('#shB').innerHTML=sTab==='ord'?ordersHTML():sTab==='up'?upHTML():`<div class="seg"><button data-t="shop" class="${sTab==='shop'?'on':''}">Local</button><button data-t="p2p" class="${sTab==='p2p'?'on':''}">Jugadores</button></div>`+(sTab==='p2p'?P2P.others()+P2P.sellPart():shopHTML())}
- if(tutOn()&&sheet!=='prof')$('#shB').insertAdjacentHTML('afterbegin',`<div class="tutb">${tutText()}</div>`);
+ if(tutOn()&&sheet!=='prof'&&sheet!=='fr')$('#shB').insertAdjacentHTML('afterbegin',`<div class="tutb">${tutText()}</div>`);
  tickWait()}
 const NOTE='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="#6b4423" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#e2483a"/><circle cx="17.5" cy="16" r="3" fill="#e2483a"/></svg>',SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#6b4423"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="#e0a92a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',MUTE='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#6b4423"/><path d="M16 9l5 6M21 9l-5 6" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/></svg>';
 function setHTML(){const row=(id,ic,n,v)=>`<div class="vol">${ic}<b>${n}</b><input type="range" id="${id}" min="0" max="100" step="5" value="${Math.round(v*100)}" aria-label="Volumen de ${n.toLowerCase()}"><output id="${id}o">${Math.round(v*100)}%</output><button data-mute="${id}" aria-label="${v?'Silenciar':'Activar'} ${n.toLowerCase()}">${v?SPK:MUTE}</button></div>`;
@@ -1385,7 +1456,7 @@ $('#sheet').addEventListener('input',e=>{if(e.target.id==='vSfx'||e.target.id===
 $('#sheet').addEventListener('change',e=>{if(e.target.id==='vSfx'||e.target.id==='vMus'){setVol(e.target.id,e.target.value/100,1);e.target.blur();rSheet()}});
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-mute]');if(!b)return;audioInit();const id=b.dataset.mute,cur=id==='vSfx'?SET.sfx:SET.mus;if(cur){lastVol[id]=cur;setVol(id,0,1)}else setVol(id,lastVol[id]||.6,1);rSheet()});
 function rPanel(){rSheet();rVillagers();badges()}
-function badges(){const ok=nReady();for(const m of [$('#bgM'),$('#bgM2')])if(m)m.classList.toggle('has',ok>0)}
+function badges(){const ok=nReady();for(const m of [$('#bgM'),$('#bgM2')])if(m)m.classList.toggle('has',ok>0);const f=$('#bgF');if(f)f.textContent=Friends.of('in').length||''}
 function tickWait(){const sw=document.querySelector('[data-spw]');if(sw)sw.textContent=fmt(Math.max(0,(S.sp.at-Date.now())/1000));document.querySelectorAll('[data-w]').forEach(b=>b.textContent=fmt(Math.max(0,(S.wait[b.dataset.w]-Date.now())/1000)))}
 const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 function deliver(k,btn){const o=S.orders[k];if(!canDo(o))return;o.items.forEach(([id,q])=>S.inv[id]-=q);S.coins+=o.coins;const[x,y]=ctr(btn);float(x,y-10,`+${o.coins}${COIN}`);setTimeout(()=>float(x,y-10,`+${o.xp}${STAR}`),250);
@@ -1395,7 +1466,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
  if(b.id==='shX'){closeSheet();return}
  if(b.dataset.t){sTab=b.dataset.t;snd(500,.04);rSheet();$('#shB').scrollTop=0;if(sTab==='p2p')P2P.refresh();return}
  if(b.dataset.i){iTab=b.dataset.i;snd(500,.04);rSheet();$('#shB').scrollTop=0;return}
- if(P2P.click(b))return;
+ if(P2P.click(b)||Friends.click(b))return;
  if(b.dataset.sv){sellAsk(b.dataset.sv);return}
  if(b.dataset.go){if(['shop','p2p','up'].includes(b.dataset.go)){sTab=b.dataset.go;openSheet('mkt',1);if(sTab==='p2p')P2P.refresh()}else openSheet(b.dataset.go);return}
  if(b.dataset.d)deliver(+b.dataset.d,b);
@@ -1416,7 +1487,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(performanc
 
 // ---------- hud, help ----------
 function hud(){const se=season();$('#sic').innerHTML=SICON[se];$('#sen').textContent=SEAS[se];$('#sel').textContent=fmtD(weekLeft());$('#sep').title=`${SEAS[se]}: cambia de estación en ${fmtD(weekLeft())}`;$('#coins').textContent=num(S.coins);$('#lv').textContent=S.lv;$('#xpf').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';$('#lvp').title=`Nivel ${S.lv}: ${S.xp}/${need(S.lv)} de experiencia`;document.querySelectorAll('#seeds .seed[data-id]').forEach(b=>b.classList.toggle('poor',S.coins<CM[b.dataset.id].seed))}
-$('#hc').innerHTML=COIN;Profile.load();hudAv();Cloud.init();setInterval(()=>Cloud.upload(false),60e3);setInterval(()=>{if(!document.hidden)P2P.claim()},15e3);setInterval(()=>{if(P2P.tab())P2P.refresh();else P2P.unwatch()},20e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.upload(false);else P2P.claim()});$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
+$('#hc').innerHTML=COIN;Profile.load();hudAv();Cloud.init();setInterval(()=>Cloud.upload(false),60e3);setInterval(()=>{if(!document.hidden){P2P.claim();Friends.live()}},15e3);setInterval(()=>{if(P2P.tab())P2P.refresh();else P2P.unwatch()},20e3);document.addEventListener('visibilitychange',()=>{if(document.hidden)Cloud.upload(false);else P2P.claim()});$('#lvp').onclick=()=>{audioInit();openSheet('prof')};
 $('#sheet').addEventListener('change',e=>{if(e.target.id==='pPhoto')setPhoto(e.target.files[0]);if(e.target.id==='pName'){const v=e.target.value.trim().slice(0,18);if(v){Profile.d.name=v;Profile.save();Cloud.pushProfile().catch(()=>{});hudAv();toast('Nombre guardado')}else e.target.value=Profile.d.name}});
 $('#sheet').addEventListener('keydown',e=>{if(e.target.id==='pName'&&e.key==='Enter')e.target.blur()});
 $('#bFs').innerHTML=FS;
@@ -1424,7 +1495,7 @@ const sndIc=()=>{$('#bSnd').innerHTML='<svg viewBox="0 0 24 24" fill="none" stro
 $('#bSnd').onclick=()=>{audioInit();openSheet('set')};
 if(S.snd===false){SET.sfx=0;SET.mus=0;S.snd=true;SET.save()}
 $('#bFs').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>toast('La pantalla completa no está disponible aquí'))}}catch(_){toast('La pantalla completa no está disponible aquí')}};
-function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la Tienda del mercado (botón <b>Mercado</b> abajo a la derecha). Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Desde el nivel 9 puedes comprar el muelle en Mejoras y pescar en el <b>lago</b>: lanza, toca cuando el corcho se hunda y mantén pulsado para dejar al pez en la zona verde. Cada lanzamiento gasta un cebo (20 monedas). Cada estación hay peces distintos, y algunos solo pican de día o de noche (la noche va de 20:00 a 8:00 en tu hora).</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario y, en la pestaña <b>Colección</b>, los peces que has pescado. El granero guarda 50 cosas al principio; en Mejoras puedes ampliarlo de 50 en 50 hasta 2000.</li><li>Toca el <b>mercado</b> o el botón <b>Mercado</b> (abajo a la derecha). Dentro tienes tres pestañas: <b>Pedidos</b> para entregar lo que piden los vecinos, <b>Tienda</b> (<b>Local</b>, con abono, cebo y cultivos de temporada, y <b>Jugadores</b>, para comprar y vender entre jugadores) y <b>Mejoras</b> (parcelas, puesto, granero, ampliaciones y muelle).</li><li>Las semillas ★ son gratis. Las de ★★, ★★★ y ★★★★ cuestan más cuanto más raras son. Si te quedas sin monedas, puedes seguir sembrándolas para volver a empezar.</li><li>Empiezas con 5 parcelas y 3 pedidos a la vez. En Mejoras puedes comprar parcelas hasta 12 (24 con el campo grande) y ampliar el puesto hasta 9 pedidos.</li><li>Cada semana real es una estación: primavera, verano, otoño e invierno. Cambia los lunes a las 06:00 UTC. El icono de cada cultivo te dice su estación.</li><li>Hay 32 cultivos de 1 a 4 estrellas. En los niveles 1 a 4 recibes los cuatro ★ que comen los animales. Desde el nivel 6, en cada nivel par eliges uno entre dos, cada vez más raros, hasta tener 16. Los ★ se siembran todo el año; los demás, solo en su estación. Cuanto más raro, más tarda (hasta 4 horas) y más vale.</li><li>Desde el nivel 5 puedes comprar ampliaciones de la granja en Mejoras: ovejas que dan lana (nivel 5), un huerto con la fruta que elijas, manzana, pera, naranja o melocotón (7), el campo grande con 12 parcelas más (11), gallinas (13), un segundo huerto de árboles frutales (15), cerdos (19) y vacas (23). Cada corral empieza con 3 animales y luego se puede mejorar a nivel 2, con 5: ovejas en el nivel 21, gallinas en el 25, cerdos en el 27 y vacas en el 30. El muelle para pescar llega en el nivel 9. Cada ampliación añade un terreno nuevo a la granja. Los frutales dan fruta solos. Los animales dan huevos, chuletas, lana y leche, pero antes hay que darles de comer su cultivo, 3 unidades en el nivel 1 y 5 en el nivel 2 (toca el corral y arrastra el cultivo hasta el animal). Toca la zona cuando esté lista para recogerlo. Los vecinos también te los pedirán.</li><li>El mercado tiene cada semana una cantidad limitada de los cultivos de temporada. También puedes venderle lo que te sobre desde el inventario, pero paga mucho menos que los pedidos.</li><li>El pedido especial solo pide cultivos que puedes sembrar y paga más. Tras entregarlo llega otro a los 5 minutos, o al momento por 25 monedas. Los vecinos normales tardan 3 minutos en llegar y solo piden cultivos que puedes sembrar. Desde el nivel 5 también pueden pedir lana, fruta y otros productos que tu nivel ya permite desbloquear, aunque aún no los tengas.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
+function help(){modal(`<h2>Cómo se juega</h2><ol><li>Elige una semilla abajo y toca una parcela del campo. Desliza el dedo o el ratón para sembrar varias seguidas.</li><li>Compra abono en la Tienda del mercado (botón <b>Mercado</b> abajo a la derecha). Toca una planta que esté creciendo para echárselo: crece el doble de rápido.</li><li>Cuando una planta se mueva, ya está lista: tócala para cosecharla (también deslizando).</li><li>Desde el nivel 9 puedes comprar el muelle en Mejoras y pescar en el <b>lago</b>: lanza, toca cuando el corcho se hunda y mantén pulsado para dejar al pez en la zona verde. Cada lanzamiento gasta un cebo (20 monedas). Cada estación hay peces distintos, y algunos solo pican de día o de noche (la noche va de 20:00 a 8:00 en tu hora).</li><li>Toca la <b>granja</b> (el granero rojo) para ver tu inventario y, en la pestaña <b>Colección</b>, los peces que has pescado. El granero guarda 50 cosas al principio; en Mejoras puedes ampliarlo de 50 en 50 hasta 2000.</li><li>Toca el <b>mercado</b> o el botón <b>Mercado</b> (abajo a la derecha). Dentro tienes tres pestañas: <b>Pedidos</b> para entregar lo que piden los vecinos, <b>Tienda</b> (<b>Local</b>, con abono, cebo y cultivos de temporada, y <b>Jugadores</b>, para comprar y vender entre jugadores) y <b>Mejoras</b> (parcelas, puesto, granero, ampliaciones y muelle).</li><li>Las semillas ★ son gratis. Las de ★★, ★★★ y ★★★★ cuestan más cuanto más raras son. Si te quedas sin monedas, puedes seguir sembrándolas para volver a empezar.</li><li>Empiezas con 5 parcelas y 3 pedidos a la vez. En Mejoras puedes comprar parcelas hasta 12 (24 con el campo grande) y ampliar el puesto hasta 9 pedidos.</li><li>Cada semana real es una estación: primavera, verano, otoño e invierno. Cambia los lunes a las 06:00 UTC. El icono de cada cultivo te dice su estación.</li><li>Hay 32 cultivos de 1 a 4 estrellas. En los niveles 1 a 4 recibes los cuatro ★ que comen los animales. Desde el nivel 6, en cada nivel par eliges uno entre dos, cada vez más raros, hasta tener 16. Los ★ se siembran todo el año; los demás, solo en su estación. Cuanto más raro, más tarda (hasta 4 horas) y más vale.</li><li>Desde el nivel 5 puedes comprar ampliaciones de la granja en Mejoras: ovejas que dan lana (nivel 5), un huerto con la fruta que elijas, manzana, pera, naranja o melocotón (7), el campo grande con 12 parcelas más (11), gallinas (13), un segundo huerto de árboles frutales (15), cerdos (19) y vacas (23). Cada corral empieza con 3 animales y luego se puede mejorar a nivel 2, con 5: ovejas en el nivel 21, gallinas en el 25, cerdos en el 27 y vacas en el 30. El muelle para pescar llega en el nivel 9. Cada ampliación añade un terreno nuevo a la granja. Los frutales dan fruta solos. Los animales dan huevos, chuletas, lana y leche, pero antes hay que darles de comer su cultivo, 3 unidades en el nivel 1 y 5 en el nivel 2 (toca el corral y arrastra el cultivo hasta el animal). Toca la zona cuando esté lista para recogerlo. Los vecinos también te los pedirán.</li><li>El mercado tiene cada semana una cantidad limitada de los cultivos de temporada. También puedes venderle lo que te sobre desde el inventario, pero paga mucho menos que los pedidos.</li><li>El pedido especial solo pide cultivos que puedes sembrar y paga más. Tras entregarlo llega otro a los 5 minutos, o al momento por 25 monedas. Los vecinos normales tardan 3 minutos en llegar y solo piden cultivos que puedes sembrar. Desde el nivel 5 también pueden pedir lana, fruta y otros productos que tu nivel ya permite desbloquear, aunque aún no los tengas.</li><li>Con el botón de las <b>dos siluetas</b>, junto al Mercado, añades amigos con su código. Puedes visitar su granja y comprar lo que tienen a la venta. Necesitas iniciar sesión con Google.</li></ol><p>Arrastra el mapa para moverte y usa + y − (o pellizca con dos dedos) para acercar. La partida se guarda sola en este navegador y los cultivos siguen creciendo aunque cierres el juego.</p><div class="btns"><button class="btn danger" id="mReset">Empezar de cero</button><button class="btn" data-close>¡A jugar!</button></div>`);
  let armed=false;$('#mReset').onclick=async e=>{if(!armed){armed=true;e.target.textContent='¿Seguro? Toca otra vez';return}e.target.disabled=true;S=fresh();S.tut=1;save();if(Cloud.user){try{await Cloud.sb.resetOffers()}catch(_){}P2P.mine=[];await Cloud.upload(true)}location.reload()}}
 $('#bHelp').onclick=help;
 $('#bInv').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>';$('#bInv').onclick=()=>{audioInit();openSheet('barn')};
@@ -1651,7 +1722,7 @@ let lastT0=0;
 function frame(){requestAnimationFrame(frame);const t=clock.getElapsedTime();Moon.tick();DayNight.tick(Math.min(.1,t-lastT0));DayNight.anim(t);Walk.tick(t,t-lastT0);Ex.anim(t,t-lastT0);Fish.anim(t,t-lastT0);Fox.tick(t,t-lastT0);Wolves.tick(t,t-lastT0);Fireworks.tick(t,t-lastT0);lastT0=t;
  cropM.forEach((m,i)=>{if(m&&m.userData.ready){const s=Math.max(0,Math.sin(t*4+i));m.position.y=s*.08;m.scale.set(1,1+s*.05,1)}});
  if(vilMesh){vilMesh.visible=!DayNight.on();vilMesh.position.y=Math.abs(Math.sin(t*3))*.05}
- renderer.render(scene,cam)}
+ if(!Friends.at)renderer.render(scene,cam)}
 // Versión obligatoria: si hay una más nueva que VERSION, el juego se bloquea hasta actualizar. Sin conexión se puede seguir jugando.
 // Cada edición mira su propia fuente, para no pedir una versión que ahí todavía no existe:
 //  web = version.json (lo crea pages.yml en cada publicación) · APK = última publicación del repo (su nombre lleva el v.beta) · Google Play = la propia tienda
@@ -1683,11 +1754,11 @@ const Upd={api:'https://api.github.com/repos/albertopoty/Cornville/releases/late
   for(const k of ['keydown','keyup'])window.addEventListener(k,e=>{if(LOCK)e.stopImmediatePropagation()},true);
   if(this.kind==='apk')try{const v=localStorage.getItem(this.key);if(v&&this.newer(v,VERSION))this.lock(v)}catch(e){}
   this.check();setInterval(()=>{if(!document.hidden)this.check()},60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.check()})}};
-Upd.init();
+if(!GUEST)Upd.init();
 const CAP=window.Capacitor;if(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()){$('#bFs').style.display='none';try{(CAP.Plugins.SystemBars||CAP.Plugins.StatusBar).hide().catch(()=>{})}catch(_){}}
 sndIc();rSeeds();uPlots();Ex.update();rPanel();hud();fit();frame();
 if(S.__refund){const r=S.__refund;delete S.__refund;save();setTimeout(()=>toast(`El campo ahora es de 4x3: te devolvemos ${r} monedas por las parcelas que no caben`,true),1200)}
-if(pendingTier())askPick();else if(!S.tut){S.tut=1;help();save()}
+if(GUEST){}else if(pendingTier())askPick();else if(!S.tut){S.tut=1;help();save()}
 }
 </script>
 </body>
